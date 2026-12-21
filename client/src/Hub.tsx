@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import * as M from "./career";
 import * as H from "./hub";
 import * as X from "./complexity";
+import * as C2 from "./content2";
 import type { Career, MPlayer } from "./career";
 
 const POS_LABEL: Record<string, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
@@ -45,7 +46,7 @@ export function HubTab(props: {
 }) {
   const { career: c, act } = props;
   // Fresh news + a possible conversation each week; both idempotent.
-  useEffect(() => { act((cc) => { H.generateNews(cc); H.maybeDiscourse(cc); X.boardAction(cc); X.newsCycle(cc); X.maybePress(cc); X.judgePromises(cc); }); },
+  useEffect(() => { act((cc) => { H.generateNews(cc); H.maybeDiscourse(cc); X.boardAction(cc); X.newsCycle(cc); X.maybePress(cc); X.judgePromises(cc); C2.contentNews(cc); C2.maybeDiscourse2(cc); }); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [c.season, c.week]);
   const hub = H.squadHub(c);
