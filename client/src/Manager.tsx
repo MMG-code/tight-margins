@@ -5,10 +5,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import * as M from "./career";
 import { ClubBadge, ClubTag } from "./Badge";
+import { CupsTab } from "./Cups";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
-type Tab = "office" | "squad" | "table" | "transfers" | "inbox";
+type Tab = "office" | "squad" | "table" | "cups" | "transfers" | "inbox";
 
 export function ManagerMode(props: { onBack: () => void; autoResumeId?: number | null }) {
   const [career, setCareer] = useState<Career | null>(null);
@@ -80,8 +81,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
   const table = M.tableOf(career, league);
   const pos = table.findIndex((x) => x.name === career.userClub) + 1;
   const totalWeeks = Math.max(career.fixtures.PL.length, career.fixtures.CH.length);
-  const nextFixture = career.fixtures[league][career.week]
-    ?.find((f) => f.home === career.userClub || f.away === career.userClub);
+  const nextFixture = M.userFixture(career);
 
   return (
     <div className="rise-in">
@@ -130,11 +130,11 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       </div>
 
       <nav className="tab-bar mt-4" aria-label="Manager sections">
-        {(["office", "squad", "table", "transfers", "inbox"] as Tab[]).map((t) => (
+        {(["office", "squad", "table", "cups", "transfers", "inbox"] as Tab[]).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
             className={`chip px-1 py-2.5 text-sm capitalize sm:text-base ${tab === t && !career.liveMatch ? "seg-on" : ""}`}
             aria-pressed={tab === t && !career.liveMatch}>
-            {t === "squad" ? "Team" : t}{t === "inbox" && career.inbox.some((i) => i.offer) ? " •" : ""}
+            {t === "squad" ? "Team" : t}{t === "inbox" && career.inbox.some((i) => i.offer) ? " •" : ""}{t === "cups" && M.userFixture(career)?.cup ? " •" : ""}
           </button>
         ))}
       </nav>
@@ -178,13 +178,13 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
             {career.phase === "preseason" ? "Pre-season" :
              career.phase === "january" ? "January window" :
              career.phase === "review" ? "Season review" :
-             `Matchweek ${Math.min(career.week + 1, totalWeeks)}`}
+             nextFixture?.cup ? nextFixture.cup : `Matchweek ${Math.min(career.week + 1, totalWeeks)}`}
           </h2>
           {nextFixture && career.phase !== "review" && (
             <div className="ticket mt-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <p className="headline text-2xl">{nextFixture.home} <span className="text-[var(--accent)]">v</span> {nextFixture.away}</p>
               <p className="text-sm font-bold text-[var(--dim)]">
-                {nextFixture.home === career.userClub ? "Home" : "Away"} · {leagueName}
+                {nextFixture.home === career.userClub ? "Home" : "Away"} · {nextFixture.cup ?? leagueName}
               </p>
             </div>
           )}
@@ -290,6 +290,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
 
       {tab === "squad" && !career.liveMatch && <SquadTab career={career} act={act} />}
       {tab === "table" && !career.liveMatch && <TableTab career={career} />}
+      {tab === "cups" && !career.liveMatch && <CupsTab career={career} act={act} />}
       {tab === "transfers" && !career.liveMatch && <TransfersTab career={career} act={act} />}
       {tab === "inbox" && !career.liveMatch && (
         <section className="panel mt-4 p-5">
