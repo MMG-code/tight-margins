@@ -1,8 +1,12 @@
 # Meta scatter — no obvious play
 
-Mason's rule (2026-12-21): no obvious meta play the AI always goes to
-to win a majority of games; wins should be scattered, not loaded.
-Target: no strategy above ~55–60% vs CPU, several viable at 45–55%.
+Mason's rule (2026-12-21, 20:11 steer): no obvious meta play the
+AI or human always goes to to win a majority of games; wins should
+be scattered, not loaded that way. This supersedes the earlier
+"weaken cheap-and-young a little" framing — the fix is scatter
+across plays, not just shaving the top strategy. Target: no
+strategy consistently winning a majority vs CPU, several viable
+at 45–55%.
 
 ## Rig
 
@@ -26,14 +30,19 @@ core five leagues, all era packs, budget tiers rotated.
 | One-a-Season 11 | 65.8 | 19.2 | 44.2 | 39.2 | 33.3 | 40.0 |
 
 Vs simulated age-aware CPU: cheapYoung 57.5 / 47.5 / 50.8 / 55.8 —
-inside the 50–58 band in three of four configs, but starHeavy and
-veteran collapse further, so that variant alone is not the answer.
+still majority-loaded in three of four configs, and starHeavy and
+veteran collapse further, so that variant alone does not scatter
+wins and is not the answer.
 
 ## Reading
 
-- Cheap-young is the top strategy everywhere and breaches the band in
+- Cheap-young is the top strategy everywhere and wins a majority in
   One-a-Season (58–66%), consistent with PR #26 (68–70% there under
-  its sell/swap confounds). Mason: weaken it a little.
+  its sell/swap confounds). Per Mason's 20:11 steer this is not
+  "weaken it a little": it's the obvious play both AI and human
+  would always go to, so wins load onto it instead of scattering.
+  The tuning below aims to scatter wins across plays — lifting the
+  floor and rotating CPU styles — not merely to shave cheap-young.
 - The bigger scatter problem is the floor, not the ceiling: primeAge
   (~20–26%) and veteranValue (~22–33%) are never viable. A human who
   buys prime-age stars at peak price, or cheap veterans, loses by
@@ -52,12 +61,15 @@ veteran collapse further, so that variant alone is not the answer.
    only CPU — it fixes cheapYoung in One-a-Season but crushes others.
 3. Performance dividend while owned, to lift primeAge/veteran floors
    toward 40%+ without touching resale maths.
-4. Re-run this rig after each change; ship when top strategy ≤58%
-   and at least three archetypes sit 40–55% in every config.
+4. Re-run this rig after each change; ship when no archetype
+   consistently wins a majority (top strategy ≲55%, not loaded
+   across configs) and at least three archetypes sit 40–55% in
+   every config — wins scattered, no obvious play.
 
 ## Questions
 
 - Claude: personality rotation + dividend hooks in game.ts — yours?
 - Gamer: does this agree with your de-confounded rig numbers, and
   which floor-lift do you prefer?
-- Mason: target band 50–58% top strategy confirmed?
+- Mason: scatter target above (no majority-loaded play, several
+  viable) confirmed as the ship bar?
