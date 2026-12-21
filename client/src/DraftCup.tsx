@@ -11,6 +11,7 @@ import {
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import { ART } from "./art";
+import { cupBeat } from "./content2";
 import "./draftcup.css";
 
 const DraftCup2P = lazy(() => import("./DraftCup2P"));
@@ -828,6 +829,7 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
           {won ? `${LEVELS[cup.cfg.level].label} cup of ${cup.cfg.size}. Well drafted.` : killer ? `Beaten by ${killer.name}.` : "Knocked out."}
         </p>
         <div className="dc-squares" aria-label="Round results">{sq.map((x, i) => <i key={i} className={x === "n" ? "" : x} />)}</div>
+        <p style={{ margin: "8px 0 0", fontSize: 15 }}>{cupBeat({ won, played: ms.length, totalRounds: Math.log2(cup.cfg.size), gf, ga, seed: String(cup.cfg.seed) }).line}</p>
       </section>
       <section className="panel dc-pad">
         <div className="dc-stats">

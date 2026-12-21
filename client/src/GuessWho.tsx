@@ -11,6 +11,7 @@ import {
   type SearchIndex, type Stint, type TwoState,
 } from "./guesswho";
 import { ART } from "./art";
+import { guessBeat } from "./content2";
 import "./guesswho.css";
 
 const ROUNDS = 5;
@@ -138,6 +139,7 @@ function RoundView(props: RoundProps) {
     <div className="gw-stack">
       {props.banner}
       <div className="gw-meta"><span className="gw-cap">{props.label}</span><span className="gw-cap">Clue {rs.shown} of {total}</span></div>
+      {!rs.done && <p className="gw-sub">{guessBeat({ shown: rs.shown, total, done: false, won: false, seed: round.id }).kicker} — {guessBeat({ shown: rs.shown, total, done: false, won: false, seed: round.id }).line}</p>}
       <section className="panel gw-card">
         <div className="gw-mystery">
           <Silhouette />
@@ -157,6 +159,7 @@ function RoundView(props: RoundProps) {
           <h2 className="headline gw-name">{round.name}</h2>
           <p className="gw-sub">{round.nation} &middot; {POS_NAME[round.pos]} &middot; born {round.born}</p>
           <p className="gw-sub"><b>{rs.won ? `+${rs.points} points` : "No points"}</b>{rs.won ? ` with ${rs.shown} ${rs.shown === 1 ? "clue" : "clues"}` : ""}</p>
+          <p className="gw-sub">{guessBeat({ shown: rs.shown, total, done: true, won: rs.won, gaveUp: rs.gaveUp, seed: round.id }).line}</p>
           <div className="gw-badges">{round.stints.slice(0, 8).map((s, i) => <ClubBadge key={`${s.club}${i}`} club={s.club} size={26} />)}</div>
           <button type="button" className="btn-hard btn-sign gw-btn" onClick={props.onNext}>{props.nextLabel}</button>
         </section>
