@@ -8,6 +8,7 @@ import champData from "./data/championship.json";
 import leaguesData from "./data/leagues.json";
 import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
 import type { CupSeasonResult, CupsState } from "./cups";
+import { advanceAcademy, declineCut, devBonus, durationCut, injuryCut, recoveryBonus, staffSeasonEnd, youthIntake } from "./staff";
 import { financeBidBlock, initFinance, noteTransfer, normalizeFinance, settleSeasonMoney, weeklyFinance, type FinanceState } from "./finance";
 import type { HubState } from "./hub";
 
@@ -130,6 +131,7 @@ export interface Career {
   pendingMoves?: Record<string, string>;
   cups?: CupsState;
   fin?: FinanceState; // club finances (finance.ts), created lazily
+  staff?: import("./staff").StaffState; // backroom staff, scouts and academy (staff.ts), created lazily
   club?: import("./club").ClubState; // stadium, matchday and sponsors (club.ts), created lazily
   hub?: HubState; // squad hub/news/discourse (hub.ts), created lazily
 }
@@ -631,9 +633,11 @@ function simMatch(c: Career, f: Fixture): string {
       p.form = clamp(p.form + (won ? 0.14 : lost ? -0.14 : 0.02) + rnd(-0.12, 0.12), 5.2, 8.6);
       p.morale = clamp(p.morale + (won ? 3 : lost ? -3 : 0.5), 5, 99);
       const injuryP = 0.016 * (p.fitness < 60 ? 1.9 : 1)
-        * (club === c.userClub && c.training === "intense" ? 1.35 : 1);
+        * (club === c.userClub && c.training === "intense" ? 1.35 : 1)
+        * (club === c.userClub ? 1 - injuryCut(c.staff) : 1);
       if (Math.random() < injuryP) {
         p.injured = Math.random() < 0.12 ? irnd(10, 28) : irnd(1, 6);
+        if (club === c.userClub) p.injured = Math.max(1, Math.round(p.injured * (1 - durationCut(c.staff))));
         if (p.injured >= 10 && Math.random() < 0.5) {
           p.potential = Math.max(p.rating - 4, p.potential - irnd(2, 6));
           if (club === c.userClub) pushInbox(c, `Bad news: ${p.name} is out for around ${p.injured} weeks. A serious one — it may stall his development.`);
@@ -694,6 +698,11 @@ function develop(c: Career): void {
     if (p.club === c.userClub && age <= 28)
       delta += c.training === "intense" ? 0.05 : c.training === "light" ? -0.03 : 0;
     if (p.fitness < 55) delta -= 0.04; // flogged players stall
+    if (p.club === c.userClub && c.staff) {
+      // Coaching: your own players gain a little more and lose a little less.
+      if (delta > 0) delta *= 1 + devBonus(c.staff, p.pos);
+      else if (delta < 0) delta *= 1 - declineCut(c.staff);
+    }
     if (club && club.p > 8) {
       const pos = tableOf(c, club.league as LeagueId).findIndex((x) => x.name === club.name) + 1;
       const size = LEAGUE_SIZES[club.league as LeagueId];
@@ -772,7 +781,7 @@ function postWeek(c: Career, lines: string[]): void {
       const played = p.playedWeek === playedWeek;
       let rec = played ? irnd(11, 17) : irnd(17, 26);
       if (p.club === c.userClub)
-        rec += c.training === "light" ? 5 : c.training === "intense" ? -4 : 0;
+        rec += (c.training === "light" ? 5 : c.training === "intense" ? -4 : 0) + recoveryBonus(c.staff);
       if (ageOf(p, c.season) >= 32) rec -= 3;
       p.fitness = clamp(p.fitness + rec, 35, 100);
     }
@@ -1450,7 +1459,8 @@ function januaryWindow(c: Career): void {
 
 // ---------- youth academy ----------
 const TRAITS = ["Two-footed","Rapid over five yards","Reads the game early","Aerially dominant","Dead-ball specialist","Never hides from the ball","Schooled at a big academy","Late developer","Street footballer","Captain material","Injury-prone","Raw but fearless"];
-export function makeYouthChoice(season: number): Prospect[] {
+export function makeYouthChoice(season: number, c?: Career): Prospect[] {
+  if (c) return youthIntake(c.staff, season, Math.random);
   return Array.from({ length: 3 }, (_, i) => {
     const pos = (["G","D","D","M","M","F"] as Pos[])[irnd(0, 5)] as Pos;
     const trueRating = clamp(Math.round(rnd(52, 68)), 48, 72);
@@ -1703,7 +1713,8 @@ export function startNextSeason(c: Career): string {
     ranked.forEach((club, i) => { club.expectation = expectationFor(i + 1, league); });
     c.fixtures[league] = makeFixtures(ranked.map((x) => x.name));
   }
-  c.youthChoice = makeYouthChoice(c.season);
+  if (c.staff) for (const l of staffSeasonEnd(c.staff, c.season, 0.5)) pushInbox(c, l);
+  c.youthChoice = makeYouthChoice(c.season, c);
   c.phase = "preseason";
   if (c.clubs[c.userClub]?.league === "OUT") {
     c.phase = "sacked";
@@ -1753,6 +1764,7 @@ export function takeJob(c: Career, club: string): void {
   c.phase = c.week === 0 ? "preseason" : "season";
   const mc = c.clubs[club];
   if (mc) mc.confidence = 65;
+  c.staff = undefined; // the new club has its own backroom
   initFinance(c); // fix the join week and budgets now, not at the next matchweek
   pushInbox(c, `You take charge of ${club}. Board expectation: ${mc?.expectation}.`);
   autoPick(c);

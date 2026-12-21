@@ -13,6 +13,7 @@
 import {
   advanceWeek as clubWeek, attendanceFor, commercialFactor, gateFactor, normalizeClub, noteResult, settleBonuses, startProject, type ClubState, type ProjectKind,
 } from "./club";
+import { advanceAcademy, annualCost, canHire, dismiss as dismissStaff, hire as hireStaffer, normalizeStaff, staffBill, startAcademy, type StaffState } from "./staff";
 import type { Career, LeagueId, MClub } from "./career";
 import { ALL_LEAGUES, money, pushInbox, squadOf, tableOf } from "./career";
 
@@ -97,6 +98,48 @@ export function clubOf(c: Career): ClubState {
   c.club = s;
   return s;
 }
+
+/** The user's backroom staff and academy. Created or repaired on first use. */
+export function staffOf(c: Career): StaffState {
+  const s = normalizeStaff(c.staff, c.userClub, c.season, c.startSeason);
+  c.staff = s;
+  return s;
+}
+const yearlyRev = (c: Career) => Math.max(0.5, projectedRevenue(c, false));
+
+/** Sign someone from the shortlist. */
+export function hireStaff(c: Career, id: number): string {
+  const s = staffOf(c);
+  const cand = s.pool.find((x) => x.id === id);
+  if (!cand) return "He has taken another job.";
+  const chk = canHire(s, cand);
+  if (!chk.ok) return chk.why ?? "Can't hire him.";
+  const r = hireStaffer(s, id);
+  return r.ok ? `${r.msg} He costs ${money(annualCost(cand.rating, yearlyRev(c)))} a year.` : r.msg;
+}
+/** Let someone go and pay him off. */
+export function fireStaff(c: Career, id: number): string {
+  const club = c.clubs[c.userClub];
+  const s = staffOf(c);
+  const r = dismissStaff(s, id, yearlyRev(c));
+  if (r.ok && club) club.balance = r2(fin(club.balance - r.payoff));
+  return r.msg;
+}
+/** Start the next academy level and take its cost from the balance. */
+export function buildAcademy(c: Career): string {
+  const club = c.clubs[c.userClub];
+  if (!club) return "";
+  const f = finOf(c);
+  const s = staffOf(c);
+  if (f.embargo) return "The board have frozen spending until the debt is cleared.";
+  const r = startAcademy(s, yearlyRev(c));
+  if (!r.ok) return r.msg;
+  if (club.balance - r.cost < -f.overdraft) { s.project = undefined; return "The bank won't fund that. The balance would go past the overdraft limit."; }
+  club.balance = r2(fin(club.balance - r.cost));
+  return `${r.msg} It costs ${money(r.cost)}.`;
+}
+/** Yearly staff bill in £m, for the finance screen. */
+export const staffBillOf = (c: Career): number => staffBill(staffOf(c), yearlyRev(c));
 
 /** Start a stadium project and take its cost from the club balance. Returns a message for the player. */
 export function buildProject(c: Career, kind: ProjectKind): string {
@@ -234,6 +277,12 @@ export function weeklyFinance(c: Career): void {
       w.commercial *= commercialFactor(cs);
       const ev = clubWeek(cs, Math.max(0.5, projectedRevenue(c, false)), rounds(c, lgOf(club)));
       upkeep = ev.upkeep;
+      if (c.staff) {
+        const ss = staffOf(c);
+        upkeep += staffBill(ss, Math.max(0.5, projectedRevenue(c, false))) / rounds(c, lgOf(club));
+        const done = advanceAcademy(ss);
+        if (done) pushInbox(c, done);
+      }
       if (ev.done) pushInbox(c, ev.done);
       for (const d of ev.expired) pushInbox(c, `${d.brand} ${d.slot === "kit" ? "kit" : d.slot === "stadium" ? "naming" : "shirt"} deal has ended. A new one was agreed at fair value. Check the Sponsors screen for better offers.`);
       const fx = (c.fixtures[lgOf(club)]?.[round] ?? []).find((x) => x.home === club.name || x.away === club.name);
