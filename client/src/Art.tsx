@@ -192,7 +192,7 @@ export function FormationDiagram(props: { n: 7 | 11; active?: boolean }) {
   const cols = [MUSTARD, NAVY, GREEN, RED];
   return (
     <svg viewBox="0 0 60 76" width="48" height="60" aria-hidden className="shrink-0">
-      <rect x="1.5" y="1.5" width="57" height="73" rx="3" fill={props.active ? GREEN : "#cfd8c4"} stroke={INK} strokeWidth="2" />
+      <rect x="1.5" y="1.5" width="57" height="73" rx="3" fill={props.active ? GREEN : "#1a3d2c"} stroke={INK} strokeWidth="2" />
       <g fill="none" stroke={CREAM} strokeWidth="1.2" opacity=".85">
         <line x1="1.5" y1="38" x2="58.5" y2="38" /><circle cx="30" cy="38" r="7" />
         <rect x="16" y="1.5" width="28" height="10" /><rect x="16" y="64" width="28" height="10" />

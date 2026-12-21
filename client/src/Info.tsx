@@ -281,7 +281,7 @@ export function DataLab({ onBack }: { onBack: () => void }) {
         <li><strong>Pure engine:</strong> all rules live in one dependency-free module (game.ts) — the same code the test rig drives headlessly, ready to wrap in a native shell.</li>
         <li><strong>Offline-first data:</strong> the full 1992–2026 five-league dataset ships in the bundle; no network needed mid-game.</li>
         <li><strong>Saves & history:</strong> every game autosaves, resumes where you left it, and feeds the head-to-head record.</li>
-        <li><strong>Mobile-first:</strong> touch-sized targets, pass-and-play privacy handoff, reduced-motion support, printed-programme edition.</li>
+        <li><strong>Mobile-first:</strong> touch-sized targets, pass-and-play privacy handoff, reduced-motion support, floodlight broadcast edition.</li>
       </ul>
 
       <h3 className="headline mt-6 text-3xl font-bold">The Long Haul — manager mode, phase 3</h3>

@@ -160,7 +160,7 @@ function Result(props: { game: TwoPState; onRematch: () => void; onMenu: () => v
   return (
     <div className="dc-stack">
       <TopBar title="Full time" onBack={props.onMenu} back="Menu" />
-      <section className="panel dc-final-hero" style={{ background: "#f7e8c8" }}>
+      <section className="panel dc-final-hero" style={{ background: "linear-gradient(180deg, rgba(240,180,41,0.22), var(--surface))" }}>
         <p className="dc-cap" style={{ margin: 0 }}>{g.cfg.format === 3 ? "Best of three" : "One match"}</p>
         <div style={{ display: "flex", justifyContent: "center", margin: "8px 0" }}><ClubBadge club={g.cfg.names[w]!} size={56} /></div>
         <h2 className="dc-res-title headline dc-condensed" style={{ fontSize: 40 }}>{g.cfg.names[w]} wins</h2>

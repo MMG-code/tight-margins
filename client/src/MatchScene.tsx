@@ -9,7 +9,7 @@ import "./match.css";
 
 type Act = (fn: (c: Career) => string | void) => void;
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
-const INK = "#1a1d21";
+const INK = "#d7e2f2";
 const surname = (n: string) => n.split(" ").slice(-1)[0] ?? n;
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
@@ -206,7 +206,7 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
     <div className={`flex min-w-0 flex-1 flex-col items-center gap-1 text-center ${align === "left" ? "" : ""}`}>
       <ClubBadge club={club} size={44} className="drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]" />
       <p className="headline w-full truncate text-lg leading-5 text-[#fffdf4]">{club}</p>
-      {mine && <span className="tag bg-[var(--mustard)] text-[#1a1d21]">You</span>}
+      {mine && <span className="tag bg-[var(--mustard)] text-[var(--on-gold)]">You</span>}
     </div>
   );
   const pips = [0, 1, 2, 3, 4, 5].map((i) => {
@@ -225,7 +225,7 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
           <p className="flex items-center gap-2" aria-label={`Score ${lm.hg} ${lm.ag}`}>
             <Digit n={lm.hg} /><span className="ms-score opacity-60">–</span><Digit n={lm.ag} />
           </p>
-          <p className="mt-1 inline-block rounded-sm bg-[#fffdf4] px-2 font-condensed text-lg font-extrabold leading-6 text-[#1a1d21]">
+          <p className="mt-1 inline-block rounded-md bg-[var(--gold)] px-2 font-condensed text-lg font-extrabold leading-6 text-[var(--on-gold)]">
             {Math.min(90, lm.minute)}&prime;
           </p>
           <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-[var(--mustard)]">{phaseLabel(lm.minute, props.ft)}</p>
@@ -245,9 +245,9 @@ function EventIcon(props: { kind: IconKind; size?: number }) {
   const common = { width: s, height: s, viewBox: "0 0 20 20", "aria-hidden": true } as const;
   switch (props.kind) {
     case "goal": return (
-      <svg {...common}><circle cx="10" cy="10" r="8" fill="#fffdf4" stroke={INK} strokeWidth="1.6" />
-        <path d="M10 5.5l3.3 2.4-1.3 3.9H8L6.7 7.9z" fill={INK} />
-        <path d="M10 5.5V2M13.3 7.9l3.4-1M12 11.8l2 3M8 11.8l-2 3M6.7 7.9l-3.4-1" stroke={INK} strokeWidth="1.2" /></svg>);
+      <svg {...common}><circle cx="10" cy="10" r="8" fill="#eef3fb" stroke="#0c1424" strokeWidth="1.6" />
+        <path d="M10 5.5l3.3 2.4-1.3 3.9H8L6.7 7.9z" fill="#0c1424" />
+        <path d="M10 5.5V2M13.3 7.9l3.4-1M12 11.8l2 3M8 11.8l-2 3M6.7 7.9l-3.4-1" stroke="#0c1424" strokeWidth="1.2" /></svg>);
     case "chance": return (
       <svg {...common}><circle cx="10" cy="10" r="7.5" fill="none" stroke={INK} strokeWidth="1.6" />
         <circle cx="10" cy="10" r="3.8" fill="none" stroke={INK} strokeWidth="1.6" /><circle cx="10" cy="10" r="1.3" fill="#c8102e" /></svg>);
@@ -266,8 +266,8 @@ function EventIcon(props: { kind: IconKind; size?: number }) {
 
 const iconKind = (e: LiveEvent): IconKind => /yellow|red card|booked|sent off/i.test(e.text) ? "card" : e.kind;
 const evBg = (e: LiveEvent) =>
-  e.kind === "goal" ? (e.side === "user" ? "#d9ecd9" : "#f6d7dc")
-  : e.kind === "injury" ? "#f6d7dc" : e.kind === "sub" ? "#f7e8c8" : "var(--surface)";
+  e.kind === "goal" ? (e.side === "user" ? "rgba(61, 214, 140, 0.16)" : "rgba(255, 93, 108, 0.16)")
+  : e.kind === "injury" ? "rgba(255, 93, 108, 0.16)" : e.kind === "sub" ? "rgba(240, 180, 41, 0.14)" : "var(--surface)";
 const stripMin = (t: string) => t.replace(/^\d+'\s*/, "");
 
 export function EventPin(props: { e: LiveEvent }) {
@@ -276,7 +276,7 @@ export function EventPin(props: { e: LiveEvent }) {
     : e.kind === "injury" ? "Injury" : e.kind === "sub" ? "Substitution" : "Latest";
   return (
     <div className="ms-pin ticker-in" style={{ background: evBg(e) }} aria-live="polite">
-      <span className="ms-ico" style={{ width: 40, height: 40, background: "#fffdf4" }}><EventIcon kind={iconKind(e)} size={26} /></span>
+      <span className="ms-ico" style={{ width: 40, height: 40, background: "var(--surface2)" }}><EventIcon kind={iconKind(e)} size={26} /></span>
       <div className="min-w-0 flex-1">
         <p className="big">{title} · {e.minute}&prime;</p>
         <p className="line-clamp-2 text-sm font-semibold leading-5">{stripMin(e.text)}</p>

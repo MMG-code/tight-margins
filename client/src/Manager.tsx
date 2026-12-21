@@ -123,7 +123,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
         <div className="masthead-rule mt-3" />
       </div>
 
-      <div className="sticky top-2 z-20 mt-3 rounded-lg border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-4 py-2 shadow-[3px_3px_0_rgba(26,29,33,0.9)]">
+      <div className="sticky top-2 z-20 mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.38)]">
         <p className="flex items-center justify-between gap-3 text-sm font-bold">
           <ClubTag club={career.userClub} size={16} bold />
           <span>{M.money(club?.balance ?? 0)}</span>
@@ -245,7 +245,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
               </div>
             </div>
           )}
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="office-actions mt-5">
             {career.phase === "review" ? (
               <button type="button" className="btn-hard btn-kickoff px-5 py-3 text-lg"
                 onClick={() => act((c) => M.startNextSeason(c))}>
@@ -397,7 +397,7 @@ function TacticsChips(props: { career: Career; act: (fn: (c: Career) => string |
     <div className="grid gap-3 sm:grid-cols-2">
       <div>
         <p className="font-bold">Mentality</p>
-        <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Mentality">
+        <div className="tactics-grid mt-1" role="group" aria-label="Mentality">
           {MENTALITIES.map((m) => (
             <button key={m.id} type="button" aria-pressed={c.mentality === m.id} aria-label={`${m.label} mentality`} title={m.hint}
               className={`chip px-3 py-1.5 ${c.mentality === m.id ? "seg-on" : ""}`}
@@ -409,7 +409,7 @@ function TacticsChips(props: { career: Career; act: (fn: (c: Career) => string |
       </div>
       <div>
         <p className="font-bold">Pressing</p>
-        <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Pressing">
+        <div className="tactics-grid mt-1" role="group" aria-label="Pressing">
           {PRESSINGS.map((m) => (
             <button key={m.id} type="button" aria-pressed={c.pressing === m.id} aria-label={`${m.label}`} title={m.hint}
               className={`chip px-3 py-1.5 ${c.pressing === m.id ? "seg-on" : ""}`}
@@ -480,7 +480,7 @@ function SwapBanner(props: {
   text: string; onCancel: () => void;
 }) {
   return (
-    <div className="sticky top-24 z-10 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-[1.5px] border-[var(--border)] bg-[#f7e8c8] px-4 py-2.5 shadow-[3px_3px_0_rgba(26,29,33,0.9)]" role="status">
+    <div className="sticky top-24 z-10 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[rgba(240,180,41,0.14)] px-4 py-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.38)]" role="status">
       <p className="font-bold">{props.text}</p>
       <button type="button" className="btn-hard btn-ghost px-3 py-1.5 text-sm" onClick={props.onCancel}>
         Cancel swap
@@ -888,7 +888,7 @@ function SquadTab(props: { career: Career; act: (fn: (c: Career) => string | voi
       {tray("Reserves", reserves, "No reserves.")}
 
       {drag?.moved && dragPlayer && createPortal(
-        <div className="pointer-events-none fixed z-[9999] rounded-full border-[1.5px] border-[var(--border)] bg-[var(--mustard)] px-3 py-1.5 font-bold shadow-[3px_3px_0_rgba(26,29,33,0.9)]"
+        <div className="pointer-events-none fixed z-[9999] rounded-full border border-[var(--border)] bg-[var(--mustard)] px-3 py-1.5 font-bold text-[var(--on-gold)] shadow-[0_10px_28px_rgba(0,0,0,0.38)]"
           style={{ left: drag.x, top: drag.y, transform: "translate(-50%, -50%)" }} aria-hidden="true">
           {surname(dragPlayer.name)} · {Math.round(dragPlayer.rating)}
         </div>,
@@ -1019,9 +1019,9 @@ function TableTab(props: { career: Career }) {
             {rows.map((club, i) => {
               const rules = M.PROMOTION[league];
               const zone = !rules ? ""
-                : i < Math.max(rules.auto, league === "PL" ? 1 : 0) ? "bg-[#d9ecd9]"
-                : rules.playoffFrom && i >= rules.playoffFrom - 1 && i < rules.playoffFrom + 3 ? "bg-[#fdf3d3]"
-                : i >= rows.length - rules.down ? "bg-[#f6d7dc]" : "";
+                : i < Math.max(rules.auto, league === "PL" ? 1 : 0) ? "zone-up"
+                : rules.playoffFrom && i >= rules.playoffFrom - 1 && i < rules.playoffFrom + 3 ? "zone-po"
+                : i >= rows.length - rules.down ? "zone-down" : "";
               return (
               <tr key={club.name}
                 className={`border-b border-[var(--rule)] ${zone} ${club.name === c.userClub ? "font-bold shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>

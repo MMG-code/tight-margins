@@ -824,7 +824,7 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
   return (
     <div className="dc-stack">
       <TopBar title={won ? "Champions" : "Cup over"} onBack={props.onMenu} back="Menu" />
-      <section className="panel dc-final-hero" style={{ background: won ? "#f7e8c8" : "var(--surface)" }}>
+      <section className="panel dc-final-hero" style={{ background: won ? "linear-gradient(180deg, rgba(240,180,41,0.22), var(--surface))" : "var(--surface)" }}>
         <Trophy won={won} />
         <h2 className="dc-res-title headline dc-condensed" style={{ fontSize: 40 }}>{won ? "You won the cup" : <>Out in the<span style={{ display: "block" }}>{roundName(cup.cfg.size, cup.eliminatedIn ?? 0)}</span></>}</h2>
         <p style={{ margin: "6px 0 0", fontSize: 15 }}>

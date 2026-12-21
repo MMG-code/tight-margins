@@ -1,19 +1,21 @@
-/* Achievements: programme-print toasts, medal grid and sound toggle. Flat colour, ink keylines, hard shadows. */
+/* Achievements: trophy toasts, medal grid and sound toggle. */
 .ach-toasts {
   position: fixed; z-index: 1000; left: 0; right: 0; top: max(10px, env(safe-area-inset-top));
   display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 12px;
 }
 .ach-toast {
   pointer-events: auto; width: 100%; max-width: 360px; display: flex; align-items: center; gap: 12px;
-  background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px;
-  box-shadow: 4px 4px 0 rgba(26, 29, 33, 0.9); padding: 8px 12px 8px 8px; border-left: 8px solid var(--mustard);
+  background: linear-gradient(180deg, rgba(240, 180, 41, 0.12), transparent 50%), var(--surface);
+  border: 1px solid rgba(240, 180, 41, 0.35); border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(240, 180, 41, 0.12);
+  padding: 8px 12px 8px 8px; border-left: 4px solid var(--gold);
   animation: ach-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 .ach-toast.out { animation: ach-out 0.22s ease-in both; }
-.ach-toast .kicker { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; font-weight: 700; color: var(--accent); line-height: 1; }
+.ach-toast .kicker { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; font-weight: 700; color: var(--gold); line-height: 1; }
 .ach-toast .t { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; font-size: 20px; font-weight: 800; line-height: 1.05; margin-top: 2px; }
 .ach-toast .b { font-size: 13px; line-height: 17px; color: var(--dim); margin-top: 2px; }
-@keyframes ach-in { from { transform: translateY(-24px) rotate(-1.5deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ach-in { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ach-out { to { transform: translateY(-16px); opacity: 0; } }
 .ach-medal { flex: none; display: block; }
 .ach-toast .ach-medal { animation: ach-spin 0.6s 0.15s ease-out both; }
@@ -24,29 +26,33 @@
 
 .ach-screen { padding: 12px 12px 40px; max-width: 520px; margin: 0 auto; }
 .ach-head { display: flex; align-items: center; gap: 10px; }
-.ach-back { border: 1.5px solid var(--border); background: var(--surface); border-radius: 6px; box-shadow: 2px 2px 0 var(--shadow); padding: 6px 12px; font-weight: 700; font-size: 14px; min-height: 40px; cursor: pointer; }
-.ach-back:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow); }
+.ach-back { border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; box-shadow: var(--elev-sm); padding: 6px 12px; font-weight: 700; font-size: 14px; min-height: 40px; cursor: pointer; color: var(--text); }
+.ach-back:active { transform: translateY(1px); }
 .ach-title { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; font-size: 34px; font-weight: 800; line-height: 1; }
 .ach-prog { margin: 14px 0 6px; padding: 12px; }
-.ach-bar { height: 14px; border: 1.5px solid var(--border); border-radius: 4px; background: var(--surface2); overflow: hidden; margin-top: 8px; }
-.ach-bar > i { display: block; height: 100%; background: var(--accent); }
-.ach-mode { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; font-size: 20px; margin: 22px 0 8px; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px solid var(--border); padding-bottom: 2px; }
+.ach-bar { height: 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); overflow: hidden; margin-top: 8px; }
+.ach-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); }
+.ach-mode { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; font-size: 20px; margin: 22px 0 8px; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 .ach-mode span { font-size: 14px; color: var(--dim); font-weight: 700; }
 .ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ach-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; box-shadow: 3px 3px 0 rgba(26, 29, 33, 0.9); padding: 10px 8px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-width: 0; }
-.ach-card.locked { background: var(--surface2); box-shadow: 2px 2px 0 rgba(26, 29, 33, 0.35); border-color: rgba(26, 29, 33, 0.45); }
+.ach-card {
+  background: linear-gradient(180deg, rgba(240, 180, 41, 0.1), transparent 42%), var(--surface);
+  border: 1px solid rgba(240, 180, 41, 0.28); border-radius: 14px; box-shadow: var(--elev-sm), 0 0 18px rgba(240, 180, 41, 0.08);
+  padding: 10px 8px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-width: 0;
+}
+.ach-card.locked { background: var(--surface2); box-shadow: none; border-color: var(--border); opacity: 0.78; }
 .ach-card .n { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; font-size: 17px; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
 .ach-card .d { font-size: 12px; line-height: 15px; color: var(--dim); }
 .ach-card.locked .n { color: var(--dim); }
 .ach-card .when { font-size: 11px; font-weight: 700; color: var(--profit); text-transform: uppercase; letter-spacing: 0.06em; margin-top: auto; }
 .ach-boosts { padding: 12px; margin-top: 8px; }
-.ach-boost { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1.5px dashed var(--rule); }
+.ach-boost { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .ach-boost:first-of-type { border-top: 0; }
-.ach-boost .lock { flex: none; width: 34px; height: 34px; border: 1.5px solid var(--border); border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: var(--surface2); }
-.ach-boost.on .lock { background: var(--mustard); }
+.ach-boost .lock { flex: none; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: var(--surface2); }
+.ach-boost.on .lock { background: var(--mustard); color: var(--on-gold); border-color: transparent; box-shadow: 0 0 14px rgba(240, 180, 41, 0.35); }
 .ach-boost .bn { font-weight: 800; font-size: 15px; line-height: 18px; }
 .ach-boost .bd { font-size: 12px; line-height: 16px; color: var(--dim); }
 
-.sound-toggle { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); box-shadow: 2px 2px 0 var(--shadow); cursor: pointer; color: var(--text); padding: 0; }
-.sound-toggle:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow); }
-.sound-toggle[aria-pressed="true"] { background: var(--surface2); color: var(--dim); }
+.sound-toggle { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); box-shadow: var(--elev-sm); cursor: pointer; color: var(--text); padding: 0; }
+.sound-toggle:active { transform: translateY(1px); }
+.sound-toggle[aria-pressed="true"] { background: var(--surface); color: var(--dim); }

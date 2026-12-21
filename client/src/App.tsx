@@ -89,7 +89,7 @@ export function App() {
     case "rules":
     case "data":
       body = (
-        <Suspense fallback={fallback("Opening the programme")}>
+        <Suspense fallback={fallback("Opening the briefing")}>
           <Info page={view} onBack={back} />
         </Suspense>
       );
@@ -155,7 +155,7 @@ function Hub(props: {
 
       <section className="hb-hero" aria-label="Tight Margins">
         <div className="hb-hero-meta">
-          <span>OFFICIAL PROGRAMME</span>
+          <span>FLOODLIGHT MATCHDAY</span>
           <span>EST. 1992/93</span>
         </div>
         <div className="masthead-rule mx-4" aria-hidden />
