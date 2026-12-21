@@ -7,6 +7,7 @@ import { play } from "./sound";
 import { MysteryArt } from "./GuessArt";
 import { BoardArt, HeroScene, MedalArt, ScreenSkeleton, TicketsArt, TrophyArt } from "./Art";
 import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, LEAGUE_TONES, seasonLabel } from "./lib";
+import { DAILY_MODES, DAILY_MODE_LABEL, dailyShareText, dailyStats, loadRecord, todayIso, type DailyMode } from "./daily";
 
 // Every heavy screen is its own chunk. The hub imports no engine and no dataset.
 const loaders = {
@@ -203,6 +204,8 @@ function Hub(props: {
         </button>
       )}
 
+      <DailyStrip onDuel={() => props.onDuel()} onCup={props.onCup} onGuess={props.onGuess} warm={warm} />
+
       <h2 className="hb-section">Choose your game</h2>
       <div className="hb-cards">
         <ModeCard
@@ -238,6 +241,60 @@ function Hub(props: {
       </div>
       <p className="hb-fine">Works offline. Games and careers autosave on this device.</p>
     </div>
+  );
+}
+
+/**
+ * Today's three dailies at a glance: same seeded duel/cup/mystery player
+ * for everyone, local streak, spoiler-free combined share card. Data comes
+ * from daily.ts only (no engine chunk); the look reuses hub ticket styling
+ * and is Gamer's to restyle/animate.
+ */
+function DailyStrip(props: { onDuel: () => void; onCup: () => void; onGuess: () => void; warm: (k: "duel" | "cup" | "guess") => () => void }) {
+  const today = todayIso();
+  const rec = useMemo(loadRecord, []);
+  const stats = dailyStats(rec, today);
+  const day = rec.days[today] ?? {};
+  const [copied, setCopied] = useState(false);
+  const go: Record<DailyMode, () => void> = { duel: props.onDuel, cup: props.onCup, guess: props.onGuess };
+  const anyDone = DAILY_MODES.some((m) => day[m]);
+  return (
+    <section aria-label="Today's daily challenge" style={{ margin: "14px 0 4px" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
+        <h2 className="hb-section" style={{ margin: 0 }}>Daily challenge</h2>
+        <span style={{ fontSize: 13, opacity: 0.75 }}>
+          {today}{stats.streak > 0 ? ` · ${stats.streak}-day streak` : ""}{stats.bestStreak > stats.streak ? ` · best ${stats.bestStreak}` : ""}
+        </span>
+      </div>
+      <p style={{ margin: "4px 0 10px", fontSize: 14 }}>
+        Same cards, same cup, same mystery player for everyone today. Your first result in each counts.
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+        {DAILY_MODES.map((m) => {
+          const r = day[m];
+          return (
+            <button key={m} type="button" className="ticket" onClick={() => { play("tap"); go[m](); }}
+              onPointerEnter={props.warm(m === "duel" ? "duel" : m === "cup" ? "cup" : "guess")}
+              aria-label={r ? `${DAILY_MODE_LABEL[m]} done today: ${r.label}. Play again` : `Play ${DAILY_MODE_LABEL[m]}`}
+              style={{ textAlign: "left", padding: "10px 12px" }}>
+              <span aria-hidden>{!r ? "⬜" : r.won === true ? "🟩" : r.won === false ? "🟥" : "🟨"}</span>{" "}
+              <b className="headline" style={{ fontSize: 16 }}>{DAILY_MODE_LABEL[m]}</b>
+              <span style={{ display: "block", fontSize: 13, marginTop: 2 }}>{r ? r.label : "Not played yet"}</span>
+            </button>
+          );
+        })}
+      </div>
+      {anyDone && (
+        <button type="button" className="btn-hard btn-navy" style={{ marginTop: 10, padding: "8px 16px" }}
+          aria-label="Copy today's combined daily share card"
+          onClick={async () => {
+            try { await navigator.clipboard.writeText(dailyShareText(today, rec)); setCopied(true); play("sign"); }
+            catch { setCopied(false); play("error"); }
+          }}>
+          {copied ? "Copied" : "Copy today's share card"}
+        </button>
+      )}
+    </section>
   );
 }
 

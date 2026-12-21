@@ -12,6 +12,7 @@ import {
 } from "./guesswho";
 import { MysteryArt } from "./GuessArt";
 import "./guesswho.css";
+import { recordDaily } from "./daily";
 
 const ROUNDS = 5;
 const TWO_ROUNDS = 3;
@@ -398,6 +399,12 @@ function Daily(props: { onMenu: () => void }) {
     saved.current = true;
     const next = addDaily(loadDaily(), { date, won: n.won, shown: n.shown, points: n.points, name: n.round.name });
     saveDaily(next); setStore(next);
+    try {
+      recordDaily(date, "guess", {
+        won: n.won,
+        label: n.won ? `Solved in ${n.shown} ${n.shown === 1 ? "clue" : "clues"} (${n.points} pts)` : "Not solved",
+      });
+    } catch { /* record never blocks */ }
     const stats = addRound(loadStats(), n.won, n.shown);
     saveStats(stats);
     awardMany(roundAchievements({ won: n.won, shown: n.shown, streak: stats.streak, difficulty: "medium", daily: true }));

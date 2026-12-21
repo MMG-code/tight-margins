@@ -9,6 +9,8 @@ import {
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import "./draftcup.css";
+import { cupNarrative, type CupMatchBeat } from "./cupnarrative";
+import { dailyShareHeader, dailyStats, loadRecord, recordDaily } from "./daily";
 
 const DraftCup2P = lazy(() => import("./DraftCup2P"));
 const TWOP_KEY = "tm-draftcup-2p-v1";
@@ -95,9 +97,39 @@ function squaresOf(s: CupState): ("w" | "p" | "l" | "n")[] {
     return !m ? "n" : m.winner === "you" ? (m.pens ? "p" : "w") : "l";
   });
 }
+function narrativeOf(s: CupState) {
+  const beats: CupMatchBeat[] = userMatches(s).map((m) => {
+    const side = m.home === "you" ? 0 : 1;
+    const oppId = side === 0 ? m.away : m.home;
+    const [gf, ga] = userGoals(m);
+    const scorers = new Map<string, number>();
+    for (const e of m.goalEvents) if (e.side === side) scorers.set(e.scorer, (scorers.get(e.scorer) ?? 0) + 1);
+    const top = [...scorers.entries()].sort((a, b) => b[1] - a[1])[0];
+    return {
+      roundName: roundName(s.cfg.size, m.round),
+      opponent: s.teams[oppId]?.name ?? "the opposition",
+      gf, ga,
+      pens: m.pens ? (side === 0 ? m.pens : [m.pens[1], m.pens[0]]) : undefined,
+      extraTime: m.extraTime,
+      goalOrder: [...m.goalEvents].sort((a, b) => a.min - b.min).map((e) => (e.side === side ? 0 : 1) as 0 | 1),
+      topScorer: top?.[0], topScorerGoals: top?.[1],
+      boostLabel: m.boost ? boostById(m.boost)?.label : undefined,
+      strengthGap: m.oppStrength !== undefined && m.userStrength !== undefined ? m.oppStrength - m.userStrength : undefined,
+    };
+  });
+  return cupNarrative({
+    size: s.cfg.size, levelLabel: LEVELS[s.cfg.level].label,
+    champion: s.champion === "you",
+    eliminatedIn: s.eliminatedIn !== undefined ? roundName(s.cfg.size, s.eliminatedIn) : undefined,
+    matches: beats,
+    boostsUsed: s.userBoostsUsed.map((b) => boostById(b)?.label ?? b),
+    daily: s.cfg.daily,
+  });
+}
 function shareText(s: CupState): string {
   const sq = squaresOf(s).map((x) => (x === "w" ? "\u{1F7E9}" : x === "p" ? "\u{1F7E8}" : x === "l" ? "\u{1F7E5}" : "\u2B1C")).join("");
-  return `Tight Margins Draft Cup \u00B7 ${LEVELS[s.cfg.level].label} \u00B7 ${resultLabel(s)} \u00B7 ${sq}`;
+  const head = s.cfg.daily ? `${dailyShareHeader(s.cfg.daily, "cup", loadRecord())}\n` : "";
+  return `${head}Tight Margins Draft Cup \u00B7 ${LEVELS[s.cfg.level].label} \u00B7 ${resultLabel(s)} \u00B7 ${sq}\n${narrativeOf(s).shareLine}`;
 }
 export async function copyText(t: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(t); return true; } catch {
@@ -272,6 +304,9 @@ function Setup(props: {
   const oppEras = useMemo(() => (cupEra === "all" ? ERA_PACKS.map((p) => p.id) : [cupEra]), [cupEra]);
   const pool = useLeaguePool(draftEras, leagues, data.status, oppEras);
   const daily = useMemo(() => dailyConfig(todayIso()), []);
+  const dailyRecord = useMemo(loadRecord, []);
+  const dailyDone = dailyRecord.days[todayIso()]?.cup;
+  const dailyStreak = dailyStats(dailyRecord, todayIso()).streak;
   const probe = { draftEras } as CupConfig;
   const big = draftEras.length >= 3;
   const toggleEra = (id: string) => setDraftEras((cur) => cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id]);
@@ -327,12 +362,13 @@ function Setup(props: {
       )}
       <button type="button" className="ticket dc-resume" onClick={() => props.onStart(daily)} aria-label="Play today's Daily Cup">
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="dc-cap">Daily Cup &middot; {todayIso()}</span><br />
+          <span className="dc-cap">Daily Cup &middot; {todayIso()}{dailyStreak > 1 ? ` \u00B7 ${dailyStreak}-day streak` : ""}</span><br />
           <b className="dc-condensed" style={{ fontSize: 18 }}>
             {LEVELS[daily.level].label} &middot; {daily.formation} &middot; {daily.draftEras.map(ERA_LABEL).join(", ")}
-          </b>
+          </b><br />
+          <span style={{ fontSize: 13 }}>{dailyDone ? `Done today: ${dailyDone.label}. Replay for fun — your first result counts.` : "Same packs and opponents for everyone today. One result counts."}</span>
         </span>
-        <span className="tag tag-mustard">Play</span>
+        <span className="tag tag-mustard">{dailyDone ? "Replay" : "Play"}</span>
       </button>
 
       <div className="dc-steps" role="tablist" aria-label="Cup setup steps">
@@ -819,8 +855,12 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
     stamp.current = true;
     awardMany(evaluateCup(cup));
     pushHist({ id: `${cup.cfg.seed}-${cup.cfg.level}-${cup.cfg.size}-${cup.results.length}`, at: new Date().toISOString(), level: cup.cfg.level, size: cup.cfg.size, result: resultLabel(cup), won });
+    if (cup.cfg.daily) {
+      try { recordDaily(cup.cfg.daily, "cup", { won, label: resultLabel(cup) }); } catch { /* record never blocks */ }
+    }
   }, [cup, won]);
   const sq = squaresOf(cup);
+  const story = narrativeOf(cup);
   return (
     <div className="dc-stack">
       <TopBar title={won ? "Champions" : "Cup over"} onBack={props.onMenu} back="Menu" />
@@ -843,6 +883,14 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
         <div style={{ fontSize: 15 }}>{top.length ? top.map(([n, c]) => <span key={n} style={{ marginRight: 12 }}>{n} <b>{c}</b></span>) : "No goals scored"}</div>
         <p className="dc-cap" style={{ margin: "10px 0 2px" }}>Boosts used</p>
         <div style={{ fontSize: 15 }}>{cup.userBoostsUsed.length ? cup.userBoostsUsed.map((b) => boostById(b)?.label ?? b).join(", ") : "None"}</div>
+      </section>
+      <section className="panel dc-pad" aria-label="The story of the run">
+        <p className="dc-cap" style={{ margin: "0 0 4px" }}>The story of the run</p>
+        <p style={{ margin: "0 0 8px", fontSize: 16 }}><b>{story.headline}</b></p>
+        <ol style={{ margin: 0, paddingLeft: 20, fontSize: 15, display: "grid", gap: 6 }}>
+          {story.beats.map((b, i) => <li key={i}>{b}</li>)}
+        </ol>
+        <p style={{ margin: "8px 0 0", fontSize: 15 }}>{story.verdict}</p>
       </section>
       <Pitch team={cup.team} formation={cup.cfg.formation} />
       <section className="panel dc-pad">
