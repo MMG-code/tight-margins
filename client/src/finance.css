@@ -2,7 +2,7 @@
 nav.tab-bar { gap: 0.3rem; }
 nav.tab-bar .chip { font-size: 12.5px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 @media (min-width: 640px) {
-  nav.tab-bar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
+  nav.tab-bar { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); overflow: visible; }
   nav.tab-bar .chip { font-size: 14px; padding-left: 0; padding-right: 0; }
 }
 

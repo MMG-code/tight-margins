@@ -16,8 +16,8 @@ function Meter(props: { label: string; value: number; max?: number; note: string
       <p className="flex items-baseline justify-between text-sm font-bold">
         <span>{props.label}</span><span>{props.value}{props.max ? "" : "/100"}</span>
       </p>
-      <div className="mt-1 h-2.5 border-[1.5px] border-[var(--border)] bg-[var(--surface)]" aria-hidden>
-        <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
+      <div className="mt-1 h-2.5 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface2)]" aria-hidden>
+        <div className="h-full bg-[var(--primary)]" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{props.note}</p>
     </div>

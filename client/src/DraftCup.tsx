@@ -310,7 +310,7 @@ function Setup(props: {
         </button>
       )}
       {props.challenge && (
-        <section className="panel dc-pad" aria-label="Cup challenge from a link" style={{ background: "#f7e8c8" }}>
+        <section className="panel dc-pad" aria-label="Cup challenge from a link" style={{ background: "linear-gradient(180deg, rgba(240,180,41,0.18), var(--surface))" }}>
           <p className="dc-cap" style={{ margin: 0 }}>Cup challenge</p>
           <b className="dc-condensed" style={{ fontSize: 22 }}>
             {LEVELS[props.challenge.level].label} &middot; {props.challenge.size} teams &middot; {props.challenge.formation}
