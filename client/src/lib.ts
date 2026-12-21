@@ -9,6 +9,8 @@ export const LEAGUE_NAME: Record<string, string> = {
   IT: "Serie A",
   FR: "Ligue 1",
   CH: "Championship",
+  L1: "League One",
+  L2: "League Two",
   NL: "Eredivisie",
   SC: "Scottish Prem",
   PT: "Liga Portugal",
@@ -17,6 +19,8 @@ export const LEAGUE_NAME: Record<string, string> = {
 };
 export const LEAGUE_SHORT: Record<string, string> = {
   CH: "Championship",
+  L1: "League One",
+  L2: "League Two",
   NL: "Eredivisie",
   SC: "Scotland",
   PT: "Portugal",
@@ -30,6 +34,8 @@ export const LEAGUE_TONES: Record<string, string> = {
   IT: "#1d4e89",
   FR: "#14613c",
   CH: "#b3262d",
+  L1: "#7a4a12",
+  L2: "#4a5d23",
   NL: "#c8571a",
   SC: "#1a3f7a",
   PT: "#0b6b43",

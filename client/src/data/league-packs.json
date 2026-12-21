@@ -1,0 +1,241 @@
+{
+ "version": 1,
+ "generated": "2026-12-21",
+ "note": "All packs enabled in the GitHub build; kind is future packaging only, no paywall.",
+ "packs": [
+  {
+   "id": "PL",
+   "name": "Premier League",
+   "country": "England",
+   "tier": 1,
+   "kind": "base",
+   "enabledByDefault": true,
+   "chunk": "players.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 4063,
+   "playerSeasons": 14783,
+   "chunkBytes": 8032247,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "ES",
+   "name": "La Liga",
+   "country": "Spain",
+   "tier": 1,
+   "kind": "base",
+   "enabledByDefault": true,
+   "chunk": "players.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2992,
+   "playerSeasons": 11091,
+   "chunkBytes": 8032247,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "DE",
+   "name": "Bundesliga",
+   "country": "Germany",
+   "tier": 1,
+   "kind": "base",
+   "enabledByDefault": true,
+   "chunk": "players.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2490,
+   "playerSeasons": 9184,
+   "chunkBytes": 8032247,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "IT",
+   "name": "Serie A",
+   "country": "Italy",
+   "tier": 1,
+   "kind": "base",
+   "enabledByDefault": true,
+   "chunk": "players.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2765,
+   "playerSeasons": 10818,
+   "chunkBytes": 8032247,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "FR",
+   "name": "Ligue 1",
+   "country": "France",
+   "tier": 1,
+   "kind": "base",
+   "enabledByDefault": true,
+   "chunk": "players.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2912,
+   "playerSeasons": 9532,
+   "chunkBytes": 8032247,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "CH",
+   "name": "Championship",
+   "country": "England",
+   "tier": 2,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra.json",
+   "seasons": [
+    2004,
+    2025
+   ],
+   "players": 3496,
+   "playerSeasons": 10746,
+   "chunkBytes": 7847324,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "L1",
+   "name": "League One",
+   "country": "England",
+   "tier": 3,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-lower.json",
+   "seasons": [
+    2004,
+    2024
+   ],
+   "players": 3484,
+   "playerSeasons": 9568,
+   "chunkBytes": 1871206,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "L2",
+   "name": "League Two",
+   "country": "England",
+   "tier": 4,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-lower.json",
+   "seasons": [
+    2003,
+    2024
+   ],
+   "players": 3022,
+   "playerSeasons": 7803,
+   "chunkBytes": 1871206,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "NL",
+   "name": "Eredivisie",
+   "country": "Netherlands",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2469,
+   "playerSeasons": 8089,
+   "chunkBytes": 7847324,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "SC",
+   "name": "Scottish Premiership",
+   "country": "Scotland",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra.json",
+   "seasons": [
+    1997,
+    2025
+   ],
+   "players": 1988,
+   "playerSeasons": 5810,
+   "chunkBytes": 7847324,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "PT",
+   "name": "Liga Portugal",
+   "country": "Portugal",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2714,
+   "playerSeasons": 7674,
+   "chunkBytes": 7847324,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "TR",
+   "name": "Süper Lig",
+   "country": "Türkiye",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2752,
+   "playerSeasons": 8666,
+   "chunkBytes": 7847324,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "BE",
+   "name": "Belgian Pro League",
+   "country": "Belgium",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2538,
+   "playerSeasons": 7479,
+   "chunkBytes": 7847324,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  }
+ ]
+}
