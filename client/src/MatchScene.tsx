@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as M from "./career";
 import { ClubBadge, clubStyle } from "./Badge";
-import { play, setCrowd, startCrowd, stopCrowd } from "./sound";
+import { crowdEnabled, play, setCrowd, setCrowdEnabled, startCrowd, stopCrowd } from "./sound";
 import { ART } from "./art";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
 import "./match.css";
@@ -43,6 +43,17 @@ export function lastGoalMinute(lm: LiveMatch): number {
   return lm.scorers.reduce((m, s) => Math.max(m, s.minute), 0);
 }
 
+/** Turns the crowd murmur on or off without touching the other sounds. */
+function CrowdSwitch() {
+  const [on, setOn] = useState(crowdEnabled());
+  return (
+    <button type="button" className="ms-crowdsw" aria-pressed={on} aria-label={on ? "Turn crowd sound off" : "Turn crowd sound on"}
+      onClick={() => { const n = !on; setOn(n); setCrowdEnabled(n); }}>
+      Crowd sound {on ? "on" : "off"}
+    </button>
+  );
+}
+
 /* ---------- stadium scene ---------- */
 
 export interface SceneEv { key: number; kind: "goal" | "roar"; side: "home" | "away" | "all"; user?: boolean; scorer?: string }
@@ -68,6 +79,7 @@ export function StadiumScene(props: {
       )}
       <div className="ms-strip">
         <span>Att <b>{fmtNum(props.attendance)}</b></span>
+        <CrowdSwitch />
         <span className="ms-vol" aria-label={`Crowd ${volLabel(props.volume)}`}>
           <span>Crowd</span>
           <span className="ms-vol-bar"><span className="ms-vol-fill" style={{ transform: `scaleX(${props.volume / 100})` }} /></span>
