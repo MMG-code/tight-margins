@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as M from "./career";
 import { ClubBadge, clubStyle } from "./Badge";
+import { LeagueBadge } from "./Crest";
 import { play, setCrowd, startCrowd, stopCrowd } from "./sound";
 import { ART } from "./art";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
@@ -115,8 +116,8 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
   });
   return (
     <div className="masthead p-3 text-center">
-      <p className="text-xs font-bold uppercase tracking-widest opacity-80">
-        {lm.cup ? lm.cup.label : `${M.LEAGUE_NAMES[props.league]} · Matchweek ${props.week + 1}`}
+      <p className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest opacity-80">
+        {lm.cup ? lm.cup.label : <><LeagueBadge league={props.league} size={16} />{M.LEAGUE_NAMES[props.league]} · Matchweek {props.week + 1}</>}
       </p>
       <div className="mt-2 flex items-start gap-1">
         {side(lm.home, lm.userHome, "left")}

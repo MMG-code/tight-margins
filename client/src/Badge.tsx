@@ -1,8 +1,9 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import { crestSrc } from "./crests";
 
-// Original club badges, generated from each club's kit colours. These are
-// not the real crests (those are trademarks), so the game stays clean for
-// release. Each badge is a flat shield, a kit pattern and a monogram.
+// Top-four clubs (Premier League, La Liga, Bundesliga, Serie A) use the real
+// crest bundled in /crests. Every other club keeps the generated shield:
+// kit colours, a pattern and a monogram. No external image requests.
 
 type Pattern = "solid" | "stripes" | "hoops" | "halves" | "sash";
 type Entry = [primary: string, secondary: string, pattern?: Pattern];
@@ -141,9 +142,23 @@ export function initials(name: string): string {
 const SHIELD = "M4 3 H36 V24 C36 34 28 41 20 44 C12 41 4 34 4 24 Z";
 
 export function ClubBadge(props: { club: string; size?: number; className?: string }) {
+  const src = crestSrc(props.club);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const size = props.size ?? 28;
+  if (src && brokenSrc !== src) {
+    return (
+      <span className={`crest-plate shrink-0 ${props.className ?? ""}`} style={{ width: size, height: size }} title={props.club}>
+        <img src={src} alt="" width={size} height={size} draggable={false} className="club-crest" onError={() => setBrokenSrc(src)} />
+      </span>
+    );
+  }
+  return <GeneratedBadge club={props.club} size={size} className={props.className} />;
+}
+
+function GeneratedBadge(props: { club: string; size: number; className?: string }) {
   const id = useId().replace(/:/g, "");
   const { primary, secondary, pattern, text } = clubStyle(props.club);
-  const size = props.size ?? 28;
+  const size = props.size;
   const label = initials(props.club);
   const outline = text === BLACK ? "#ffffff" : BLACK;
   return (
