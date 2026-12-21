@@ -1,6 +1,8 @@
 // Sound: a tiny WebAudio synth, no audio files. Never throws, stays silent
 // until the first play() after a user gesture (the context is created lazily).
-export type SoundName = "tap" | "flip" | "sign" | "goal" | "whistle" | "win" | "lose" | "unlock" | "error";
+export type SoundName =
+  | "tap" | "flip" | "sign" | "goal" | "whistle" | "win" | "lose" | "unlock" | "error"
+  | "click" | "kickoff" | "fulltime" | "chance" | "concede" | "cash" | "build" | "cheer";
 
 const KEY = "tm-muted-v1";
 let muted = false;
@@ -26,6 +28,7 @@ export function setMuted(m: boolean): void {
     muted = !!m;
     try { store()?.setItem(KEY, muted ? "1" : "0"); } catch { /* ignore */ }
     if (master && ctx) master.gain.value = muted ? 0 : 0.5;
+    if (!muted && crowdLevel > 0 && !bed) startCrowd(crowdLevel);
     for (const fn of [...listeners]) { try { fn(muted); } catch { /* ignore */ } }
   } catch { /* never throw */ }
 }
@@ -120,7 +123,105 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
   lose: (c) => notes([392, 330, 262, 196], 0.17, 0.3, "triangle", 0.18, c),
   unlock: (c) => { tone(c, { dur: 0.25, f0: 1175, type: "sine", vol: 0.16 }); tone(c, { t: 0.09, dur: 0.4, f0: 1568, type: "sine", vol: 0.16 }); tone(c, { t: 0.18, dur: 0.5, f0: 2093, type: "sine", vol: 0.09 }); },
   error: (c) => { tone(c, { dur: 0.12, f0: 180, type: "sawtooth", vol: 0.14 }); tone(c, { t: 0.13, dur: 0.18, f0: 140, type: "sawtooth", vol: 0.14 }); },
+  // A softer, lower tap for buttons that open or close things.
+  click: (c) => { tone(c, { dur: 0.035, f0: 760, f1: 520, type: "triangle", vol: 0.11 }); hiss(c, { dur: 0.03, f0: 4200, q: 1, vol: 0.04 }); },
+  // Two short blasts to start a match.
+  kickoff: (c) => {
+    for (const t of [0, 0.3]) {
+      tone(c, { t, dur: 0.22, f0: 2900, type: "sine", vol: 0.16 });
+      tone(c, { t: t + 0.02, dur: 0.2, f0: 3060, type: "sine", vol: 0.1 });
+      hiss(c, { t, dur: 0.22, f0: 3000, q: 4, vol: 0.05 });
+    }
+    hiss(c, { t: 0.2, dur: 1.2, f0: 700, f1: 1500, q: 0.5, vol: 0.14, swell: 0.4 });
+  },
+  // Three long blasts, then the crowd.
+  fulltime: (c) => {
+    for (const t of [0, 0.5, 1.0]) {
+      tone(c, { t, dur: t === 1.0 ? 0.6 : 0.34, f0: 2850, type: "sine", vol: 0.16 });
+      tone(c, { t: t + 0.02, dur: t === 1.0 ? 0.58 : 0.32, f0: 3000, type: "sine", vol: 0.1 });
+      hiss(c, { t, dur: t === 1.0 ? 0.6 : 0.34, f0: 3000, q: 4, vol: 0.05 });
+    }
+    hiss(c, { t: 1.1, dur: 1.6, f0: 600, f1: 1600, q: 0.5, vol: 0.2, swell: 0.6 });
+  },
+  // The crowd draws breath for a chance.
+  chance: (c) => { hiss(c, { dur: 0.7, f0: 500, f1: 1500, q: 0.6, vol: 0.13, swell: 0.5 }); },
+  // They score: a groan that sinks.
+  concede: (c) => { hiss(c, { dur: 1.1, f0: 700, f1: 220, q: 0.5, vol: 0.24, swell: 0.12 }); tone(c, { dur: 0.7, f0: 196, f1: 110, type: "triangle", vol: 0.1, attack: 0.05 }); },
+  // Coins and a till bell for money and signings.
+  cash: (c) => {
+    tone(c, { dur: 0.07, f0: 1800, type: "square", vol: 0.07 });
+    tone(c, { t: 0.06, dur: 0.07, f0: 2300, type: "square", vol: 0.07 });
+    tone(c, { t: 0.14, dur: 0.5, f0: 3136, type: "sine", vol: 0.12 });
+    tone(c, { t: 0.14, dur: 0.5, f0: 4186, type: "sine", vol: 0.05 });
+  },
+  // A heavy thud for building work.
+  build: (c) => { tone(c, { dur: 0.22, f0: 120, f1: 45, type: "sine", vol: 0.3 }); hiss(c, { dur: 0.12, f0: 300, f1: 120, q: 0.8, vol: 0.16 }); tone(c, { t: 0.2, dur: 0.18, f0: 110, f1: 45, type: "sine", vol: 0.22 }); },
+  // A short cheer when something goes your way.
+  cheer: (c) => { hiss(c, { dur: 0.9, f0: 600, f1: 1900, q: 0.5, vol: 0.26, swell: 0.3 }); },
 };
+
+// ---------------------------------------------------------------- crowd bed
+// A looping murmur for match screens. It follows a level from 0 to 1 and sits
+// under the master gain, so the mute switch silences it too.
+let bed: { src: AudioBufferSourceNode; lp: BiquadFilterNode; g: GainNode } | null = null;
+let crowdLevel = 0; // wanted level. 0 means off
+const BED_MAX = 0.2;
+
+function bedStart(c: AudioContext): void {
+  if (bed || !master) return;
+  const src = c.createBufferSource();
+  src.buffer = noise(c);
+  src.loop = true;
+  const lp = c.createBiquadFilter();
+  lp.type = "bandpass"; lp.frequency.value = 700; lp.Q.value = 0.4;
+  const g = c.createGain();
+  g.gain.value = 0.0001;
+  src.connect(lp); lp.connect(g); g.connect(master);
+  src.start();
+  bed = { src, lp, g };
+}
+function bedSet(c: AudioContext, level: number, ramp: number): void {
+  if (!bed) return;
+  const t = c.currentTime;
+  bed.g.gain.cancelScheduledValues(t);
+  bed.g.gain.setTargetAtTime(Math.max(0.0001, level * BED_MAX), t, ramp / 3);
+  // A busier crowd is brighter as well as louder.
+  bed.lp.frequency.setTargetAtTime(500 + level * 900, t, ramp / 3);
+}
+/** Start the crowd murmur at a level from 0 to 1. Safe to call again. */
+export function startCrowd(level = 0.3): void {
+  try {
+    loadMute();
+    crowdLevel = Math.max(0.0001, Math.min(1, level));
+    if (muted) return;
+    const c = ensure();
+    if (!c) return;
+    bedStart(c);
+    bedSet(c, crowdLevel, 0.6);
+  } catch { /* never throw */ }
+}
+/** Move the crowd level, from 0 to 1, over about `ramp` seconds. */
+export function setCrowd(level: number, ramp = 0.8): void {
+  try {
+    crowdLevel = Math.max(0, Math.min(1, level));
+    if (!bed || !ctx) return;
+    bedSet(ctx, crowdLevel, ramp);
+  } catch { /* never throw */ }
+}
+/** Fade the crowd out and stop it. */
+export function stopCrowd(): void {
+  try {
+    crowdLevel = 0;
+    const b = bed;
+    if (!b || !ctx) { bed = null; return; }
+    bed = null;
+    const t = ctx.currentTime;
+    b.g.gain.cancelScheduledValues(t);
+    b.g.gain.setTargetAtTime(0.0001, t, 0.15);
+    b.src.stop(t + 0.8);
+  } catch { bed = null; }
+}
+export const crowdOn = (): boolean => bed !== null;
 
 let lastAt = 0;
 export function play(name: SoundName): void {
@@ -128,10 +229,27 @@ export function play(name: SoundName): void {
     loadMute();
     if (muted) return;
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-    if (name === "tap" && now - lastAt < 40) return; // cheap guard against rapid retriggers
+    if ((name === "tap" || name === "click") && now - lastAt < 40) return; // cheap guard against rapid retriggers and a click plus a tap
     lastAt = now;
     const c = ensure();
     if (!c || !master) return;
     VOICES[name]?.(c);
   } catch { /* sound must never break the game */ }
+}
+
+// ---------------------------------------------------------------- click sounds
+let clicksOn = false;
+/** One listener gives every button a click. Buttons that already play their own tap are not doubled. Opt out with data-sound="off". */
+export function installClickSounds(): void {
+  if (clicksOn || typeof document === "undefined") return;
+  clicksOn = true;
+  document.addEventListener("click", (e) => {
+    try {
+      const el = (e.target as Element | null)?.closest?.("button, [role='button'], a[href], .btn-hard, .ticket");
+      if (!el) return;
+      if (el.closest("[data-sound='off']") || el.classList.contains("sound-toggle")) return;
+      if ((el as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true") return;
+      play("click");
+    } catch { /* never throw */ }
+  }, true);
 }
