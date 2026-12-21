@@ -17,6 +17,7 @@
 // (Premier League / La Liga / Bundesliga / Serie A / Ligue 1)
 // toggle which seasons and players are in.
 import rawData from "./data/players.json";
+import packManifest from "./data/league-packs.json";
 import {
 MANAGERS,
 TROPHY_BONUS,
@@ -77,13 +78,15 @@ export const LEAGUE_LABEL: Record<League, string> = {
   IT: "Serie A",
   FR: "Ligue 1",
   CH: "Championship",
+  L1: "League One",
+  L2: "League Two",
   NL: "Eredivisie",
   SC: "Scottish Prem",
   PT: "Liga Portugal",
   TR: "Süper Lig",
   BE: "Belgian Pro League",
 };
-export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "NL", "SC", "PT", "TR", "BE"];
+export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE"];
 
 export interface EraPack {
   id: string;
@@ -106,7 +109,7 @@ export const ALL_PACK_IDS = ERA_PACKS.map((p) => p.id);
 //  saves?, tackles?, interceptions?, bigChances?, penGoals?, conceded?,
 //  euApps?, euGoals?, euAssists?]  (CL / EL / UEFA Cup / Conference)
 export type SeasonRow = [
-  string, string, number, number, number, number, number, number,
+  string, string, number, number, number, number, number | null, number | null,
   number | null, number | null, string,
   ...(number | null | undefined)[],
 ];
@@ -205,8 +208,19 @@ indexPlayers(DATA.players);
 // League live in a second file that loads on demand. DATA.players stays
 // core-only (the Long Haul reads it); duel and Draft Cup use allPlayers().
 export const CORE_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
-export const EXTRA_LEAGUES: League[] = ["CH", "NL", "SC", "PT", "TR", "BE"];
+export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE"];
 export const needsExtra = (leagues: readonly League[]) => leagues.some((l) => EXTRA_LEAGUES.includes(l));
+/** League-pack manifest: every league is an attachable pack (base or
+ *  future add-on). All packs are enabled in this build — no paywall.
+ *  See docs/LEAGUE-PACKS.md. */
+export interface LeaguePack {
+  id: League; name: string; country: string; tier: number;
+  kind: "base" | "addon"; enabledByDefault: boolean; chunk: string;
+  seasons: [number, number]; players: number; playerSeasons: number;
+  chunkBytes: number; source: string; licence: string;
+}
+export const LEAGUE_PACKS = packManifest.packs as LeaguePack[];
+export const packFor = (lg: League) => LEAGUE_PACKS.find((p) => p.id === lg);
 let ALL_PLAYERS: PlayerRec[] = DATA.players;
 let extraLoaded = false;
 let extraPromise: Promise<void> | null = null;
@@ -218,8 +232,14 @@ export const allPlayers = () => ALL_PLAYERS;
 
 export function loadExtraLeagues(): Promise<void> {
   if (extraLoaded) return Promise.resolve();
-  extraPromise ??= import("./data/players-extra.json").then((mod) => {
-    const extra = (mod.default as unknown as { players: PlayerRec[] }).players;
+  extraPromise ??= Promise.all([
+    import("./data/players-extra.json"),
+    import("./data/players-lower.json"),
+  ]).then(([extraMod, lowerMod]) => {
+    const extra = [
+      ...(extraMod.default as unknown as { players: PlayerRec[] }).players,
+      ...(lowerMod.default as unknown as { players: PlayerRec[] }).players,
+    ];
     const merged: PlayerRec[] = DATA.players.slice();
     const at = new Map(merged.map((p, i) => [p.i, i]));
     for (const rec of extra) {
@@ -275,7 +295,9 @@ export function eraBudget(
       .sort((a, b) => a - b);
     total += percentile(vals, 0.75);
   }
-  return Math.max(5, Math.round(total / 5) * 5);
+  // Lower-league pools price in hundreds of thousands: round finer
+  // there instead of flooring every budget at £5m.
+  return total < 20 ? Math.max(3, Math.round(total)) : Math.round(total / 5) * 5;
 }
 
 /** Span starts whose seven seasons all sit inside enabled era packs,
@@ -671,11 +693,11 @@ export function statValue(p: PlayerRec, season: number, key: string): string {
     case "goals": return String(row[3]);
     case "assists": return String(row[4]);
     case "cs": return String(row[5]);
-    case "yc": return String(row[6]);
+    case "yc": return row[6] == null ? "—" : String(row[6]);
     case "wins": return row[8] == null ? "—" : String(row[8]);
     case "mins": return row[9] == null ? "—" : row[9].toLocaleString("en-GB");
-    case "rc": return String(row[7] ?? 0);
-    case "cards": return String((row[6] ?? 0) + (row[7] ?? 0));
+    case "rc": return row[7] == null ? "—" : String(row[7]);
+    case "cards": return row[6] == null || row[7] == null ? "—" : String(row[6] + row[7]);
     case "ga": return String(row[3] + row[4]);
     case "goalsPerApp": return row[2] ? (row[3] / row[2]).toFixed(2) : "—";
     case "minsPerApp": return row[9] != null && row[2] ? String(Math.round(row[9] / row[2])) : "—";

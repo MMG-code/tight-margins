@@ -309,6 +309,7 @@ export interface CupConfig {
   size: 8 | 16;
   formation: FormationId;
   daily?: string;
+  fair?: boolean; // packs and opponents come from the seed alone, so the same seed is the same cup for everyone
   leagues?: string[]; // league codes the cup draws from. Undefined means the big five
   wide?: boolean; // legacy: true means all eleven leagues. Use `leagues` instead
 }
@@ -336,6 +337,7 @@ export interface MatchResult {
 }
 export type CupPhase = "draft" | "bracket" | "done";
 export interface CupState {
+  rerollN?: number; // fair cups only: rerolls used on the current slot
   v: 1;
   r: number;
   cfg: CupConfig;
@@ -424,8 +426,15 @@ export function newCup(cfg: CupConfig, unlockedIn: string[] = []): CupState {
     v: 1, r: cfg.seed >>> 0, cfg, phase: "draft", userId: "you", slotIdx: 0, pack: [], rerolls: startingRerolls(cfg),
     team: [], teams: {}, bracket: [], round: 0, results: [], boostOffer: [], userBoostsUsed: [], unlocked,
   };
-  s.pack = drawPack(s, cfg.draftEras, formationSlots(cfg.formation)[0]!, new Set(), packSize(cfg), leaguesOf(cfg));
+  s.pack = packNow(s, formationSlots(cfg.formation)[0]!, new Set());
   return s;
+}
+
+/** The pack for the current slot. Fair cups seed it from (seed, slot, reroll number) so picks never change what comes next. */
+function packNow(s: CupState, pos: Pos, taken: Set<string>): Card[] {
+  if (!s.cfg.fair) return drawPack(s, s.cfg.draftEras, pos, taken, packSize(s.cfg), leaguesOf(s.cfg));
+  const rng = { r: seedFromString(`${s.cfg.seed >>> 0}:pack:${s.slotIdx}:${s.rerollN ?? 0}`) };
+  return drawPack(rng, s.cfg.draftEras, pos, taken, packSize(s.cfg), leaguesOf(s.cfg));
 }
 
 export const currentSlotPos = (s: CupState): Pos | undefined => formationSlots(s.cfg.formation)[s.slotIdx];
@@ -435,7 +444,8 @@ export function reroll(s: CupState): boolean {
   const pos = currentSlotPos(s);
   if (!pos) return false;
   s.rerolls -= 1;
-  s.pack = drawPack(s, s.cfg.draftEras, pos, usedPids(s.team), packSize(s.cfg), leaguesOf(s.cfg));
+  s.rerollN = (s.rerollN ?? 0) + 1;
+  s.pack = packNow(s, pos, usedPids(s.team));
   return true;
 }
 
@@ -447,9 +457,10 @@ export function pickCard(s: CupState, idx: number): boolean {
   if (!card || !pos) return false;
   s.team.push(card);
   s.slotIdx += 1;
+  s.rerollN = 0;
   const next = currentSlotPos(s);
   if (next) {
-    s.pack = drawPack(s, s.cfg.draftEras, next, usedPids(s.team), packSize(s.cfg), leaguesOf(s.cfg));
+    s.pack = packNow(s, next, usedPids(s.team));
   } else {
     s.pack = [];
     buildCup(s);
@@ -458,6 +469,8 @@ export function pickCard(s: CupState, idx: number): boolean {
 }
 
 function buildCup(s: CupState): void {
+  // Fair cups build the draw from the seed alone, then hand the stream to the match sim.
+  if (s.cfg.fair) s.r = seedFromString(`${s.cfg.seed >>> 0}:cup`);
   const userTeam: Team = { id: "you", name: "Your XI", cards: s.team, formation: s.cfg.formation, rating: rateTeam(s.team), user: true };
   s.teams = { you: userTeam };
   const rounds = TOTAL_ROUNDS(s.cfg.size);
@@ -478,6 +491,7 @@ function buildCup(s: CupState): void {
   s.bracket = [ids];
   s.round = 0;
   s.phase = "bracket";
+  if (s.cfg.fair) s.r = seedFromString(`${s.cfg.seed >>> 0}:sim`);
   s.boostOffer = offerBoosts(s);
 }
 
@@ -704,4 +718,41 @@ export function bestBoostFor(s: CupState): string | undefined {
   const want = diff < -3 ? ["allout", "second", "maestro", "press", "golden"] : diff > 3 ? ["bus", "wall", "lucky", "legs"] : ["golden", "press", "maestro", "legs", "captain", "second"];
   for (const id of want) if (s.boostOffer.includes(id)) return id;
   return s.boostOffer[0];
+}
+
+
+// ---------------------------------------------------------------- cup links
+// A link carries the settings and the seed. With `fair` set, that is the whole
+// cup: same packs for your k-th pick, same opponents, same bracket draw.
+const LINK_VERSION = "1";
+
+/** Short text code for a cup, safe to put in a URL hash. */
+export function encodeCup(cfg: CupConfig): string {
+  const lg = (cfg.leagues && cfg.leagues.length ? cfg.leagues : cfg.wide ? [...ALL_LEAGUES] : []).join("_") || "-";
+  return [LINK_VERSION, (cfg.seed >>> 0).toString(36), cfg.cupEra, cfg.draftEras.join("_"), cfg.level, cfg.size, cfg.formation, lg].join(".");
+}
+
+/** Parse and validate a code. Returns undefined for anything malformed or unknown. */
+export function decodeCup(code: string): CupConfig | undefined {
+  const p = code.trim().split(".");
+  if (p.length !== 8 || p[0] !== LINK_VERSION) return undefined;
+  const seed = parseInt(p[1]!, 36);
+  if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) return undefined;
+  const eraIds = ERA_PACKS.map((e) => e.id);
+  const cupEra = p[2]!;
+  if (cupEra !== "all" && !eraIds.includes(cupEra)) return undefined;
+  const draftEras = p[3]!.split("_");
+  if (!draftEras.length || draftEras.some((e) => !eraIds.includes(e)) || new Set(draftEras).size !== draftEras.length) return undefined;
+  const level = Number(p[4]);
+  if (![1, 2, 3, 4, 5].includes(level)) return undefined;
+  const size = Number(p[5]);
+  if (size !== 8 && size !== 16) return undefined;
+  const formation = p[6]!;
+  if (!(formation in FORMATIONS)) return undefined;
+  let leagues: string[] | undefined;
+  if (p[7] !== "-") {
+    leagues = p[7]!.split("_");
+    if (leagues.some((l) => !(ALL_LEAGUES as readonly string[]).includes(l)) || new Set(leagues).size !== leagues.length) return undefined;
+  }
+  return { seed: seed >>> 0, cupEra, draftEras, level: level as Level, size, formation: formation as FormationId, fair: true, ...(leagues ? { leagues } : {}) };
 }

@@ -1,0 +1,13 @@
+{
+  "name": "Tight Margins",
+  "short_name": "Tight Margins",
+  "description": "A football investment game and a 25-season manager career, built on real players at real clubs.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f2ecdd",
+  "theme_color": "#f2ecdd",
+  "icons": [
+    { "src": "icon.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any" }
+  ]
+}

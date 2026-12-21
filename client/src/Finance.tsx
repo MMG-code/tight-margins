@@ -123,7 +123,7 @@ export function FinanceTab(props: { career: Career }) {
 
       <section className="panel p-4">
         <h3 className="headline text-2xl">Season income</h3>
-        <p className="fin-note mb-2">Full bar is the projection. Dark part is banked so far.</p>
+        <p className="fin-note mb-2">Full bar is the projection. Dark part is banked so far.{v.joinWeek ? ` Your own ledger counts from matchweek ${v.joinWeek + 1}, when you took over.` : ""}</p>
         <Bars rows={[
           { label: "Gate receipts", total: p.gates, done: L.gates },
           { label: "Broadcast", total: p.broadcast, done: L.broadcast },
@@ -186,7 +186,7 @@ export function FinanceTab(props: { career: Career }) {
                 const inc = s.gates + s.broadcast + s.commercial + s.prize + s.parachute;
                 const res = inc - s.wages - s.running - s.interest;
                 return (
-                  <tr key={s.season}><td>{seasonLabel(s.season)}</td><td>{money(inc)}</td><td>{money(s.wages)}</td>
+                  <tr key={s.season}><td>{seasonLabel(s.season)}{s.from ? <span className="fin-note"> from wk {s.from + 1}</span> : null}</td><td>{money(inc)}</td><td>{money(s.wages)}</td>
                     <td className={res < 0 ? "fin-neg" : ""}>{signed(res)}</td><td>{money(s.balanceEnd)}</td></tr>
                 );
               })}

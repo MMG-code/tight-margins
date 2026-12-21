@@ -130,3 +130,16 @@
   - Shirt number is the senior national-team number, not the club number (club numbers are not in any source).
   - Not shipped: `player_injuries` holds at most 15 rows per player, so counts saturate and would mislead. Debut year is not reliable in the source (`debut` column is empty).
 - **Check.** `npx tsx scripts/profiles_rig.ts` (about 460,000 assertions plus 21 spot checks on famous players).
+
+## Data reconciliation (2026-12-21, branch muse/data-reconciled)
+
+Muse's `muse/data-enrichment` branch was reconciled against the landed
+`profiles.json` pipeline (Issue #1): duplicated profile fields and the
+Guess Who export are dropped, main's pipeline is the single pipeline
+(Gamer owns it going forward). The non-duplicated residue — profile
+gap-fills, 2,017 lower-league-only players, CH/L1/L2 per-league totals
+with cards, dated transfers/fees, decade/seven-year blocks — is preserved
+in `docs/data/enrichment-supplement.json` as pipeline input (not a client
+chunk), with the salvaged merge logic in
+`docs/data/lower-league-merge-reference.py`. Full field-by-field diff,
+coverage numbers and keep/drop table: `docs/data/RECONCILIATION.md`.

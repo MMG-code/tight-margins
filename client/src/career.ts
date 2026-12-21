@@ -9,6 +9,7 @@ import leaguesData from "./data/leagues.json";
 import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
 import type { CupSeasonResult, CupsState } from "./cups";
 import { financeBidBlock, initFinance, noteTransfer, normalizeFinance, settleSeasonMoney, weeklyFinance, type FinanceState } from "./finance";
+import type { HubState } from "./hub";
 
 export const money = (m: number): string => gameMoney(m);
 export const seasonLabel = (start: number): string => gameSeasonLabel(start);
@@ -129,6 +130,7 @@ export interface Career {
   pendingMoves?: Record<string, string>;
   cups?: CupsState;
   fin?: FinanceState; // club finances (finance.ts), created lazily
+  hub?: HubState; // squad hub/news/discourse (hub.ts), created lazily
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -1750,6 +1752,7 @@ export function takeJob(c: Career, club: string): void {
   c.phase = c.week === 0 ? "preseason" : "season";
   const mc = c.clubs[club];
   if (mc) mc.confidence = 65;
+  initFinance(c); // fix the join week and budgets now, not at the next matchweek
   pushInbox(c, `You take charge of ${club}. Board expectation: ${mc?.expectation}.`);
   autoPick(c);
 }
