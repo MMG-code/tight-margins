@@ -1625,11 +1625,50 @@ function FinalBoard(props: { game: GameState; onRematch: () => void; onExit: () 
         </ul>
       </details>
 
+      <DuelShareCard game={game} finals={finals} winner={winner} best={best} worst={worst} />
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={props.onRematch} className="btn-hard btn-kickoff px-6 py-3 text-lg">Rematch — new random span</button>
         <button type="button" onClick={props.onExit} className="btn-hard btn-ghost px-6 py-3 text-lg">Back to the hub</button>
       </div>
     </section>
+  );
+}
+
+/** Copy-ready full-time share card, matching Draft Cup / Guess Who. */
+function DuelShareCard(props: {
+  game: GameState;
+  finals: [ReturnType<typeof finalSide>, ReturnType<typeof finalSide>];
+  winner: 0 | 1 | null;
+  best?: { side: string; name: string; pl: number };
+  worst?: { side: string; name: string; pl: number };
+}) {
+  const { game, finals, winner, best, worst } = props;
+  const [copied, setCopied] = useState(false);
+  const mode = game.mode === "progressive" ? "One a season" : "Classic";
+  const lines = [
+    `TIGHT MARGINS · ${mode} · ${game.teamSize ?? 7}-a-side`,
+    `${seasonLabel(game.spanStart)}–${seasonLabel(game.spanStart + 6)} · ${money(game.budget)} budget each`,
+    `${game.sides[0]?.name} ${money(finals[0].total)} — ${money(finals[1].total)} ${game.sides[1]?.name}`,
+    winner == null ? "Dead heat at full time." : `${game.sides[winner]?.name} wins the money by ${money(Math.abs(finals[0].total - finals[1].total))}.`,
+    best ? `Deal of the span: ${best.name} (${signedMoney(best.pl)}) for ${best.side}.` : "",
+    worst ? `Money pit: ${worst.name} (${signedMoney(worst.pl)}) for ${worst.side}.` : "",
+    "Buy low. Sell high. Don't blink.",
+  ].filter(Boolean);
+  const text = lines.join("\n");
+  return (
+    <div className="ticket mt-4 p-3">
+      <pre className="whitespace-pre-wrap text-sm font-bold" aria-label="Share card text">{text}</pre>
+      <button
+        type="button"
+        className="btn-hard btn-navy mt-2 px-5 py-2.5"
+        aria-label="Copy share card to clipboard"
+        onClick={async () => {
+          try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+        }}
+      >
+        {copied ? "Copied" : "Copy share card"}
+      </button>
+    </div>
   );
 }
 

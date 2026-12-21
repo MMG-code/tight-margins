@@ -30,3 +30,11 @@ createRoot(rootEl).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// Offline support (production only): register the service worker so the
+// game shell and any chunks already fetched keep working without a network.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => { /* offline is a bonus, never a blocker */ });
+  });
+}
