@@ -55,7 +55,7 @@ import {
   type TeamSize,
 } from "./game";
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
-import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, poolVersion } from "./game";
+import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
 import { Ball, BootArt, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
@@ -457,7 +457,7 @@ function Setup(props: {
           <p className="du-label">MORE LEAGUES · loads on first use</p>
           <div className="du-packs" role="group" aria-label="More league packs">
             {EXTRA_LEAGUES.map((lg) => (
-              <PackChip key={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={busyLg === lg ? "Loading…" : nf(DATA.meta.poolRowsByLeague[lg] ?? 0)} />
+              <PackChip key={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={busyLg === lg ? "Loading…" : nf(DATA.meta.poolRowsByLeague[lg] ?? packFor(lg)?.playerSeasons ?? 0)} />
             ))}
           </div>
           {loadErr && <p role="alert" className="du-hint" style={{ color: "var(--loss)" }}>{loadErr}</p>}

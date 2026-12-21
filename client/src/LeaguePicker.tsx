@@ -62,11 +62,11 @@ export function LeaguePicker(props: {
     <div>
       <p className="dc-cap" style={{ margin: "0 0 6px" }}>Big five</p>
       <div className="dc-grid2">{CORE_LEAGUES.map(chip)}</div>
-      <p className="dc-cap" style={{ margin: "10px 0 6px" }}>More leagues</p>
+      <p className="dc-cap" style={{ margin: "10px 0 6px" }}>More leagues · England lower divisions + Europe</p>
       <div className="dc-grid2">{EXTRA_LEAGUES.map(chip)}</div>
       <div className="dc-row" style={{ marginTop: 8 }}>
         <button type="button" className="chip dc-chip" onClick={() => props.onChange([...CORE_LEAGUES])}>Big five only</button>
-        <button type="button" className="chip dc-chip" onClick={() => props.onChange([...ALL_LEAGUES])}>All 11</button>
+        <button type="button" className="chip dc-chip" onClick={() => props.onChange([...ALL_LEAGUES])}>All {ALL_LEAGUES.length}</button>
       </div>
       <div className={`dc-note${props.warning ? " warn" : ""}`} role={props.warning ? "alert" : undefined} aria-live="polite">
         {props.failed
