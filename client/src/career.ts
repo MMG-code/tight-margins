@@ -1752,6 +1752,7 @@ export function takeJob(c: Career, club: string): void {
   c.phase = c.week === 0 ? "preseason" : "season";
   const mc = c.clubs[club];
   if (mc) mc.confidence = 65;
+  initFinance(c); // fix the join week and budgets now, not at the next matchweek
   pushInbox(c, `You take charge of ${club}. Board expectation: ${mc?.expectation}.`);
   autoPick(c);
 }
