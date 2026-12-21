@@ -27,7 +27,8 @@ const Info = lazy(loaders.info);
 type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data";
 
 export function App() {
-  const [view, setView] = useState<View>("hub");
+  // A shared Draft Cup link (#cup=...) opens the cup screen straight away.
+  const [view, setView] = useState<View>(() => (location.hash.startsWith("#cup=") ? "draftcup" : "hub"));
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
 

@@ -5,8 +5,7 @@ import { LeaguePicker, sameLeagues, useLeagueData, useLeaguePool } from "./Leagu
 import {
   BOOSTS, FORMATIONS, LEVELS, TOTAL_ROUNDS, boostById, chemistryOf, newCup, packSize, pickCard, playRound, rand, rateTeam,
   leaguesOf, reroll, roundName, seedFromString, startingRerolls, usesExtraLeagues, userGoals, userMatches, userOpponent,
-  type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team,
-} from "./draftcup";
+  type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team, decodeCup, encodeCup } from "./draftcup";
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import "./draftcup.css";
@@ -83,7 +82,7 @@ function dailyConfig(date: string): CupConfig {
   for (let i = 0; i < n; i++) draftEras.push(bag.splice(Math.floor(rand(r) * bag.length), 1)[0]!);
   const level = (2 + Math.floor(rand(r) * 3)) as Level;
   const formation = FORMATION_IDS[Math.floor(rand(r) * FORMATION_IDS.length)]!;
-  return { seed, cupEra, draftEras, level, size: 8, formation, daily: date };
+  return { seed, cupEra, draftEras, level, size: 8, formation, daily: date, fair: true };
 }
 
 function resultLabel(s: CupState): string {
@@ -257,6 +256,7 @@ export function LinesRow({ lines, has = true }: { lines: Lines; has?: boolean })
 
 // ------------------------------------------------------------------ setup
 function Setup(props: {
+  challenge?: CupConfig; onDismissChallenge?: () => void;
   saved: CupState | null; hist: HistItem[]; onStart: (cfg: CupConfig) => void; onResume: () => void; onBack: () => void;
   onTwo: () => void; twoSaved: { label: string } | null; busy: string | null;
 }) {
@@ -308,6 +308,22 @@ function Setup(props: {
           </span>
           <span className="tag tag-mustard">{props.busy ?? "Continue"}</span>
         </button>
+      )}
+      {props.challenge && (
+        <section className="panel dc-pad" aria-label="Cup challenge from a link" style={{ background: "#f7e8c8" }}>
+          <p className="dc-cap" style={{ margin: 0 }}>Cup challenge</p>
+          <b className="dc-condensed" style={{ fontSize: 22 }}>
+            {LEVELS[props.challenge.level].label} &middot; {props.challenge.size} teams &middot; {props.challenge.formation}
+          </b>
+          <p style={{ margin: "4px 0 8px", fontSize: 14 }}>
+            {props.challenge.draftEras.map(ERA_LABEL).join(", ")}. Same packs and opponents as whoever sent it.
+            {props.saved && props.saved.phase !== "done" ? " Starting it replaces your saved cup." : ""}
+          </p>
+          <div className="dc-row">
+            <button type="button" className="btn-hard btn-sign dc-btn" onClick={() => { props.onStart(props.challenge!); props.onDismissChallenge?.(); }}>Play this cup</button>
+            <button type="button" className="btn-hard btn-ghost dc-btn" onClick={props.onDismissChallenge}>Not now</button>
+          </div>
+        </section>
       )}
       <button type="button" className="ticket dc-resume" onClick={() => props.onStart(daily)} aria-label="Play today's Daily Cup">
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -796,6 +812,7 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
   const killer = !won ? cup.teams[ms[ms.length - 1]?.home === "you" ? ms[ms.length - 1]!.away : ms[ms.length - 1]?.home ?? ""] : undefined;
   const text = shareText(cup);
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const stamp = useRef(false);
   useEffect(() => {
     if (stamp.current) return;
@@ -833,6 +850,9 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
         <div className="dc-share">{text}</div>
         <button type="button" className="btn-hard btn-navy dc-btn" style={{ marginTop: 8 }} aria-label="Copy share card to clipboard"
           onClick={async () => { const ok = await copyText(text); setCopied(ok); play(ok ? "sign" : "error"); }}>{copied ? "Copied" : "Copy share card"}</button>
+        <button type="button" className="btn-hard btn-ghost dc-btn" style={{ marginTop: 8 }} aria-label="Copy a link to this exact cup so a friend can play it"
+          onClick={async () => { const ok = await copyText(`${text}\n${linkFor({ ...cup.cfg, fair: true })}`); setLinkCopied(ok); play(ok ? "sign" : "error"); }}>{linkCopied ? "Link copied" : "Challenge a friend: copy link"}</button>
+        <p className="dc-hint" style={{ margin: "6px 0 0" }}>Same settings, same packs for each pick, same opponents. Your friend plays it on their own phone.</p>
       </section>
       <div className="dc-row">
         <button type="button" className="btn-hard btn-sign dc-btn" onClick={props.onAgain} aria-label="Draft again with the same settings">Draft again</button>
@@ -840,6 +860,12 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
       </div>
     </div>
   );
+}
+
+const linkFor = (cfg: CupConfig) => `${location.origin}${location.pathname}#cup=${encodeCup(cfg)}`;
+function incomingCup(): CupConfig | undefined {
+  const m = /^#cup=(.+)$/.exec(location.hash);
+  return m ? decodeCup(decodeURIComponent(m[1]!)) : undefined;
 }
 
 // ------------------------------------------------------------------ root
@@ -854,6 +880,11 @@ export function DraftCupMode(props: { onBack: () => void }) {
   const [two, setTwo] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [twoSaved, setTwoSaved] = useState(twoPSummary);
+  const [challenge, setChallenge] = useState<CupConfig | undefined>(incomingCup);
+  const dismissChallenge = useCallback(() => {
+    setChallenge(undefined);
+    if (location.hash.startsWith("#cup=")) history.replaceState(history.state, "", location.pathname + location.search);
+  }, []);
 
   const commit = useCallback((fn: (s: CupState) => void) => {
     const base = cupRef.current;
@@ -918,7 +949,7 @@ export function DraftCupMode(props: { onBack: () => void }) {
     );
   }
   if (screen === "setup" || !cup) {
-    body = <Setup saved={saved} hist={hist} onStart={start} onResume={resume} onBack={props.onBack} onTwo={() => setTwo(true)} twoSaved={twoSaved} busy={busy} />;
+    body = <Setup challenge={challenge} onDismissChallenge={dismissChallenge} saved={saved} hist={hist} onStart={start} onResume={resume} onBack={props.onBack} onTwo={() => setTwo(true)} twoSaved={twoSaved} busy={busy} />;
   } else if (screen === "draft" && cup.phase === "draft") {
     body = <Draft cup={cup} onPick={onPick} onReroll={onReroll} onMenu={toMenu} />;
   } else if (screen === "boost" && cup.phase === "bracket") {
