@@ -61,6 +61,13 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "ten_up", mode: "global", title: "Ten Up", blurb: "Unlock 10 achievements." },
   { id: "boost_collector", mode: "global", title: "Boost Collector", blurb: "Unlock all three Draft Cup boosts." },
   { id: "completionist", mode: "global", title: "Completionist", blurb: "Unlock every other achievement.", secret: true },
+  // Who Am I? (Guess Who quiz)
+  { id: "guess_first", mode: "global", title: "Name Dropper", blurb: "Guess a mystery player in Who Am I?" },
+  { id: "guess_perfect", mode: "global", title: "Instant Recall", blurb: "Name a mystery player from the very first clue." },
+  { id: "guess_streak5", mode: "global", title: "Five Alive", blurb: "Guess 5 mystery players in a row." },
+  { id: "guess_daily", mode: "global", title: "Daily Habit", blurb: "Play the Daily Guess Who." },
+  { id: "guess_flawless", mode: "global", title: "Full Marks", blurb: "Get all 5 players right in one Who Am I? game." },
+  { id: "guess_hard", mode: "global", title: "Deep Cut", blurb: "Guess a mystery player on Hard difficulty." },
 ];
 
 export const achievementById = (id: string): Achievement | undefined => ACHIEVEMENTS.find((a) => a.id === id);

@@ -4,6 +4,7 @@ import { api } from "./api";
 import { AchievementToaster } from "./AchievementToaster";
 import { SoundToggle } from "./SoundToggle";
 import { play } from "./sound";
+import { MysteryArt } from "./GuessArt";
 import { BoardArt, HeroScene, MedalArt, ScreenSkeleton, TicketsArt, TrophyArt } from "./Art";
 import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, LEAGUE_TONES, seasonLabel } from "./lib";
 
@@ -13,15 +14,17 @@ const loaders = {
   cup: () => import("./DraftCup"),
   career: () => import("./Manager"),
   trophies: () => import("./AchievementsScreen"),
+  guess: () => import("./GuessWho"),
   info: () => import("./Info"),
 };
 const Duel = lazy(() => loaders.duel().then((m) => ({ default: m.DuelMode })));
 const DraftCup = lazy(() => loaders.cup().then((m) => ({ default: m.DraftCupMode })));
 const Manager = lazy(() => loaders.career().then((m) => ({ default: m.ManagerMode })));
 const Trophies = lazy(() => loaders.trophies().then((m) => ({ default: m.AchievementsScreen })));
+const GuessWho = lazy(() => loaders.guess().then((m) => ({ default: m.GuessWhoMode })));
 const Info = lazy(loaders.info);
 
-type View = "hub" | "duel" | "draftcup" | "manager" | "achievements" | "rules" | "data";
+type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data";
 
 export function App() {
   const [view, setView] = useState<View>("hub");
@@ -61,6 +64,13 @@ export function App() {
         </Suspense>
       );
       break;
+    case "guesswho":
+      body = (
+        <Suspense fallback={fallback("Hiding the name tags")}>
+          <GuessWho onBack={back} />
+        </Suspense>
+      );
+      break;
     case "manager":
       body = (
         <Suspense fallback={fallback("Opening the manager's office")}>
@@ -88,6 +98,7 @@ export function App() {
         <Hub
           onDuel={(id) => { setDuelResume(id ?? null); go("duel"); }}
           onCup={() => go("draftcup")}
+          onGuess={() => go("guesswho")}
           onCareer={(id) => { setCareerResume(id ?? null); go("manager"); }}
           onTrophies={() => go("achievements")}
           onRules={() => go("rules")}
@@ -108,6 +119,7 @@ export function App() {
 function Hub(props: {
   onDuel: (resumeId?: number) => void;
   onCup: () => void;
+  onGuess: () => void;
   onCareer: (id?: number) => void;
   onTrophies: () => void;
   onRules: () => void;
@@ -203,12 +215,17 @@ function Hub(props: {
           art={<TrophyArt />} onClick={props.onCup} onWarm={warm("cup")}
         />
         <ModeCard
-          tone="navy" no="03" tag="SOLO · 25 SEASONS" title="The Long Haul"
+          tone="red" no="03" tag="NEW · QUIZ" isNew title="Who Am I?"
+          body="Name the mystery player from the clues. Fewer clues, more points. Daily puzzle and two-player mode."
+          art={<MysteryArt />} onClick={props.onGuess} onWarm={warm("guess")}
+        />
+        <ModeCard
+          tone="navy" no="04" tag="SOLO · 25 SEASONS" title="The Long Haul"
           body="Take over a real club and manage it for up to 25 seasons. Transfers, youth, the board."
           art={<BoardArt />} onClick={() => props.onCareer()} onWarm={warm("career")}
         />
         <ModeCard
-          tone="mustard" cta="Open" no="04" tag="YOUR CABINET" title="Achievements"
+          tone="mustard" cta="Open" no="05" tag="YOUR CABINET" title="Achievements"
           body="Badges and boosts earned across every mode. See what is locked and how to get it."
           art={<MedalArt />} onClick={props.onTrophies} onWarm={warm("trophies")}
         />
