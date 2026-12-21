@@ -1,6 +1,9 @@
 // Local crest lookup. Files live in client/public so GitHub Pages serves
 // them from the same origin. Clubs outside the top four have no entry.
 import raw from "./data/club-meta.json";
+import { midBadgeForClubName, midLeagueBadges } from "./data/club-badges-mid";
+import { badgeForTopLeagueClub, topLeagueBadges } from "./data/club-badges-top-leagues";
+import { smallLeagueBadgeForClubName, smallLeagueBadges } from "./data/club-badges-small-leagues";
 
 export interface ClubMeta {
   slug: string;
@@ -61,13 +64,55 @@ export function clubMeta(name: string): ClubMeta | undefined {
 
 function asset(folder: string, file: string): string {
   const base = import.meta.env?.BASE_URL ?? "./";
-  return `${base}${folder}/${file}`;
+  return folder ? `${base}${folder}/${file}` : `${base}${file}`;
 }
 
-/** Bundled crest URL, or null when this club keeps the generated shield. */
+// Dataset spellings that the packs do not know. Folded with normClub.
+const EXTRA_ALIAS: Record<string, string> = {
+  "ajax amsterdam": "art/badges/nl/ajax.svg",
+  "feyenoord rotterdam": "art/badges/nl/feyenoord.svg",
+  "twente enschede": "art/badges/nl/fc-twente.svg",
+  "fc toulouse": "art/badges/fr/toulouse.svg",
+  "rc strasbourg alsace": "art/badges/fr/strasbourg.svg",
+  "stade brestois 29": "art/badges/fr/brest.svg",
+  "stade reims": "art/badges/fr/reims.svg",
+};
+
+// Last resort: a name that is the start of exactly one badge slug ("Plymouth" is plymouth-argyle).
+let slugIndex: { slug: string; path: string }[] | null = null;
+function byUniquePrefix(name: string): string | null {
+  const n = normClub(name).replace(/ /g, "-");
+  if (n.length < 5) return null;
+  if (!slugIndex) {
+    slugIndex = [
+      ...midLeagueBadges.map((b) => ({ slug: b.slug, path: b.badge })),
+      ...(["be", "gr", "l1", "l2", "ek"] as const).flatMap((c) => smallLeagueBadges(c).map((b) => ({ slug: b.slug, path: b.badge }))),
+      ...topLeagueBadges.filter((b) => b.kind === "club").map((b) => ({ slug: b.slug, path: b.badge })),
+    ];
+  }
+  const hits = slugIndex.filter((x) => x.slug.startsWith(n + "-"));
+  const paths = new Set(hits.map((h) => h.path));
+  return paths.size === 1 ? [...paths][0]! : null;
+}
+
+/** Bundled crest URL, or null when this club keeps the generated shield.
+ * Order: the top-four crests, then Muse's packs (Ligue 1 and the other top flights, Championship to
+ * Turkey, Belgium to Poland and the lower English leagues), then a unique-prefix match. Files are
+ * fetched one at a time by the <img> that shows them, never preloaded. */
 export function crestSrc(name: string): string | null {
   const club = clubMeta(name);
-  return club?.file ? asset("crests", club.file) : null;
+  if (club?.file) return asset("crests", club.file);
+  if (!name) return null;
+  const extra = EXTRA_ALIAS[normClub(name)];
+  if (extra) return asset("", extra);
+  const top = badgeForTopLeagueClub(name);
+  if (top?.badge) return asset("", top.badge);
+  const mid = midBadgeForClubName(name);
+  if (mid?.badge) return asset("", mid.badge);
+  const small = smallLeagueBadgeForClubName(name);
+  if (small?.badge) return asset("", small.badge);
+  const prefix = byUniquePrefix(name);
+  return prefix ? asset("", prefix) : null;
 }
 
 const leagueByName = new Map<string, LeagueMeta>();
