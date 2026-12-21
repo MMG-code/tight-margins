@@ -13,6 +13,7 @@ import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800.css";
 import "./theme.css";
 import "./hub.css";
+import "./motion.css";
 import { installClickSounds } from "./sound";
 
 const queryClient = new QueryClient({
