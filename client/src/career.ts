@@ -9,6 +9,7 @@ import leaguesData from "./data/leagues.json";
 import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
 import type { CupSeasonResult, CupsState } from "./cups";
 import { financeBidBlock, initFinance, noteTransfer, normalizeFinance, settleSeasonMoney, weeklyFinance, type FinanceState } from "./finance";
+import type { HubState } from "./hub";
 
 export const money = (m: number): string => gameMoney(m);
 export const seasonLabel = (start: number): string => gameSeasonLabel(start);
@@ -129,6 +130,7 @@ export interface Career {
   pendingMoves?: Record<string, string>;
   cups?: CupsState;
   fin?: FinanceState; // club finances (finance.ts), created lazily
+  hub?: HubState; // squad hub/news/discourse (hub.ts), created lazily
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);

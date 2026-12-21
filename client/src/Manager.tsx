@@ -9,10 +9,11 @@ import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import { CupsTab } from "./Cups";
 import { awardMany, evaluateCareer } from "./achievements";
 import { FinanceTab } from "./Finance";
+import { HubTab } from "./Hub";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
-type Tab = "office" | "squad" | "table" | "cups" | "transfers" | "finance" | "inbox";
+type Tab = "office" | "squad" | "hub" | "table" | "cups" | "transfers" | "finance" | "inbox";
 
 export function ManagerMode(props: { onBack: () => void; autoResumeId?: number | null }) {
   const [career, setCareer] = useState<Career | null>(null);
@@ -134,11 +135,11 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       </div>
 
       <nav className="tab-bar mt-4" aria-label="Manager sections">
-        {(["office", "squad", "table", "cups", "transfers", "finance", "inbox"] as Tab[]).map((t) => (
+        {(["office", "squad", "hub", "table", "cups", "transfers", "finance", "inbox"] as Tab[]).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
             className={`chip px-1 py-2.5 text-sm capitalize sm:text-base ${tab === t && !career.liveMatch ? "seg-on" : ""}`}
             aria-pressed={tab === t && !career.liveMatch}>
-            {t === "squad" ? "Team" : t}{t === "inbox" && career.inbox.some((i) => i.offer) ? " •" : ""}{t === "cups" && M.userFixture(career)?.cup ? " •" : ""}
+            {t === "squad" ? "Team" : t === "hub" ? "Hub" : t}{t === "inbox" && career.inbox.some((i) => i.offer) ? " •" : ""}{t === "cups" && M.userFixture(career)?.cup ? " •" : ""}
           </button>
         ))}
       </nav>
@@ -293,6 +294,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       )}
 
       {tab === "squad" && !career.liveMatch && <SquadTab career={career} act={act} />}
+      {tab === "hub" && !career.liveMatch && <HubTab career={career} act={act} />}
       {tab === "table" && !career.liveMatch && <TableTab career={career} />}
       {tab === "cups" && !career.liveMatch && <CupsTab career={career} act={act} />}
       {tab === "transfers" && !career.liveMatch && <TransfersTab career={career} act={act} />}
