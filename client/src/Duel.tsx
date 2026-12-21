@@ -57,6 +57,7 @@ import {
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
 import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
+import { LeagueBadge } from "./Crest";
 import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
 import { play } from "./sound";
@@ -452,13 +453,13 @@ function Setup(props: {
           <p className="du-label">LEAGUE PACKS · player-seasons</p>
           <div className="du-packs" role="group" aria-label="League packs">
             {CORE_LEAGUES.map((lg) => (
-              <PackChip key={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={nf(DATA.meta.poolRowsByLeague[lg] ?? 0)} />
+              <PackChip key={lg} league={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={nf(DATA.meta.poolRowsByLeague[lg] ?? 0)} />
             ))}
           </div>
           <p className="du-label">MORE LEAGUES · loads on first use</p>
           <div className="du-packs" role="group" aria-label="More league packs">
             {EXTRA_LEAGUES.map((lg) => (
-              <PackChip key={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={busyLg === lg ? "Loading…" : nf(DATA.meta.poolRowsByLeague[lg] ?? packFor(lg)?.playerSeasons ?? 0)} />
+              <PackChip key={lg} league={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={busyLg === lg ? "Loading…" : nf(DATA.meta.poolRowsByLeague[lg] ?? packFor(lg)?.playerSeasons ?? 0)} />
             ))}
           </div>
           {loadErr && <p role="alert" className="du-hint" style={{ color: "var(--loss)" }}>{loadErr}</p>}
@@ -591,10 +592,10 @@ function Choice(props: { active: boolean; onClick: () => void; title: string; li
   );
 }
 
-function PackChip(props: { on: boolean; onClick: () => void; tone: string; name: string; count: string; title?: string }) {
+function PackChip(props: { on: boolean; onClick: () => void; tone: string; name: string; count: string; title?: string; league?: string }) {
   return (
     <button type="button" aria-pressed={props.on} title={props.title} onClick={props.onClick} style={{ "--pack-a": props.tone } as CSSProperties} className={`du-pack ${props.on ? "du-pack-on" : ""}`}>
-      <span className="du-pack-name">{props.on ? "▣" : "▢"} {props.name}</span>
+      <span className="du-pack-name inline-flex min-w-0 items-center gap-1.5">{props.league && <LeagueBadge league={props.league} size={16} />}{props.on ? "▣" : "▢"} {props.name}</span>
       <span className="du-pack-count">{props.count}</span>
     </button>
   );
@@ -900,7 +901,13 @@ function ClueRows(props: { clues: [string, string][]; hotLast?: boolean; delay?:
           className={`pc-row ${props.hotLast && ci === props.clues.length - 1 ? "pc-row-hot" : ""}`}
         >
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd>
+            {label === "Club" && value !== "—" ? (
+              <span className="inline-flex min-w-0 items-center gap-1"><ClubBadge club={value} size={16} /><span className="truncate">{value}</span></span>
+            ) : label === "League" ? (
+              <span className="inline-flex min-w-0 items-center gap-1"><LeagueBadge league={value} size={15} /><span className="truncate">{value}</span></span>
+            ) : value}
+          </dd>
         </div>
       ))}
     </dl>

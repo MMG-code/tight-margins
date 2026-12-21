@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ALL_LEAGUES, CORE_LEAGUES, EXTRA_LEAGUES, LEAGUE_LABEL, extraReady, loadExtraLeagues, type League } from "./game";
+import { LeagueBadge } from "./Crest";
 import { MIN_DEPTH, poolDepth, usesExtraLeagues, type Pos } from "./draftcup";
 
 const POS_NAME: Record<Pos, string> = { G: "goalkeepers", D: "defenders", M: "midfielders", F: "forwards" };
@@ -53,9 +54,9 @@ export function LeaguePicker(props: {
     props.onChange(on ? leagues.filter((x) => x !== l) : ALL_LEAGUES.filter((x) => x === l || leagues.includes(x)));
   };
   const chip = (l: League) => (
-    <button key={l} type="button" className="chip dc-chip" aria-pressed={leagues.includes(l)} onClick={() => toggle(l)}
+    <button key={l} type="button" className="chip dc-chip gap-1" aria-pressed={leagues.includes(l)} onClick={() => toggle(l)}
       aria-label={`${LEAGUE_LABEL[l]}, ${leagues.includes(l) ? "included" : "left out"}`}>
-      {leagues.includes(l) ? "\u2713 " : ""}{LEAGUE_LABEL[l]}
+      <LeagueBadge league={l} size={16} />{leagues.includes(l) ? "\u2713 " : ""}{LEAGUE_LABEL[l]}
     </button>
   );
   return (

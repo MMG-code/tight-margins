@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ClubBadge } from "./Badge";
+import { LeagueBadge } from "./Crest";
 import { ERA_PACKS, EXTRA_LEAGUES, LEAGUE_LABEL, CORE_LEAGUES, extraReady, loadExtraLeagues, type League } from "./game";
 import { loadProfiles } from "./profiles";
 import { awardMany } from "./achievements";
@@ -272,12 +273,12 @@ function Menu(props: { onStart: (mode: Mode, cfg: PoolCfg) => void; onBack: () =
         <p className="gw-note">{DIFFS.find((d) => d.id === diff)!.note}</p>
         <h3 className="headline gw-h">Leagues</h3>
         <div className="gw-wrap">
-          {CORE_LEAGUES.map((l) => <button key={l} type="button" className="chip gw-chip" aria-pressed={leagues.includes(l)} onClick={() => toggleLg(l)}>{LEAGUE_LABEL[l]}</button>)}
+          {CORE_LEAGUES.map((l) => <button key={l} type="button" className="chip gw-chip gap-1" aria-pressed={leagues.includes(l)} onClick={() => toggleLg(l)}><LeagueBadge league={l} size={16} />{LEAGUE_LABEL[l]}</button>)}
         </div>
         <button type="button" className="chip gw-chip gw-full" aria-pressed={more} onClick={() => setMore(!more)}>{more ? "More leagues: shown" : "More leagues"}</button>
         {more && (
           <div className="gw-wrap" style={{ marginTop: 8 }}>
-            {EXTRA_LEAGUES.map((l) => <button key={l} type="button" className="chip gw-chip" aria-pressed={leagues.includes(l)} onClick={() => toggleLg(l)}>{LEAGUE_LABEL[l]}</button>)}
+            {EXTRA_LEAGUES.map((l) => <button key={l} type="button" className="chip gw-chip gap-1" aria-pressed={leagues.includes(l)} onClick={() => toggleLg(l)}><LeagueBadge league={l} size={16} />{LEAGUE_LABEL[l]}</button>)}
           </div>
         )}
         {more && <p className="gw-note">Extra leagues load about 2 MB when you start.</p>}
