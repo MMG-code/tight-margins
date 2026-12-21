@@ -217,10 +217,12 @@ function playGame(mode: G.Mode, teamSize: G.TeamSize, gameIdx: number): GameResu
   const pair = PAIRS[gameIdx % PAIRS.length] as [Strategy, Strategy];
   const strategies: [Strategy, Strategy] =
     Math.floor(gameIdx / PAIRS.length) % 2 === 0 ? pair : [pair[1], pair[0]];
-  const leagueSets = [
-    ["PL"], ["ES"], ["DE"], ["IT"], ["FR"],
-    ["PL", "ES", "DE", "IT", "FR"], ["PL", "ES"], ["DE", "IT", "FR"],
-  ] as G.League[][];
+  const leagueSets = (process.env.RIG_EXTRA
+    ? [["CH"], ["NL"], ["SC"], ["PT"], ["TR"], ["BE"], ["PL", "CH"], ["ES", "PT", "NL"], ["CH", "SC", "BE", "TR"], [...G.ALL_LEAGUES]]
+    : [
+      ["PL"], ["ES"], ["DE"], ["IT"], ["FR"],
+      ["PL", "ES", "DE", "IT", "FR"], ["PL", "ES"], ["DE", "IT", "FR"],
+    ]) as G.League[][];
   const leagues = leagueSets[gameIdx % leagueSets.length] as G.League[];
   const tier = [0.85, 1.3, 2.2][gameIdx % 3] as number;
   let packs = PACK_VARIANTS[gameIdx % PACK_VARIANTS.length] as string[];
@@ -303,6 +305,8 @@ function playGame(mode: G.Mode, teamSize: G.TeamSize, gameIdx: number): GameResu
   };
 }
 
+const ready = process.env.RIG_EXTRA ? G.loadExtraLeagues() : Promise.resolve();
+ready.then(() => {
 const [modeArg, teamArg, gamesArg, offsetArg, outArg] = process.argv.slice(2);
 const mode = (modeArg === "progressive" ? "progressive" : "classic") as G.Mode;
 const teamSize = (Number(teamArg) === 11 ? 11 : 7) as G.TeamSize;
@@ -344,3 +348,5 @@ function pct(n: number, d: number): number {
 }
 if (outArg) writeFileSync(outArg, JSON.stringify({ summary, results }, null, 1));
 console.log(JSON.stringify(summary, null, 1));
+
+});

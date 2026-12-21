@@ -22,7 +22,7 @@ export function Rules({ onBack }: { onBack: () => void }) {
       <div className="mt-3 max-w-2xl space-y-4 text-base leading-relaxed">
         <p>
           Adapted from GOAL's Front Three game ("We Invested £200M In Footballers Using
-          ONLY Their Stats"), rebuilt for two players with five league data packs —
+          ONLY Their Stats"), rebuilt for two players with eleven league data packs —
           Premier League, La Liga, Bundesliga, Serie A and Ligue 1 — from{" "}
           {seasonLabel(1992)} to {seasonLabel(2025)}. Toggle era packs
           (1990–95, 1995–99, 2000–10, 2010–20, 2020–26) and league packs on the home
@@ -109,6 +109,8 @@ export function Rules({ onBack }: { onBack: () => void }) {
         <ul className="list-disc space-y-1 pl-6">
           <li>Budgets scale with the era, so 1992/93 money and 2019/20 money both bite. The video's £200m from 2016 is roughly our Splash tier.</li>
           <li>Values from Oct 2004 are real Transfermarkt market values at 1 September, converted at €1 = £0.85. Before that, no market-value history exists anywhere, so prices marked <strong>est.</strong> are modelled guesstimates from that season's performance, age, and the transfer values of the day. Rough by design — it's a game.</li>
+          <li>Values before 2008 are modelled estimates, marked "est.". The model was fitted on real Transfermarkt values for 2004 to 2007 and checked on held-out seasons (typical error about a factor of 2.6, and it ranks players within a league and position about 0.65 correlated with the real market). It is weakest for the 1990s, where there is no real market data to test against.</li>
+          <li>Europe clues (Champions League, Europa League, UEFA Cup, Conference League apps, goals and assists) appear only for players who have them.</li>
           <li>xG and xA clues exist from 2014/15 in all five leagues (Understat); shots, saves, tackles and big chances from 2006/07 in the Premier League pack. Earlier cards lean on goals, assists, clean sheets and appearances.</li>
           <li>Coverage outside England is thin in the early 90s — a few dozen recorded players per league in 1992/93 — so single-league Bundesliga, Serie A, Ligue 1 or La Liga spans start a little later than Premier League ones. Mixing leagues fills the gaps.</li>
           <li>Once a player's real valuations stop (retirement), his game value decays rather than freezing.</li>
@@ -148,7 +150,7 @@ export function DataLab({ onBack }: { onBack: () => void }) {
       <p className="mt-2 max-w-2xl">
         The game runs on <strong>{meta.playerCount.toLocaleString("en-GB")} real
         players</strong> and <strong>{meta.poolRows.toLocaleString("en-GB")}{" "}
-        player-seasons</strong> across five leagues —{" "}
+        player-seasons</strong> across eleven leagues —{" "}
         {LEAGUES
           .map((lg) => `${LEAGUE_NAME[lg]} ${meta.poolRowsByLeague[lg]?.toLocaleString("en-GB")}`)
           .join(" · ")}{" "}

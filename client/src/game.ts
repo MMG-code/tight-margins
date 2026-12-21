@@ -76,8 +76,14 @@ export const LEAGUE_LABEL: Record<League, string> = {
   DE: "Bundesliga",
   IT: "Serie A",
   FR: "Ligue 1",
+  CH: "Championship",
+  NL: "Eredivisie",
+  SC: "Scottish Prem",
+  PT: "Liga Portugal",
+  TR: "Süper Lig",
+  BE: "Belgian Pro League",
 };
-export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
+export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "NL", "SC", "PT", "TR", "BE"];
 
 export interface EraPack {
   id: string;
@@ -97,7 +103,8 @@ export const ALL_PACK_IDS = ERA_PACKS.map((p) => p.id);
 
 // [pos, club, apps, goals, assists, cleanSheets, yellow, red,
 //  wins|null, minutes|null, league, xg?, xa?, shots?, keyPasses?,
-//  saves?, tackles?, interceptions?, bigChances?, penGoals?, conceded?]
+//  saves?, tackles?, interceptions?, bigChances?, penGoals?, conceded?,
+//  euApps?, euGoals?, euAssists?]  (CL / EL / UEFA Cup / Conference)
 export type SeasonRow = [
   string, string, number, number, number, number, number, number,
   number | null, number | null, string,
@@ -177,15 +184,67 @@ export function isEstimated(p: PlayerRec, year: number): boolean {
 }
 
 // Season/position/league index so pool lookups don't scan all
-// 12,000+ players on every deal, budget preview and span check.
+// 20,000+ players on every deal, budget preview and span check.
 const POOL_INDEX = new Map<string, PlayerRec[]>();
-for (const p of DATA.players) {
-  for (const [season, row] of Object.entries(p.s)) {
-    const key = `${season}|${row[0]}|${row[10]}`;
-    const bucket = POOL_INDEX.get(key);
-    if (bucket) bucket.push(p);
-    else POOL_INDEX.set(key, [p]);
+function indexPlayers(list: PlayerRec[]): void {
+  POOL_INDEX.clear();
+  for (const p of list) {
+    for (const [season, row] of Object.entries(p.s)) {
+      const key = `${season}|${row[0]}|${row[10]}`;
+      const bucket = POOL_INDEX.get(key);
+      if (bucket) bucket.push(p);
+      else POOL_INDEX.set(key, [p]);
+    }
   }
+}
+indexPlayers(DATA.players);
+
+// ------------------------------------------------ extra league packs
+// The big five ship in the core file. Championship, Eredivisie,
+// Scottish Premiership, Liga Portugal, Süper Lig and the Belgian Pro
+// League live in a second file that loads on demand. DATA.players stays
+// core-only (the Long Haul reads it); duel and Draft Cup use allPlayers().
+export const CORE_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
+export const EXTRA_LEAGUES: League[] = ["CH", "NL", "SC", "PT", "TR", "BE"];
+export const needsExtra = (leagues: readonly League[]) => leagues.some((l) => EXTRA_LEAGUES.includes(l));
+let ALL_PLAYERS: PlayerRec[] = DATA.players;
+let extraLoaded = false;
+let extraPromise: Promise<void> | null = null;
+let dataVersion = 0;
+export const extraReady = () => extraLoaded;
+/** Bumps when the player pool changes, so caches can rebuild. */
+export const poolVersion = () => dataVersion;
+export const allPlayers = () => ALL_PLAYERS;
+
+export function loadExtraLeagues(): Promise<void> {
+  if (extraLoaded) return Promise.resolve();
+  extraPromise ??= import("./data/players-extra.json").then((mod) => {
+    const extra = (mod.default as unknown as { players: PlayerRec[] }).players;
+    const merged: PlayerRec[] = DATA.players.slice();
+    const at = new Map(merged.map((p, i) => [p.i, i]));
+    for (const rec of extra) {
+      const i = at.get(rec.i);
+      if (i === undefined) {
+        merged.push(rec);
+        PLAYERS.set(rec.i, rec);
+      } else {
+        // Same player in both files: build a new merged record and leave
+        // the core object alone (the Long Haul holds references to it).
+        const core = merged[i]!;
+        const both: PlayerRec = { ...core, s: { ...core.s, ...rec.s } };
+        merged[i] = both;
+        PLAYERS.set(rec.i, both);
+      }
+    }
+    ALL_PLAYERS = merged;
+    indexPlayers(merged);
+    extraLoaded = true;
+    dataVersion++;
+  }).catch((err) => {
+    extraPromise = null; // allow a retry after a network failure
+    throw err;
+  });
+  return extraPromise;
 }
 
 export function poolFor(season: number, pos: Pos, leagues: League[]): PlayerRec[] {
@@ -531,10 +590,10 @@ const SEALED_IDENTITY_KEYS = ["ageBand", "nat"];
  *  from 2006/07, minutes patchy early — a metric only appears on a
  *  card when that player actually has the data. */
 const PERF_KEYS: Record<Pos, string[]> = {
-  G: ["cs", "csRate", "apps", "mins", "minsPerApp", "saves", "savesPerApp", "conceded", "concededPerApp", "wins", "winRate", "yc", "cards", "valueTrend", "careerApps", "seasonsPlayed"],
-  D: ["cs", "csRate", "apps", "mins", "minsPerApp", "tackles", "interceptions", "defActions", "goals", "assists", "ga", "wins", "winRate", "yc", "cards", "valueTrend", "careerApps", "seasonsPlayed"],
-  M: ["goals", "assists", "ga", "g90", "a90", "xg", "xa", "xga", "xg90", "xa90", "keyPasses", "kp90", "bigChances", "bc90", "apps", "mins", "minsPerApp", "tackles", "defActions", "cs", "wins", "winRate", "yc", "valueTrend", "careerApps"],
-  F: ["goals", "g90", "goalsPerApp", "xg", "xg90", "assists", "a90", "ga", "xga", "shots", "conv", "keyPasses", "bigChances", "penGoals", "apps", "mins", "minsPerApp", "yc", "cards", "valueTrend", "careerApps", "seasonsPlayed"],
+  G: ["cs", "csRate", "apps", "mins", "minsPerApp", "saves", "savesPerApp", "conceded", "concededPerApp", "wins", "winRate", "yc", "cards", "valueTrend", "careerApps", "seasonsPlayed", "euApps"],
+  D: ["cs", "csRate", "apps", "mins", "minsPerApp", "tackles", "interceptions", "defActions", "goals", "assists", "ga", "wins", "winRate", "yc", "cards", "valueTrend", "careerApps", "seasonsPlayed", "euApps", "euGoals"],
+  M: ["goals", "assists", "ga", "g90", "a90", "xg", "xa", "xga", "xg90", "xa90", "keyPasses", "kp90", "bigChances", "bc90", "apps", "mins", "minsPerApp", "tackles", "defActions", "cs", "wins", "winRate", "yc", "valueTrend", "careerApps", "euApps", "euGoals", "euAssists"],
+  F: ["goals", "g90", "goalsPerApp", "xg", "xg90", "assists", "a90", "ga", "xga", "shots", "conv", "keyPasses", "bigChances", "penGoals", "apps", "mins", "minsPerApp", "yc", "cards", "valueTrend", "careerApps", "seasonsPlayed", "euApps", "euGoals", "euAssists"],
 };
 /** How many metrics each player card shows (1 identity + rest). */
 export const CLUES_PER_CARD = 6;
@@ -585,11 +644,15 @@ export const STAT_LABEL: Record<string, string> = {
   valueTrend: "Value trend",
   careerApps: "Career apps",
   seasonsPlayed: "Seasons",
+  euApps: "Europe apps",
+  euGoals: "Europe goals",
+  euAssists: "Europe assists",
 };
 
 const EXTRA_INDEX: Record<string, number> = {
   xg: 11, xa: 12, shots: 13, keyPasses: 14, saves: 15, tackles: 16,
   interceptions: 17, bigChances: 18, penGoals: 19, conceded: 20,
+  euApps: 21, euGoals: 22, euAssists: 23, // CL / EL / UEFA Cup / Conference League
 };
 
 export function statValue(p: PlayerRec, season: number, key: string): string {
@@ -1302,6 +1365,8 @@ function clueQuality(p: PlayerRec, season: number, keys: string[]): number {
       case "tackles": quality += num * 0.18; break;
       case "interceptions": quality += num * 0.3; break;
       case "penGoals": quality += num * 1.0; break;
+      case "euApps": quality += num * 0.45; break;
+      case "euGoals": case "euAssists": quality += num * 2.0; break;
       case "conceded": quality -= num * 0.15; break;
       case "yc": case "cards": quality -= num * 0.4; break;
       case "ga": quality += num * 1.6; break;

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClubBadge } from "./Badge";
-import { ERA_PACKS } from "./game";
+import { ERA_PACKS, extraReady, loadExtraLeagues } from "./game";
 import {
   BOOSTS, FORMATIONS, LEVELS, TOTAL_ROUNDS, boostById, chemistryOf, newCup, packSize, pickCard, playRound, rand, rateTeam,
   reroll, roundName, seedFromString, startingRerolls, userGoals, userMatches, userOpponent,
@@ -241,11 +241,12 @@ function Setup(props: {
   const [level, setLevel] = useState<Level>(3);
   const [size, setSize] = useState<8 | 16>(8);
   const [formation, setFormation] = useState<FormationId>("4-4-2");
+  const [wide, setWide] = useState(false);
   const daily = useMemo(() => dailyConfig(todayIso()), []);
   const probe = { draftEras } as CupConfig;
   const big = draftEras.length >= 3;
   const toggleEra = (id: string) => setDraftEras((cur) => cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id]);
-  const start = () => props.onStart({ seed: (Math.random() * 4294967296) >>> 0, cupEra, draftEras, level, size, formation });
+  const start = () => props.onStart({ seed: (Math.random() * 4294967296) >>> 0, cupEra, draftEras, level, size, formation, wide });
   const steps = ["Eras", "Level", "Shape"];
   const sv = props.saved;
   return (
@@ -299,6 +300,14 @@ function Setup(props: {
               ))}
               <button type="button" className="chip dc-chip" aria-pressed={draftEras.length === ERA_PACKS.length}
                 onClick={() => setDraftEras(ERA_PACKS.map((p) => p.id))}>All eras</button>
+            </div>
+            <button type="button" className="chip dc-chip" style={{ marginTop: 10, width: "100%" }} aria-pressed={wide} onClick={() => setWide(!wide)}>
+              {wide ? "More leagues: on" : "More leagues: off"}
+            </button>
+            <div className="dc-note" aria-live="polite">
+              {wide
+                ? "Adds the Championship, Eredivisie, Scottish Premiership, Liga Portugal, Süper Lig and Belgian Pro League. Their stars rate lower than big-five stars. About 2 MB loads when you start."
+                : "Off keeps the cup to the big five leagues."}
             </div>
             <div className={`dc-note${big ? " on" : ""}`} aria-live="polite">
               {packSize(probe)}-card packs and {startingRerolls(probe)} rerolls{big ? ". Three or more eras earns the bonus." : ". Pick 3 or more eras for 6 cards and 1 extra reroll."}
@@ -801,14 +810,16 @@ export function DraftCupMode(props: { onBack: () => void }) {
   const go = useCallback((s: Screen) => { setScreen(s); window.scrollTo(0, 0); }, []);
 
   const start = useCallback((cfg: CupConfig) => {
-    setNew(newCup(cfg, unlockedIds()));
-    play("whistle");
-    go("draft");
+    const run = (c: CupConfig) => { setNew(newCup(c, unlockedIds())); play("whistle"); go("draft"); };
+    if (!cfg.wide || extraReady()) return run(cfg);
+    // The extra leagues are a second data file: fetch it, or fall back to the big five.
+    loadExtraLeagues().then(() => run(cfg)).catch(() => run({ ...cfg, wide: false }));
   }, [setNew, go]);
   const resume = useCallback(() => {
     const s = cupRef.current;
     if (!s) return;
-    go(s.phase === "draft" ? "draft" : s.phase === "bracket" ? "bracket" : "final");
+    const open = () => go(s.phase === "draft" ? "draft" : s.phase === "bracket" ? "bracket" : "final");
+    if (s.cfg.wide && !extraReady()) loadExtraLeagues().then(open, open); else open();
   }, [go]);
   const toMenu = useCallback(() => { setHist(loadHist()); go("setup"); }, [go]);
 

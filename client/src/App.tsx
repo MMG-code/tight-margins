@@ -5,7 +5,7 @@ import { AchievementToaster } from "./AchievementToaster";
 import { SoundToggle } from "./SoundToggle";
 import { play } from "./sound";
 import { BoardArt, HeroScene, MedalArt, ScreenSkeleton, TicketsArt, TrophyArt } from "./Art";
-import { HEADLINE, LEAGUE_NAME, LEAGUE_TONES, seasonLabel } from "./lib";
+import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, LEAGUE_TONES, seasonLabel } from "./lib";
 
 // Every heavy screen is its own chunk. The hub imports no engine and no dataset.
 const loaders = {
@@ -163,8 +163,13 @@ function Hub(props: {
           <span><b>1992/93</b> to <b>2025/26</b></span>
         </div>
         <div className="hb-leagues" aria-hidden>
-          {Object.keys(LEAGUE_TONES).map((lg) => (
+          {Object.keys(LEAGUE_TONES).slice(0, 5).map((lg) => (
             <span key={lg} style={{ background: LEAGUE_TONES[lg] }}>{LEAGUE_NAME[lg]?.toUpperCase()}</span>
+          ))}
+        </div>
+        <div className="hb-leagues hb-more" aria-hidden>
+          {Object.keys(LEAGUE_SHORT).map((lg) => (
+            <span key={lg} style={{ background: LEAGUE_TONES[lg] }}>{LEAGUE_SHORT[lg]?.toUpperCase()}</span>
           ))}
         </div>
       </section>

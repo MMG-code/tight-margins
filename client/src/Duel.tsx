@@ -55,6 +55,7 @@ import {
   type TeamSize,
 } from "./game";
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
+import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
 import { Ball, BootArt, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
@@ -185,8 +186,10 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
     try {
       const res = await api.getMatch({ id });
       if (!res.state) throw new Error("saved game not found");
+      const saved = normalizeGame(JSON.parse(res.state) as GameState);
+      if (needsExtra(saved.leagues)) await loadExtraLeagues(); // pools must exist before play
       setMatchId(id);
-      setGame(normalizeGame(JSON.parse(res.state) as GameState));
+      setGame(saved);
       setResumeError("");
     } catch (e) {
       setResumeError(`Couldn't reopen that game: ${e instanceof Error ? e.message : e}`);
@@ -296,6 +299,9 @@ function Setup(props: {
   const [mode, setMode] = useState<Mode>("classic");
   const [teamSize, setTeamSize] = useState<TeamSize>(7);
   const [leagues, setLeagues] = useState<League[]>(["PL"]);
+  const [busyLg, setBusyLg] = useState<League | null>(null);
+  const [loadErr, setLoadErr] = useState("");
+  const ver = poolVersion();
   const [packs, setPacks] = useState<string[]>([...ALL_PACK_IDS]);
   const [era, setEra] = useState<"random" | "video" | "choose">("random");
   const [startYear, setStartYear] = useState(2016);
@@ -309,7 +315,7 @@ function Setup(props: {
   });
 
   const formation = FORMATIONS[teamSize];
-  const starts = useMemo(() => validSpanStarts(packs, leagues, formation), [packs, leagues, formation]);
+  const starts = useMemo(() => validSpanStarts(packs, leagues, formation), [packs, leagues, formation, ver]);
   const videoOk = starts.includes(2016);
   const chosenStart =
     era === "video" && videoOk ? 2016 : era === "choose" && starts.includes(startYear) ? startYear : null;
@@ -321,7 +327,7 @@ function Setup(props: {
   // Era-pack player-season counts for the current leagues (one pass, memoised).
   const eraCounts = useMemo(() => {
     const byYear = new Map<number, number>();
-    for (const p of DATA.players)
+    for (const p of allPlayers())
       for (const y in p.s) {
         const row = p.s[y];
         if (row && leagues.includes(row[10] as League)) byYear.set(Number(y), (byYear.get(Number(y)) ?? 0) + 1);
@@ -331,10 +337,20 @@ function Setup(props: {
       for (let y = pk.from; y <= pk.to; y++) n += byYear.get(y) ?? 0;
       return n;
     });
-  }, [leagues]);
+  }, [leagues, ver]);
 
-  const toggleLeague = (lg: League) =>
+  const flip = (lg: League) =>
     setLeagues((cur) => (cur.includes(lg) ? cur.filter((x) => x !== lg) : [...cur, lg]));
+  const toggleLeague = (lg: League) => {
+    if (!EXTRA_LEAGUES.includes(lg) || extraReady() || leagues.includes(lg)) return flip(lg);
+    // First extra league: fetch the second data file, then switch it on.
+    setBusyLg(lg);
+    setLoadErr("");
+    loadExtraLeagues()
+      .then(() => flip(lg))
+      .catch(() => setLoadErr("Couldn't load the extra leagues. Check your connection and try again."))
+      .finally(() => setBusyLg(null));
+  };
   const togglePack = (id: string) =>
     setPacks((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
@@ -434,10 +450,17 @@ function Setup(props: {
         <Step n={4} title="Leagues and eras" summary={summaries[3] as string} open={open === 3} onToggle={() => setOpen(open === 3 ? -1 : 3)}>
           <p className="du-label">LEAGUE PACKS · player-seasons</p>
           <div className="du-packs" role="group" aria-label="League packs">
-            {(Object.keys(LEAGUE_TONES) as League[]).map((lg) => (
+            {CORE_LEAGUES.map((lg) => (
               <PackChip key={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={nf(DATA.meta.poolRowsByLeague[lg] ?? 0)} />
             ))}
           </div>
+          <p className="du-label">MORE LEAGUES · loads on first use</p>
+          <div className="du-packs" role="group" aria-label="More league packs">
+            {EXTRA_LEAGUES.map((lg) => (
+              <PackChip key={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={busyLg === lg ? "Loading…" : nf(DATA.meta.poolRowsByLeague[lg] ?? 0)} />
+            ))}
+          </div>
+          {loadErr && <p role="alert" className="du-hint" style={{ color: "var(--loss)" }}>{loadErr}</p>}
           <p className="du-hint">More than one league on makes a mixed pool, managers included.</p>
           <p className="du-label">ERA PACKS · in your leagues</p>
           <div className="du-packs" role="group" aria-label="Era packs">

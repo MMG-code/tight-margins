@@ -27,6 +27,7 @@
 .hb-stats b { color: var(--mustard); font-weight: 800; }
 .hb-leagues { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-size: 8px; font-weight: 900; color: #fff; }
 .hb-leagues span { padding: 7px 0; white-space: nowrap; }
+.hb-more { grid-template-columns: repeat(6, 1fr); font-size: 7.5px; }
 
 /* hero motion: lamps switch on once, fans bob, ball rolls in */
 .lamp { animation: lamp-on 0.5s steps(2, end) both; }

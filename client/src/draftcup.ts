@@ -5,7 +5,7 @@
 // Everything runs off one seeded RNG stored in the state, so a run can be
 // saved, resumed, replayed and tested headlessly.
 
-import { DATA, valueAt, ageAt, ERA_PACKS } from "./game";
+import { DATA, EXTRA_LEAGUES, allPlayers, extraReady, poolVersion, valueAt, ageAt, ERA_PACKS } from "./game";
 
 export type Pos = "G" | "D" | "M" | "F";
 export type Level = 1 | 2 | 3 | 4 | 5;
@@ -96,6 +96,9 @@ function production(pos: Pos, apps: number, goals: number, assists: number, cs: 
 }
 
 let ALL_CARDS: Card[] | null = null;
+// Sorted core-league distributions per season|pos, used to rate cards from
+// the extra leagues against the same yardstick (no shift to core ratings).
+const REF = new Map<string, { val: number[]; prod: number[]; apps: number[]; blend: number[] }>();
 export function allCards(): Card[] {
   if (ALL_CARDS) return ALL_CARDS;
   type Raw = { card: Omit<Card, "rating" | "tier">; val: number; prod: number; apps: number };
@@ -131,12 +134,19 @@ export function allCards(): Card[] {
     idx.forEach(([, i], r) => { rank[i] = arr.length > 1 ? r / (arr.length - 1) : 0.5; });
     return rank;
   };
-  for (const list of buckets.values()) {
+  for (const [bkey, list] of buckets.entries()) {
+    REF.set(bkey, {
+      val: list.map((x) => x.val).sort((a, b) => a - b),
+      prod: list.map((x) => x.prod).sort((a, b) => a - b),
+      apps: list.map((x) => x.apps).sort((a, b) => a - b),
+      blend: [],
+    });
     const pv = pctRank(list.map((x) => x.val));
     const pp = pctRank(list.map((x) => x.prod));
     const pa = pctRank(list.map((x) => x.apps));
     const blend = list.map((_, i) => 0.58 * pv[i]! + 0.3 * pp[i]! + 0.12 * pa[i]!);
     const pb = pctRank(blend);
+    REF.get(bkey)!.blend = blend.slice().sort((a, b) => a - b);
     list.forEach((x, i) => {
       const rating = Math.round(curve(pb[i]!));
       out.push({ ...x.card, rating, tier: tierOf(rating) });
@@ -148,15 +158,58 @@ export function allCards(): Card[] {
 
 // pool index: pos -> cards (all seasons). Filtered by era on demand.
 const POOL_CACHE = new Map<string, Card[]>();
+let EXTRA_CARDS: Card[] = [];
+let extraVersion = -1;
+const frac = (sorted: number[], x: number): number => {
+  let lo = 0, hi = sorted.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid]! < x) lo = mid + 1; else hi = mid; }
+  return sorted.length ? lo / sorted.length : 0.5;
+};
+/** Cards from the extra leagues (Championship, Eredivisie, ...). Empty until
+ *  loadExtraLeagues() has run. Rated against the core distribution, so a
+ *  lower-league star rates below a big-five star of the same output. */
+export function extraCards(): Card[] {
+  if (!extraReady()) return [];
+  if (extraVersion === poolVersion()) return EXTRA_CARDS;
+  allCards(); // make sure REF exists
+  const out: Card[] = [];
+  for (const p of allPlayers()) {
+    if (!p.n) continue;
+    for (const [seasonStr, row] of Object.entries(p.s)) {
+      if (!EXTRA_LEAGUES.includes(row[10] as never)) continue;
+      const season = Number(seasonStr);
+      const pos = row[0] as Pos;
+      if (pos !== "G" && pos !== "D" && pos !== "M" && pos !== "F") continue;
+      const apps = row[2] as number;
+      if (apps < 5) continue;
+      const val = valueAt(p, season);
+      if (val == null) continue;
+      const ref = REF.get(`${season}|${pos}`);
+      if (!ref) continue;
+      const prod = production(pos, apps, row[3] as number, row[4] as number, row[5] as number, (row[9] as number | null) ?? null) * (apps / (apps + 8));
+      const blend = 0.58 * frac(ref.val, val) + 0.3 * frac(ref.prod, prod) + 0.12 * frac(ref.apps, apps);
+      const rating = Math.round(curve(frac(ref.blend, blend)));
+      out.push({
+        id: `${p.i}:${season}`, pid: p.i, name: p.n, pos, season, club: row[1] as string,
+        league: row[10] as string, nat: p.c, age: ageAt(p, season), rating, tier: tierOf(rating),
+      });
+    }
+  }
+  EXTRA_CARDS = out;
+  extraVersion = poolVersion();
+  POOL_CACHE.clear();
+  return out;
+}
 export function eraRange(ids: string[]): [number, number][] {
   return ERA_PACKS.filter((p) => ids.includes(p.id)).map((p) => [p.from, p.to] as [number, number]);
 }
-export function poolFor(eras: string[], pos: Pos): Card[] {
-  const key = `${[...eras].sort().join(",")}|${pos}`;
+export function poolFor(eras: string[], pos: Pos, wide = false): Card[] {
+  const extra = wide ? extraCards() : [];
+  const key = `${[...eras].sort().join(",")}|${pos}|${wide && extra.length ? "w" : "c"}`;
   const hit = POOL_CACHE.get(key);
   if (hit) return hit;
   const ranges = eraRange(eras);
-  const list = allCards().filter((c) => c.pos === pos && ranges.some(([a, b]) => c.season >= a && c.season <= b));
+  const list = (extra.length ? [...allCards(), ...extra] : allCards()).filter((c) => c.pos === pos && ranges.some(([a, b]) => c.season >= a && c.season <= b));
   POOL_CACHE.set(key, list);
   return list;
 }
@@ -239,6 +292,7 @@ export interface CupConfig {
   size: 8 | 16;
   formation: FormationId;
   daily?: string;
+  wide?: boolean; // also draft from the extra leagues (needs loadExtraLeagues)
 }
 export interface Team { id: string; name: string; cards: Card[]; formation: FormationId; rating: TeamRating; user: boolean }
 export interface Goal { min: number; side: 0 | 1; scorer: string; assist?: string }
@@ -301,8 +355,8 @@ function usedPids(team: Card[]): Set<string> { return new Set(team.map((c) => c.
 // Rarity weights bias packs so a typical pack holds one standout.
 const RARITY_W: Record<Tier, number> = { common: 1, rare: 0.75, star: 0.4, icon: 0.14 };
 
-function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>, count: number): Card[] {
-  const pool = poolFor(eras, pos);
+function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>, count: number, wide = false): Card[] {
+  const pool = poolFor(eras, pos, wide);
   const out: Card[] = [];
   const pids = new Set<string>(taken);
   let guard = 0;
@@ -329,12 +383,12 @@ export function aiBuildTeam(s: { r: number }, cfg: CupConfig, level: Level, id: 
     const taken = usedPids(cards);
     let best: Card | undefined, bestScore = -Infinity;
     for (let p = 0; p < L.packs; p++) {
-      for (const c of drawPack(s, eras, pos, taken, 5)) {
+      for (const c of drawPack(s, eras, pos, taken, 5, cfg.wide)) {
         const score = c.rating + gauss(s) * L.noise;
         if (score > bestScore) { bestScore = score; best = c; }
       }
     }
-    if (!best) best = poolFor(eras, pos).find((c) => !taken.has(c.pid))!;
+    if (!best) best = poolFor(eras, pos, cfg.wide).find((c) => !taken.has(c.pid))!;
     cards.push(best);
   }
   const rating = rateTeam(cards);
@@ -351,7 +405,7 @@ export function newCup(cfg: CupConfig, unlockedIn: string[] = []): CupState {
     v: 1, r: cfg.seed >>> 0, cfg, phase: "draft", userId: "you", slotIdx: 0, pack: [], rerolls: startingRerolls(cfg),
     team: [], teams: {}, bracket: [], round: 0, results: [], boostOffer: [], userBoostsUsed: [], unlocked,
   };
-  s.pack = drawPack(s, cfg.draftEras, formationSlots(cfg.formation)[0]!, new Set(), packSize(cfg));
+  s.pack = drawPack(s, cfg.draftEras, formationSlots(cfg.formation)[0]!, new Set(), packSize(cfg), cfg.wide);
   return s;
 }
 
@@ -362,7 +416,7 @@ export function reroll(s: CupState): boolean {
   const pos = currentSlotPos(s);
   if (!pos) return false;
   s.rerolls -= 1;
-  s.pack = drawPack(s, s.cfg.draftEras, pos, usedPids(s.team), packSize(s.cfg));
+  s.pack = drawPack(s, s.cfg.draftEras, pos, usedPids(s.team), packSize(s.cfg), s.cfg.wide);
   return true;
 }
 
@@ -376,7 +430,7 @@ export function pickCard(s: CupState, idx: number): boolean {
   s.slotIdx += 1;
   const next = currentSlotPos(s);
   if (next) {
-    s.pack = drawPack(s, s.cfg.draftEras, next, usedPids(s.team), packSize(s.cfg));
+    s.pack = drawPack(s, s.cfg.draftEras, next, usedPids(s.team), packSize(s.cfg), s.cfg.wide);
   } else {
     s.pack = [];
     buildCup(s);

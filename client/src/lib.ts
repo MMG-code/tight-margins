@@ -1,13 +1,27 @@
 // Tiny shared bits the hub needs WITHOUT importing the engine or datasets.
 export const seasonLabel = (start: number) =>
   `${start}/${String((start + 1) % 100).padStart(2, "0")}`;
-export const HEADLINE = { players: 12581, rows: 55877 } as const;
+export const HEADLINE = { players: 22000, rows: 103872 } as const;
 export const LEAGUE_NAME: Record<string, string> = {
   PL: "Premier League",
   ES: "La Liga",
   DE: "Bundesliga",
   IT: "Serie A",
   FR: "Ligue 1",
+  CH: "Championship",
+  NL: "Eredivisie",
+  SC: "Scottish Prem",
+  PT: "Liga Portugal",
+  TR: "Süper Lig",
+  BE: "Belgian Pro League",
+};
+export const LEAGUE_SHORT: Record<string, string> = {
+  CH: "Championship",
+  NL: "Eredivisie",
+  SC: "Scotland",
+  PT: "Portugal",
+  TR: "Turkey",
+  BE: "Belgium",
 };
 export const LEAGUE_TONES: Record<string, string> = {
   PL: "#5b3a8e",
@@ -15,4 +29,10 @@ export const LEAGUE_TONES: Record<string, string> = {
   DE: "#8f0c22",
   IT: "#1d4e89",
   FR: "#14613c",
+  CH: "#b3262d",
+  NL: "#c8571a",
+  SC: "#1a3f7a",
+  PT: "#0b6b43",
+  TR: "#a31621",
+  BE: "#2d2d2d",
 };

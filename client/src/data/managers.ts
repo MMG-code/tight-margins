@@ -7,11 +7,14 @@
 // verified against published champions / FA Cup / EFL Cup winners lists.
 // A few pre-2000 trophies are included so early-era wages price reputation.
 export type TrophyType = "L" | "CL" | "FA" | "EL" | "LC" | "EC";
-export type League = "PL" | "ES" | "DE" | "IT" | "FR";
+export type ManagerLeague = "PL" | "ES" | "DE" | "IT" | "FR";
+/** Every playable data pack. Only the first five have manager data. */
+export type League = ManagerLeague | "CH" | "NL" | "SC" | "PT" | "TR" | "BE";
+const MANAGER_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
 export interface Manager {
   name: string;
   club: string;
-  league: League;
+  league: ManagerLeague;
   from: number;
   to: number;
   trophies: [number, TrophyType][];
@@ -352,8 +355,12 @@ export const MANAGERS: Manager[] = [
 ];
 
 export function managersFor(leagues: League[], season: number): Manager[] {
+  // Packs without manager data (Championship, Eredivisie, ...) borrow the
+  // big-five managers, so every league mix has a manager market.
+  const managed = leagues.filter((l) => MANAGER_LEAGUES.includes(l));
+  const use = managed.length === leagues.length ? managed : MANAGER_LEAGUES;
   return MANAGERS.filter(
-    (m) => leagues.includes(m.league) && m.from <= season && season <= m.to,
+    (m) => use.includes(m.league) && m.from <= season && season <= m.to,
   );
 }
 

@@ -44,9 +44,10 @@ Output: client/src/data/players.json
 
 Usage: python3 scripts/build_dataset.py [--cache /tmp/plgame-cache]
 """
-import argparse, csv, gzip, json, math, os, re, sys, time, unicodedata, urllib.request
+import argparse, collections, csv, gzip, json, math, os, re, sys, time, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+import numpy as np  # value model regression (pip install numpy)
 
 PL = "https://footballapi.pulselive.com/football"
 TM = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data"
@@ -60,6 +61,9 @@ EXTRA_STATS = ["total_scoring_att", "saves", "total_tackle",
 SEASONS = list(range(1992, 2026))          # 1992/93 .. 2025/26
 EUR_GBP = 0.85
 MIN_APPS = 5
+LEAGUES = ["PL", "ES", "DE", "IT", "FR", "CH", "NL", "SC", "PT", "TR", "BE"]
+CORE = LEAGUES[:5]
+EXTRA = LEAGUES[5:]
 
 def fetch_json(url, cache_path):
     if os.path.exists(cache_path):
@@ -182,6 +186,12 @@ def clean_club(name):
     }
     return repl.get(name, name)
 
+# Per-league value multipliers, calibrated by backtesting the model against
+# real Transfermarkt values for 2004-2007 (the "backtest" line printed by the
+# build). Round 1 (old multipliers) left the model 1.4x-4.4x too high.
+LEAGUE_VALUE_MULT = {"PL": 0.71, "ES": 0.43, "DE": 0.41, "IT": 0.45, "FR": 0.30,
+                     "CH": 0.095, "NL": 0.156, "SC": 0.07, "PT": 0.134, "TR": 0.23, "BE": 0.137}
+
 POS_BUCKET = {"Goalkeeper": "G", "Defender": "D", "Midfield": "M", "Attack": "F"}
 
 # ------------------------------------------------------- modelled values
@@ -212,12 +222,41 @@ def perf_score(pos, row):
         return apps * 0.8 + goals * 2.6 + assists * 2.6 + cs * 0.7 + wins * 0.4
     return apps * 0.6 + goals * 3.2 + assists * 2.2 + wins * 0.3
 
+def write_split(out, path):
+    """players.json = big-five core (what the Long Haul loads);
+    players-extra.json = the other leagues, loaded on demand. Rows are
+    partitioned by league. v/e/lv are shared so a player who appears in
+    both files merges cleanly at runtime."""
+    def part(leagues):
+        recs = []
+        for p in out["players"]:
+            s = {k: r for k, r in p["s"].items() if r[10] in leagues}
+            if s:
+                recs.append({**p, "s": s})
+        return recs
+    core = {"meta": out["meta"], "players": part(CORE)}
+    extra = {"meta": {"leagues": EXTRA, "generated": out["meta"]["generated"]},
+             "players": part(EXTRA)}
+    for name, data in (("", core), ("-extra", extra)):
+        target = path.replace(".json", f"{name}.json")
+        with open(target, "w") as f:
+            json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+        print(f"wrote {target}: {len(data['players'])} players, "
+              f"{os.path.getsize(target)/1e6:.2f} MB")
+
+def split_only(path):
+    out = json.load(open(path))
+    write_split(out, path)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default="/tmp/plgame-cache")
     ap.add_argument("--out", default=os.path.join(
         os.path.dirname(__file__), "..", "client", "src", "data", "players.json"))
+    ap.add_argument("--split-only", help="re-split an existing full players.json")
     args = ap.parse_args()
+    if args.split_only:
+        return split_only(args.split_only)
     cache = args.cache
     os.makedirs(cache, exist_ok=True)
     ids = season_ids(cache)
@@ -300,7 +339,8 @@ def main():
     # ---- minutes/club from appearances (all five leagues, 2012+);
     # also the only source for 2025/26 outside the PL (performances
     # apps are blank that season)
-    COMP_LEAGUE = {"GB1": "PL", "ES1": "ES", "L1": "DE", "IT1": "IT", "FR1": "FR"}
+    COMP_LEAGUE = {"GB1": "PL", "ES1": "ES", "L1": "DE", "IT1": "IT", "FR1": "FR",
+                   "GB2": "CH", "NL1": "NL", "SC1": "SC", "PO1": "PT", "TR1": "TR", "BE1": "BE"}
     minutes, app2025 = {}, {}
     for a in rows("appearances"):
         if a["competition_id"] not in COMP_LEAGUE:
@@ -346,7 +386,7 @@ def main():
                 club_of.setdefault((season, pid), team_name)
     print(f"squad club mappings: {len(club_of)}")
 
-    players, report = {}, {lg: {} for lg in ("PL", "ES", "DE", "IT", "FR")}
+    players, report = {}, {lg: {} for lg in LEAGUES}
     def get_rec(pid, name, nat, dob, pos):
         return players.setdefault(pid, {
             "i": pid, "n": name, "c": nat, "d": dob, "p": pos,
@@ -461,7 +501,7 @@ def main():
             tm["pos"], clean_club(club), e["apps"], e["goals"], e["assists"],
             0, e["yc"], e["rc"], None, e["mins"] or None, lg,
             None, None, None, None, None, None, None, None, None, None])
-    for lg in ("ES", "DE", "IT", "FR"):
+    for lg in LEAGUES[1:]:
         for season in SEASONS:
             pool = sum(1 for p in players.values()
                        if p["s"].get(str(season), [None] * 11)[10] == lg)
@@ -504,6 +544,38 @@ def main():
             matched_us += 1
     print(f"understat xG rows matched: {matched_us}")
 
+    # ---- European competitions (CL, EL, UEFA Cup, Conference League):
+    # per-season apps/goals/assists from salimt performances, appended
+    # as row slots 21-23 for anyone with a Transfermarkt id.
+    EU_COMPS = {"CL", "EL", "UEFA", "UCOL"}
+    eu = {}
+    with open(f"{cache}/salimt_performances.csv", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["competition_id"] not in EU_COMPS:
+                continue
+            m = re.match(r"(\d{2})/(\d{2})$", r["season_name"] or "")
+            if not m:
+                continue
+            yy = int(m.group(1))
+            season = 1900 + yy if yy >= 50 else 2000 + yy
+            apps = int(float(r["nb_on_pitch"] or 0))
+            if apps <= 0:
+                continue
+            e = eu.setdefault((r["player_id"], season), [0, 0, 0])
+            e[0] += apps
+            e[1] += int(float(r["goals"] or 0))
+            e[2] += int(r["assists"] or 0)
+    matched_eu = 0
+    for rec in players.values():
+        for season_s, row in rec["s"].items():
+            e = eu.get((rec["i"], int(season_s)))
+            if e:
+                while len(row) < 21:
+                    row.append(None)
+                row.extend(e)
+                matched_eu += 1
+    print(f"european-competition rows attached: {matched_eu}")
+
     # ---- values: real where they exist, modelled estimates before
     # performance percentiles within league/season/position
     groups = {}
@@ -518,16 +590,71 @@ def main():
         for rank, (_score, pid) in enumerate(lst):
             percentile[(pid, key[1])] = (rank + 0.5) / n
 
+    # ---- value regression, fitted on REAL 2004-2007 values --------------
+    # Replaces the old percentile model for seasons <= 2007. Uses only
+    # features that exist before real values do: age curve, appearances,
+    # goal/assist/clean-sheet rates, prior career, club strength (share of
+    # the league's goals+assists), league and position. Held-out check
+    # (fit 2004-05, test 2006-07) is printed below; the old model scored
+    # rank correlation 0.31 and log-RMSE 1.51 on the same rows.
+    club_agg = collections.defaultdict(lambda: [0, 0, 0])   # goals+assists, apps, n
+    for _r in players.values():
+        for _y, _row in _r["s"].items():
+            _c = club_agg[(_row[10], int(_y), _row[1])]
+            _c[0] += _row[3] + _row[4]; _c[1] += _row[2]; _c[2] += 1
+    _lg = collections.defaultdict(list)
+    for (_l, _y, _cl), _c in club_agg.items():
+        _lg[(_l, _y)].append(_c[0])
+    lg_mean = {k: sum(v) / len(v) for k, v in _lg.items()}
+    def reg_feats(rec, season):
+        row = rec["s"][str(season)]
+        age = season - int((rec["d"] or "1970")[:4])
+        a = row[2]
+        prior = [v for k, v in rec["s"].items() if int(k) < season]
+        pa = sum(v[2] for v in prior); pg = sum(v[3] + v[4] for v in prior)
+        c = club_agg[(row[10], season, row[1])]
+        strength = c[0] / max(1.0, lg_mean[(row[10], season)])
+        f = [1, age, age ** 2 / 30, age ** 3 / 900, math.log1p(a),
+             row[3] / max(a, 1), row[4] / max(a, 1), row[5] / max(a, 1),
+             math.log1p(pa), len(prior), math.log1p(pg),
+             math.log(strength + 0.1), math.log1p(c[1])]
+        f += [1.0 if row[10] == l else 0.0 for l in LEAGUES[1:]]
+        f += [1.0 if row[0] == q else 0.0 for q in "DMF"]
+        f += [(row[3] + row[4]) / max(a, 1) * (1.0 if row[0] == q else 0.0) for q in "DMF"]
+        return f
+    reg_rows = []
+    for rec in players.values():
+        for season_s in rec["s"]:
+            season = int(season_s)
+            if 2004 <= season <= 2007:
+                real, _c = real_value_on(rec["i"], f"{season}-09-01")
+                if real and real > 0:
+                    reg_rows.append((rec, season, math.log(real)))
+    def ridge(rows_, lam=3.0):
+        X = np.array([reg_feats(r, y) for r, y, _ in rows_]); Y = np.array([t for *_, t in rows_])
+        return np.linalg.solve(X.T @ X + lam * np.eye(X.shape[1]), X.T @ Y)
+    REG_W = None
+    if len(reg_rows) > 500:
+        tr = [x for x in reg_rows if x[1] <= 2005]; te = [x for x in reg_rows if x[1] > 2005]
+        w_ho = ridge(tr)
+        pred = np.array([float(np.dot(w_ho, reg_feats(r, y))) for r, y, _ in te]); act = np.array([t for *_, t in te])
+        print(f"value regression held-out (fit 2004-05, test 2006-07): n={len(te)} log-RMSE {math.sqrt(float(np.mean((pred - act) ** 2))):.2f}")
+        REG_W = ridge(reg_rows)
+        print(f"value regression fitted on {len(reg_rows)} real rows")
+
     def modelled(rec, season):
         row = rec["s"][str(season)]
         pct = percentile.get((rec["i"], season), 0.5)
         dob_y = int((rec["d"] or "1970")[:4])
         age = season - dob_y
         spread = 4.6 if season < 2000 else 4.2
-        val = era_median(season) * math.exp(spread * (pct - 0.5)) * age_factor(age)
-        # Non-PL pool medians run below PL medians (thinner TV money,
-        # one or two super-clubs hoarding the top values).
-        val *= {"PL": 1.0, "ES": 0.85, "DE": 0.8, "IT": 0.85, "FR": 0.75}.get(row[10], 1.0)
+        if REG_W is not None and season <= 2007:
+            val = math.exp(float(np.dot(REG_W, reg_feats(rec, season)))) * math.exp(-0.095 * (2005.5 - season))
+        else:
+            val = era_median(season) * math.exp(spread * (pct - 0.5)) * age_factor(age)
+            # Non-PL pool medians run below PL medians (thinner TV money,
+            # one or two super-clubs hoarding the top values).
+            val *= LEAGUE_VALUE_MULT.get(row[10], 1.0)
         # part-anchor to the first real value if it arrives soon after
         lst = valuations.get(rec["i"], [])
         if lst:
@@ -544,6 +671,56 @@ def main():
         cap = 45.0 * math.exp(-0.13 * max(0, 2004 - season))
         val = cap * math.tanh(val / cap)
         return max(0.05, round(val, 2))
+
+    # ---- backtest: how close is the model to real values where both exist
+    # (2004-2007, the first real years)? Printed so the model can be tuned.
+    import statistics
+    errs, byleague = [], {}
+    for rec in players.values():
+        for season_s, row in rec["s"].items():
+            season = int(season_s)
+            if not 2004 <= season <= 2007:
+                continue
+            real, _c = real_value_on(rec["i"], f"{season}-09-01")
+            if real is None or real <= 0:
+                continue
+            est = modelled(rec, season)
+            e = math.log(est / real)
+            errs.append(e)
+            byleague.setdefault(row[10], []).append(e)
+    byyear = {}
+    for rec in players.values():
+        for season_s, row in rec["s"].items():
+            season = int(season_s)
+            if 2004 <= season <= 2007:
+                real, _c = real_value_on(rec["i"], f"{season}-09-01")
+                if real and real > 0:
+                    byyear.setdefault(season, []).append(math.log(modelled(rec, season) / real))
+    def spearman(pairs):
+        def ranks(v):
+            order = sorted(range(len(v)), key=lambda i: v[i]); r = [0.0] * len(v)
+            for k, i in enumerate(order): r[i] = k
+            return r
+        a, b = ranks([x for x, _ in pairs]), ranks([y for _, y in pairs]); n = len(pairs)
+        ma, mb = sum(a) / n, sum(b) / n
+        cov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+        return cov / math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    grp = {}
+    for rec in players.values():
+        for season_s, row in rec["s"].items():
+            season = int(season_s)
+            if 2004 <= season <= 2007:
+                real, _c = real_value_on(rec["i"], f"{season}-09-01")
+                if real and real > 0:
+                    grp.setdefault((row[10], season, row[0]), []).append((modelled(rec, season), real))
+    cors = [(len(v), spearman(v)) for v in grp.values() if len(v) >= 30]
+    print(f"  rank correlation model-vs-real within league/season/position: weighted mean {sum(n*c for n,c in cors)/sum(n for n,c in cors):.2f} over {len(cors)} groups")
+    print("  by year:", {y: f"x{math.exp(statistics.median(v)):.2f}" for y, v in sorted(byyear.items())})
+    if errs:
+        print(f"backtest 2004-07: n={len(errs)} median log-ratio {statistics.median(errs):+.3f} "
+              f"(x{math.exp(statistics.median(errs)):.2f}), rmse {math.sqrt(sum(x*x for x in errs)/len(errs)):.3f}")
+        for lg, v in sorted(byleague.items()):
+            print(f"  {lg}: n={len(v)} median x{math.exp(statistics.median(v)):.2f}")
 
     for rec in players.values():
         pool_seasons = sorted(int(s) for s in rec["s"])
@@ -604,7 +781,7 @@ def main():
         "meta": {
             "generated": date.today().isoformat(),
             "seasons": SEASONS, "minApps": MIN_APPS, "eurGbp": EUR_GBP,
-            "leagues": ["PL", "ES", "DE", "IT", "FR"],
+            "leagues": LEAGUES,
             "sources": [
                 "Premier League official API (footballapi.pulselive.com) ranked player stats, 1992/93 onwards",
                 "dcaribou/transfermarkt-datasets (CC0) player valuations, profiles, appearances",
@@ -618,17 +795,16 @@ def main():
             "poolRows": sum(len(p["s"]) for p in players.values()),
             "poolRowsByLeague": {
                 lg: sum(1 for p in players.values() for r in p["s"].values() if r[10] == lg)
-                for lg in ("PL", "ES", "DE", "IT", "FR")},
+                for lg in LEAGUES},
         },
         "players": sorted(players.values(), key=lambda p: p["n"]),
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    with open(args.out, "w") as f:
-        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
+    write_split(out, args.out)
     print(f"wrote {args.out}: {len(players)} players, "
           f"{out['meta']['poolRows']} pool rows {out['meta']['poolRowsByLeague']}, "
           f"{os.path.getsize(args.out)/1e6:.2f} MB")
-    for lg in ("PL", "ES", "DE", "IT", "FR"):
+    for lg in LEAGUES:
         for season in SEASONS:
             vals = sorted(p["v"][str(season)] for p in players.values()
                           if p["s"].get(str(season), [None] * 11)[10] == lg
