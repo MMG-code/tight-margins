@@ -38,8 +38,8 @@ export const LEVELS: Record<Level, { label: string; blurb: string; noise: number
   1: { label: "Sunday League", blurb: "They draft by feel. Forgiving.", noise: 22, packs: 1, bonus: -12.5 },
   2: { label: "Semi-Pro", blurb: "Decent scouts, a few blind spots.", noise: 15, packs: 1, bonus: -8.5 },
   3: { label: "Professional", blurb: "Solid drafting. Expect a game.", noise: 9, packs: 1, bonus: -4.5 },
-  4: { label: "World Class", blurb: "Sees two packs a slot. Rarely errs.", noise: 4, packs: 2, bonus: -5 },
-  5: { label: "Legend", blurb: "Three packs a slot and a small edge. Brutal.", noise: 0, packs: 3, bonus: -3.5 },
+  4: { label: "World Class", blurb: "Sees two packs a slot. Rarely errs.", noise: 4, packs: 2, bonus: -5.8 },
+  5: { label: "Legend", blurb: "Three packs a slot and a small edge. Brutal.", noise: 0, packs: 3, bonus: -4.2 },
 };
 
 // ---------------------------------------------------------------- RNG
@@ -319,7 +319,7 @@ function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>
 export const packSize = (cfg: CupConfig): number => (cfg.draftEras.length >= 3 ? 6 : 5);
 export const startingRerolls = (cfg: CupConfig): number => 2 + (cfg.draftEras.length >= 3 ? 1 : 0);
 
-function aiBuildTeam(s: { r: number }, cfg: CupConfig, level: Level, id: string, name: string, roundBonus: number): Team {
+export function aiBuildTeam(s: { r: number }, cfg: CupConfig, level: Level, id: string, name: string, roundBonus: number): Team {
   const eras = cfg.cupEra === "all" ? ERA_PACKS.map((p) => p.id) : [cfg.cupEra];
   const formationIds = Object.keys(FORMATIONS) as FormationId[];
   const formation = formationIds[randInt(s, formationIds.length)]!;

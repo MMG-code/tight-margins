@@ -128,5 +128,29 @@ for (const era of ALL) {
   console.log(`\nfavourite (3+ overall points ahead) wins ${(favWins / fav * 100).toFixed(0)}% of ${fav} ties (upsets happen, but strength matters)`);
 }
 
-console.log(`\ncups played: ${total}`);
+// AI level ladder: every level drafts a team and plays every other level (single matches, extra time and pens included)
+{
+  const M = 400;
+  const levels = [1, 2, 3, 4, 5] as C.Level[];
+  const wins: number[][] = levels.map(() => levels.map(() => 0));
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
+    if (a === b) continue;
+    for (let g = 0; g < M; g++) {
+      const s = { r: 424242 + g * 31 + a * 7 + b };
+      const ta = C.aiBuildTeam(s, { seed: 0, cupEra: "p10", draftEras: ["p10"], level: levels[a]!, size: 8, formation: "4-4-2" }, levels[a]!, "a", "A", 0);
+      const tb = C.aiBuildTeam(s, { seed: 0, cupEra: "p10", draftEras: ["p10"], level: levels[b]!, size: 8, formation: "4-4-2" }, levels[b]!, "b", "B", 0);
+      const r = C.simulateTie(s, 0, ta, tb, C.aiBoost(levels[a]!, ta, tb, s), C.aiBoost(levels[b]!, tb, ta, s));
+      if (r.winner === "a") wins[a]![b]!++;
+      total++;
+    }
+  }
+  console.log(`\n=== AI v AI ladder (${M} ties per pairing, row beats column %) ===`);
+  console.log(pad("", 16), levels.map((l) => pad(`L${l}`, 6)).join(""));
+  for (let a = 0; a < 5; a++) console.log(pad(`${levels[a]} ${C.LEVELS[levels[a]!].label}`, 16), levels.map((_, b) => pad(a === b ? "-" : `${(wins[a]![b]! / M * 100).toFixed(0)}%`, 6)).join(""));
+  const ok = [0, 1, 2, 3].every((a) => wins[a + 1]![a]! > wins[a]![a + 1]!);
+  console.log("each level beats the one below it head to head:", ok ? "PASS" : "FAIL");
+  if (!ok) note("AI ladder not ordered");
+}
+
+console.log(`\ncups played (incl. AI ties): ${total}`);
 console.log(issues.length ? "ISSUES:\n" + issues.join("\n") : "issues: none");
