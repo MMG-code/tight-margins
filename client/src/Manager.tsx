@@ -10,6 +10,7 @@ import { CupsTab } from "./Cups";
 import { awardMany, evaluateCareer } from "./achievements";
 import { FinanceTab } from "./Finance";
 import { HubTab } from "./Hub";
+import { FormGraph, FormPills, MovementArrow, SeasonTimeline, type FormResult } from "./DataVisuals";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
@@ -193,6 +194,33 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
               </p>
             </div>
           )}
+          <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div>
+              <h3 className="headline text-2xl">Form — {career.userClub}</h3>
+              <div className="mt-2">
+                <FormGraph results={formOf(career, league, career.userClub)}
+                  label={`${career.userClub} form`} />
+              </div>
+            </div>
+            <div className="min-w-0">
+              <h3 className="headline text-2xl">The long haul so far</h3>
+              <SeasonTimeline label="Career seasons" items={[
+                ...career.history.filter((h) => h.season < career.season).map((h) => ({
+                  label: M.seasonLabel(h.season),
+                  note: `${h.club} · ${h.pos}${h.pos === 1 ? "st" : h.pos === 2 ? "nd" : h.pos === 3 ? "rd" : "th"}`,
+                  state: "done" as const,
+                })),
+                {
+                  label: M.seasonLabel(career.season),
+                  note: career.phase === "review" ? "Season review"
+                    : career.phase === "preseason" ? "Pre-season"
+                    : `Matchweek ${Math.min(career.week + 1, totalWeeks)} of ${totalWeeks}`,
+                  state: "now" as const,
+                },
+                { label: M.seasonLabel(career.season + 1), note: "Next season", state: "todo" as const },
+              ]} />
+            </div>
+          </div>
           {career.phase !== "review" && career.phase !== "sacked" && career.phase !== "retired" && (
             <MatchdaySetup career={career} act={act} />
           )}
@@ -909,11 +937,57 @@ function SquadTab(props: { career: Career; act: (fn: (c: Career) => string | voi
   );
 }
 
+/** League results for one club, oldest first, from played fixtures. */
+function formOf(c: Career, league: LeagueId, club: string): FormResult[] {
+  const out: FormResult[] = [];
+  for (const round of c.fixtures[league] ?? [])
+    for (const f of round) {
+      if (f.hg == null || f.ag == null) continue;
+      if (f.home === club) out.push(f.hg > f.ag ? "W" : f.hg < f.ag ? "L" : "D");
+      else if (f.away === club) out.push(f.ag > f.hg ? "W" : f.ag < f.hg ? "L" : "D");
+    }
+  return out;
+}
+
+/** Places gained since the previous completed round, recomputed
+ *  from fixtures (same tiebreaks as the table). Null before round
+ *  two — no movement is shown rather than invented. */
+function movementOf(c: Career, league: LeagueId): Map<string, number> {
+  const rounds = c.fixtures[league] ?? [];
+  let last = -1;
+  rounds.forEach((round, i) => { if (round.some((f) => f.hg != null)) last = i; });
+  const out = new Map<string, number>();
+  if (last < 1) return out;
+  const tally = new Map<string, { pts: number; gd: number; gf: number }>();
+  const row = (name: string) => {
+    let r = tally.get(name);
+    if (!r) { r = { pts: 0, gd: 0, gf: 0 }; tally.set(name, r); }
+    return r;
+  };
+  for (const club of M.tableOf(c, league)) row(club.name);
+  rounds.slice(0, last).forEach((round) => round.forEach((f) => {
+    if (f.hg == null || f.ag == null) return;
+    const h = row(f.home); const a = row(f.away);
+    h.gf += f.hg; h.gd += f.hg - f.ag; a.gf += f.ag; a.gd += f.ag - f.hg;
+    if (f.hg > f.ag) h.pts += 3; else if (f.hg < f.ag) a.pts += 3;
+    else { h.pts++; a.pts++; }
+  }));
+  const prev = [...tally.entries()]
+    .sort((x, y) => y[1].pts - x[1].pts || y[1].gd - x[1].gd || y[1].gf - x[1].gf || x[0].localeCompare(y[0]))
+    .map(([name]) => name);
+  M.tableOf(c, league).forEach((club, i) => {
+    const p = prev.indexOf(club.name);
+    if (p >= 0) out.set(club.name, p - i);
+  });
+  return out;
+}
+
 function TableTab(props: { career: Career }) {
   const c = props.career;
   const [league, setLeague] = useState<LeagueId>(
     c.clubs[c.userClub]?.league === "CH" ? "CH" : "PL");
   const rows = M.tableOf(c, league);
+  const movement = movementOf(c, league);
   return (
     <section className="panel mt-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -933,9 +1007,12 @@ function TableTab(props: { career: Career }) {
           <thead>
             <tr className="border-b-2 border-[var(--border)] text-left">
               <th className="py-1 pr-2">#</th><th className="py-1 pr-2">Club</th>
-              <th className="py-1 pr-2 text-right">P</th><th className="py-1 pr-2 text-right">W</th>
-              <th className="py-1 pr-2 text-right">D</th><th className="py-1 pr-2 text-right">L</th>
-              <th className="py-1 pr-2 text-right">GD</th><th className="py-1 text-right">Pts</th>
+              <th className="py-1 pr-2 text-right">P</th>
+              <th className="hidden py-1 pr-2 text-right sm:table-cell">W</th>
+              <th className="hidden py-1 pr-2 text-right sm:table-cell">D</th>
+              <th className="hidden py-1 pr-2 text-right sm:table-cell">L</th>
+              <th className="py-1 pr-2 text-right">GD</th><th className="py-1 pr-2 text-right">Pts</th>
+              <th className="py-1 text-left">Form</th>
             </tr>
           </thead>
           <tbody>
@@ -948,14 +1025,17 @@ function TableTab(props: { career: Career }) {
               return (
               <tr key={club.name}
                 className={`border-b border-[var(--rule)] ${zone} ${club.name === c.userClub ? "font-bold shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
-                <td className="py-1.5 pr-2">{i + 1}</td>
+                <td className="whitespace-nowrap py-1.5 pr-2">{i + 1}{" "}
+                  <MovementArrow delta={movement.get(club.name) ?? null} club={club.name} /></td>
                 <td className="py-1.5 pr-2"><ClubTag club={club.name} size={17} bold={club.name === c.userClub} /></td>
                 <td className="py-1.5 pr-2 text-right">{club.p}</td>
-                <td className="py-1.5 pr-2 text-right">{club.w}</td>
-                <td className="py-1.5 pr-2 text-right">{club.d}</td>
-                <td className="py-1.5 pr-2 text-right">{club.l}</td>
+                <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{club.w}</td>
+                <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{club.d}</td>
+                <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{club.l}</td>
                 <td className="py-1.5 pr-2 text-right">{club.gf - club.ga}</td>
-                <td className="py-1.5 text-right font-bold">{club.pts}</td>
+                <td className="py-1.5 pr-2 text-right font-bold">{club.pts}</td>
+                <td className="whitespace-nowrap py-1.5">
+                  <FormPills results={formOf(c, league, club.name)} club={club.name} /></td>
               </tr>
               );
             })}
@@ -963,6 +1043,7 @@ function TableTab(props: { career: Career }) {
         </table>
       </div>
       <p className="mt-2 text-xs text-[var(--dim)]">
+        ▲▼ places moved since last round · Form is the last five, oldest first, latest ringed.{" "}
         {league === "PL" ? "Green: champions. Red: bottom three relegated to the Championship."
           : league === "CH" ? "Green: top two promoted to the Premier League. Yellow: 3rd–6th play-offs for the third spot. Red: bottom three relegated to League One."
           : league === "L1" ? "Green: top two promoted to the Championship. Yellow: 3rd–6th play-offs. Red: bottom four relegated to League Two."
