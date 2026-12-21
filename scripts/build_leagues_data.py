@@ -83,6 +83,9 @@ out = {
               for lg, seasons in clubs.items()},
     "players": players,
 }
+from apply_position_overrides import apply_simple
+apply_simple(players)
+out["players"] = players
 with open(OUT, "w") as f:
     json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
 print(f"wrote {OUT}: {len(players)} players, {out['meta']['rows']} rows, "
