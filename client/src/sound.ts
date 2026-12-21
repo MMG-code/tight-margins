@@ -77,11 +77,36 @@ function tone(c: AudioContext, o: ToneOpts): void {
   osc.start(t); osc.stop(t + o.dur + 0.02);
 }
 
-interface HissOpts { t?: number; dur: number; f0: number; f1?: number; q?: number; vol: number; swell?: number }
+/** Brown (red) noise: energy falls off with pitch, so it rumbles instead of hissing. The ends are
+ * cross-faded so a loop has no seam. Exported so the rig can measure it. */
+export function brownNoise(len: number, rnd: () => number = Math.random): Float32Array {
+  const out = new Float32Array(len);
+  let x = 0, peak = 0;
+  for (let i = 0; i < len; i++) { x = (x + 0.02 * (rnd() * 2 - 1)) / 1.02; out[i] = x; peak = Math.max(peak, Math.abs(x)); }
+  const k = peak > 0 ? 0.6 / peak : 1;
+  for (let i = 0; i < len; i++) out[i]! *= k;
+  const fade = Math.floor(len * 0.08);
+  for (let i = 0; i < fade; i++) { // blend the tail into the head
+    const w = i / fade;
+    out[i] = out[i]! * w + out[len - fade + i]! * (1 - w);
+  }
+  return out.subarray(0, len - fade);
+}
+let crowdBuf: AudioBuffer | null = null;
+function crowdNoise(c: AudioContext): AudioBuffer {
+  if (crowdBuf) return crowdBuf;
+  const data = brownNoise(Math.floor(c.sampleRate * 8));
+  const b = c.createBuffer(1, data.length, c.sampleRate);
+  b.getChannelData(0).set(data);
+  crowdBuf = b;
+  return b;
+}
+
+interface HissOpts { t?: number; dur: number; f0: number; f1?: number; q?: number; vol: number; swell?: number; crowd?: boolean }
 function hiss(c: AudioContext, o: HissOpts): void {
   const t = c.currentTime + (o.t ?? 0);
   const src = c.createBufferSource();
-  src.buffer = noise(c);
+  src.buffer = o.crowd ? crowdNoise(c) : noise(c);
   src.loop = true;
   const f = c.createBiquadFilter();
   f.type = "bandpass";
@@ -105,8 +130,8 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
   flip: (c) => { hiss(c, { dur: 0.09, f0: 3000, f1: 1200, q: 1.2, vol: 0.16, swell: 0.01 }); tone(c, { t: 0.03, dur: 0.06, f0: 300, f1: 200, type: "triangle", vol: 0.1 }); },
   sign: (c) => { tone(c, { dur: 0.09, f0: 660, type: "square", vol: 0.12 }); tone(c, { t: 0.09, dur: 0.18, f0: 990, type: "square", vol: 0.12 }); },
   goal: (c) => {
-    hiss(c, { dur: 1.6, f0: 500, f1: 1800, q: 0.5, vol: 0.5, swell: 0.55 });
-    hiss(c, { t: 0.1, dur: 1.4, f0: 900, f1: 2400, q: 0.7, vol: 0.2, swell: 0.5 });
+    hiss(c, { dur: 1.6, f0: 300, f1: 900, q: 0.6, vol: 0.55, swell: 0.55, crowd: true });
+    hiss(c, { t: 0.1, dur: 1.4, f0: 700, f1: 1400, q: 0.8, vol: 0.3, swell: 0.5, crowd: true });
     tone(c, { dur: 0.9, f0: 330, f1: 660, type: "triangle", vol: 0.16, attack: 0.1 });
   },
   whistle: (c) => {
@@ -118,7 +143,7 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
     notes([523, 659, 784, 1047], 0.13, 0.22, "square", 0.12, c);
     tone(c, { t: 0.55, dur: 0.7, f0: 1047, type: "triangle", vol: 0.2 });
     tone(c, { t: 0.55, dur: 0.7, f0: 784, type: "triangle", vol: 0.14 });
-    hiss(c, { t: 0.4, dur: 1.0, f0: 800, f1: 2000, vol: 0.12, swell: 0.3 });
+    hiss(c, { t: 0.4, dur: 1.0, f0: 400, f1: 1000, q: 0.6, vol: 0.25, swell: 0.3, crowd: true });
   },
   lose: (c) => notes([392, 330, 262, 196], 0.17, 0.3, "triangle", 0.18, c),
   unlock: (c) => { tone(c, { dur: 0.25, f0: 1175, type: "sine", vol: 0.16 }); tone(c, { t: 0.09, dur: 0.4, f0: 1568, type: "sine", vol: 0.16 }); tone(c, { t: 0.18, dur: 0.5, f0: 2093, type: "sine", vol: 0.09 }); },
@@ -132,7 +157,7 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
       tone(c, { t: t + 0.02, dur: 0.2, f0: 3060, type: "sine", vol: 0.1 });
       hiss(c, { t, dur: 0.22, f0: 3000, q: 4, vol: 0.05 });
     }
-    hiss(c, { t: 0.2, dur: 1.2, f0: 700, f1: 1500, q: 0.5, vol: 0.14, swell: 0.4 });
+    hiss(c, { t: 0.2, dur: 1.2, f0: 350, f1: 800, q: 0.6, vol: 0.3, swell: 0.4, crowd: true });
   },
   // Three long blasts, then the crowd.
   fulltime: (c) => {
@@ -141,12 +166,12 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
       tone(c, { t: t + 0.02, dur: t === 1.0 ? 0.58 : 0.32, f0: 3000, type: "sine", vol: 0.1 });
       hiss(c, { t, dur: t === 1.0 ? 0.6 : 0.34, f0: 3000, q: 4, vol: 0.05 });
     }
-    hiss(c, { t: 1.1, dur: 1.6, f0: 600, f1: 1600, q: 0.5, vol: 0.2, swell: 0.6 });
+    hiss(c, { t: 1.1, dur: 1.6, f0: 350, f1: 900, q: 0.6, vol: 0.4, swell: 0.6, crowd: true });
   },
   // The crowd draws breath for a chance.
-  chance: (c) => { hiss(c, { dur: 0.7, f0: 500, f1: 1500, q: 0.6, vol: 0.13, swell: 0.5 }); },
+  chance: (c) => { hiss(c, { dur: 0.8, f0: 300, f1: 800, q: 0.7, vol: 0.3, swell: 0.55, crowd: true }); },
   // They score: a groan that sinks.
-  concede: (c) => { hiss(c, { dur: 1.1, f0: 700, f1: 220, q: 0.5, vol: 0.24, swell: 0.12 }); tone(c, { dur: 0.7, f0: 196, f1: 110, type: "triangle", vol: 0.1, attack: 0.05 }); },
+  concede: (c) => { hiss(c, { dur: 1.2, f0: 500, f1: 180, q: 0.6, vol: 0.5, swell: 0.12, crowd: true }); tone(c, { dur: 0.7, f0: 196, f1: 110, type: "triangle", vol: 0.1, attack: 0.05 }); },
   // Coins and a till bell for money and signings.
   cash: (c) => {
     tone(c, { dur: 0.07, f0: 1800, type: "square", vol: 0.07 });
@@ -157,43 +182,67 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
   // A heavy thud for building work.
   build: (c) => { tone(c, { dur: 0.22, f0: 120, f1: 45, type: "sine", vol: 0.3 }); hiss(c, { dur: 0.12, f0: 300, f1: 120, q: 0.8, vol: 0.16 }); tone(c, { t: 0.2, dur: 0.18, f0: 110, f1: 45, type: "sine", vol: 0.22 }); },
   // A short cheer when something goes your way.
-  cheer: (c) => { hiss(c, { dur: 0.9, f0: 600, f1: 1900, q: 0.5, vol: 0.26, swell: 0.3 }); },
+  cheer: (c) => { hiss(c, { dur: 1.0, f0: 350, f1: 950, q: 0.6, vol: 0.55, swell: 0.3, crowd: true }); },
 };
 
 // ---------------------------------------------------------------- crowd bed
 // A looping murmur for match screens. It follows a level from 0 to 1 and sits
 // under the master gain, so the mute switch silences it too.
-let bed: { src: AudioBufferSourceNode; lp: BiquadFilterNode; g: GainNode } | null = null;
+let bed: { src: AudioBufferSourceNode; lp: BiquadFilterNode; hp: BiquadFilterNode; g: GainNode; lfo: OscillatorNode; lfoG: GainNode } | null = null;
 let crowdLevel = 0; // wanted level. 0 means off
-const BED_MAX = 0.2;
+const BED_MAX = 0.14;
 
 function bedStart(c: AudioContext): void {
   if (bed || !master) return;
   const src = c.createBufferSource();
-  src.buffer = noise(c);
+  src.buffer = crowdNoise(c);
   src.loop = true;
-  const lp = c.createBiquadFilter();
-  lp.type = "bandpass"; lp.frequency.value = 700; lp.Q.value = 0.4;
+  // Rumble only: nothing above about a kilohertz, nothing below the thump of a big room.
+  const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 110; hp.Q.value = 0.5;
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700; lp.Q.value = 0.4;
   const g = c.createGain();
   g.gain.value = 0.0001;
-  src.connect(lp); lp.connect(g); g.connect(master);
-  src.start();
-  bed = { src, lp, g };
+  // A slow wave makes the crowd swell and ebb, like people and not a machine.
+  const lfo = c.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 0.17;
+  const lfoG = c.createGain(); lfoG.gain.value = 0;
+  lfo.connect(lfoG); lfoG.connect(g.gain);
+  src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master);
+  src.start(0, Math.random() * 4); lfo.start();
+  bed = { src, lp, hp, g, lfo, lfoG };
 }
 function bedSet(c: AudioContext, level: number, ramp: number): void {
   if (!bed) return;
   const t = c.currentTime;
   bed.g.gain.cancelScheduledValues(t);
   bed.g.gain.setTargetAtTime(Math.max(0.0001, level * BED_MAX), t, ramp / 3);
-  // A busier crowd is brighter as well as louder.
-  bed.lp.frequency.setTargetAtTime(500 + level * 900, t, ramp / 3);
+  bed.lfoG.gain.setTargetAtTime(level * BED_MAX * 0.4, t, ramp / 3);
+  // A busier crowd is a little brighter as well as louder.
+  bed.lp.frequency.setTargetAtTime(500 + level * 600, t, ramp / 3);
 }
+const CROWD_KEY = "tm-crowd-off-v1";
+let crowdOff: boolean | null = null;
+/** The crowd murmur has its own switch, apart from the main mute. */
+export function crowdEnabled(): boolean {
+  if (crowdOff === null) { try { crowdOff = store()?.getItem(CROWD_KEY) === "1"; } catch { crowdOff = false; } }
+  return !crowdOff;
+}
+export function setCrowdEnabled(on: boolean): void {
+  try {
+    crowdOff = !on;
+    try { store()?.setItem(CROWD_KEY, on ? "0" : "1"); } catch { /* ignore */ }
+    if (!on) {
+      const b = bed;
+      if (b && ctx) { bed = null; const t = ctx.currentTime; b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(0.0001, t, 0.1); b.src.stop(t + 0.5); b.lfo.stop(t + 0.5); }
+    } else if (crowdLevel > 0) startCrowd(crowdLevel);
+  } catch { /* never throw */ }
+}
+
 /** Start the crowd murmur at a level from 0 to 1. Safe to call again. */
 export function startCrowd(level = 0.3): void {
   try {
     loadMute();
     crowdLevel = Math.max(0.0001, Math.min(1, level));
-    if (muted) return;
+    if (muted || !crowdEnabled()) return;
     const c = ensure();
     if (!c) return;
     bedStart(c);
@@ -219,6 +268,7 @@ export function stopCrowd(): void {
     b.g.gain.cancelScheduledValues(t);
     b.g.gain.setTargetAtTime(0.0001, t, 0.15);
     b.src.stop(t + 0.8);
+    b.lfo.stop(t + 0.8);
   } catch { bed = null; }
 }
 export const crowdOn = (): boolean => bed !== null;
