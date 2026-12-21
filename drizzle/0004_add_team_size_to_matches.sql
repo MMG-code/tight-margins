@@ -1,1 +1,0 @@
-ALTER TABLE matches ADD COLUMN team_size INTEGER;

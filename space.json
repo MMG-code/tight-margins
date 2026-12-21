@@ -1,8 +1,0 @@
-{
-  "description": "Tight Margins: a two-player football investment game plus The Long Haul manager mode. Duel: sealed-card team building across seven seasons (1992/93-2025/26) with five toggleable league packs. Manager mode: take over a club from the Premier League to League Two, or in La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie or Scottish Premiership from 2000/01; real players at real clubs, negotiated transfers, contracts, board expectations, youth academy and loans for up to 25 seasons.",
-  "entry": "client/dist/index.html",
-  "name": "Tight Margins",
-  "platformVersion": 33,
-  "runtime": "typescript",
-  "slug": "premier-league-seven-a-side-investment-game"
-}

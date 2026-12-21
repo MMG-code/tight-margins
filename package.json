@@ -1,29 +1,33 @@
 {
-  "name": "hatch-ts-space-premier-league-seven-a-side-investment-game",
+  "name": "tight-margins",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.3.10",
   "scripts": {
-    "typecheck": "bun x tsc --noEmit -p client/tsconfig.json && bun x tsc --noEmit -p server/tsconfig.json",
-    "build": "bun run build:server && bun run build:client",
-    "build:server": "cd server && bun build ./src/actions.ts --target=bun --outfile=./dist/actions.js",
-    "build:client": "bun ./client/build.mjs"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "rig:manager": "tsx scripts/manager_rig.ts",
+    "rig:duel": "tsx scripts/test_rig.ts",
+    "rig:playthrough": "tsx scripts/playthrough_rig.ts"
   },
   "dependencies": {
-    "@hatch/space-sdk": "file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz",
     "@tanstack/react-query": "5.100.10",
-    "drizzle-orm": "0.45.2",
     "react": "19.2.5",
     "react-dom": "19.2.5",
-    "recharts": "2.15.3",
-    "zod": "4.4.3"
+    "recharts": "2.15.3"
   },
   "devDependencies": {
-    "@types/bun": "1.4.2",
+    "@tailwindcss/vite": "4.1.13",
+    "@types/node": "^22.0.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "4.1.13",
     "tailwindcss-safe-area": "1.3.0",
-    "typescript": "5.6.3"
+    "tsx": "^4.19.0",
+    "typescript": "5.6.3",
+    "vite": "^6.0.0"
   }
 }

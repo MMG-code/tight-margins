@@ -179,7 +179,7 @@ function runCareer(i: number): RunResult {
       M.startNextSeason(c); bump("startNextSeason");
       const nl = c.clubs[c.userClub]?.league;
       if (nl && nl !== "OUT") res.leaguesSeen.push(nl);
-      if (c.phase === "sacked") {
+      if ((c.phase as string) === "sacked") {
         const jobs = M.jobOffers(c);
         if (jobs[0]) { M.takeJob(c, jobs[0]); bump("takeJobAfterRelegation"); }
       }

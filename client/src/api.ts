@@ -1,20 +1,176 @@
-// Typed RPC client. Types come straight from `server/src/actions.ts` — no
-// codegen. `createActionClient` returns a proxy that POSTs `{action, args}`
-// to `./actions` and returns the typed response.
-//
-// `import type { Actions }` is type-only by design: the client bundle never
-// pulls in any server runtime (bun:sqlite, file APIs, etc.). With
-// `verbatimModuleSyntax: true`, dropping `type` is a compile error.
+// Save layer. Same eight calls the hosted version had, stored in this
+// browser (IndexedDB) so the game needs no server and works on GitHub Pages.
+// Saves live on the player's own device. Falls back to memory if the browser
+// blocks storage (some private modes), so the game still plays.
 
-import type { Actions } from "../../server/src/actions";
-import { createActionClient } from "@hatch/space-sdk/client";
+export interface MatchSummary {
+  id: number;
+  status: "playing" | "finished";
+  player1: string;
+  player2: string;
+  spanStart: number;
+  mode: string | null;
+  leagues: string | null;
+  teamSize: number | null;
+  winner: string | null;
+  score1: number | null;
+  score2: number | null;
+  updatedAt: string;
+}
 
-export const api = createActionClient<typeof Actions>();
+export interface CareerSummary {
+  id: number;
+  managerName: string;
+  club: string;
+  season: number;
+  updatedAt: string;
+}
 
-// Re-exported for convenience so client code can do
-//
-//     import { api, type ApiResponse } from "./api";
-//     type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
-//
-// They are also available directly from "@hatch/space-sdk/client".
-export type { ApiRequest, ApiResponse } from "@hatch/space-sdk/client";
+type MatchRow = MatchSummary & { state: string };
+type CareerRow = CareerSummary & { state: string };
+type StoreName = "matches" | "careers";
+
+const DB_NAME = "tight-margins";
+const memory: Record<StoreName, Map<number, unknown>> = { matches: new Map(), careers: new Map() };
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+
+function openDb(): Promise<IDBDatabase | null> {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        db.createObjectStore("matches", { keyPath: "id", autoIncrement: true });
+        db.createObjectStore("careers", { keyPath: "id", autoIncrement: true });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+  return dbPromise;
+}
+
+function wrap<T>(req: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("storage error"));
+  });
+}
+
+async function all<T>(store: StoreName): Promise<T[]> {
+  const db = await openDb();
+  if (!db) return [...memory[store].values()] as T[];
+  return wrap(db.transaction(store).objectStore(store).getAll()) as Promise<T[]>;
+}
+
+async function get<T>(store: StoreName, id: number): Promise<T | undefined> {
+  const db = await openDb();
+  if (!db) return memory[store].get(id) as T | undefined;
+  return wrap(db.transaction(store).objectStore(store).get(id)) as Promise<T | undefined>;
+}
+
+async function put<T extends { id?: number | null }>(store: StoreName, row: T): Promise<number> {
+  const db = await openDb();
+  if (!db) {
+    const id = row.id ?? Math.max(0, ...memory[store].keys()) + 1;
+    memory[store].set(id, { ...row, id });
+    return id;
+  }
+  const clean: Record<string, unknown> = { ...row };
+  if (clean.id == null) delete clean.id;
+  const key = await wrap(db.transaction(store, "readwrite").objectStore(store).put(clean));
+  return key as number;
+}
+
+async function remove(store: StoreName, id: number): Promise<void> {
+  const db = await openDb();
+  if (!db) { memory[store].delete(id); return; }
+  await wrap(db.transaction(store, "readwrite").objectStore(store).delete(id));
+}
+
+const byNewest = <T extends { updatedAt: string }>(rows: T[]) =>
+  rows.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+
+export const api = {
+  async listMatches(args: { limit?: number } = {}): Promise<{ matches: MatchSummary[] }> {
+    const rows = byNewest(await all<MatchRow>("matches")).slice(0, args.limit ?? 50);
+    return { matches: rows.map(({ state: _s, ...summary }) => summary) };
+  },
+
+  async getMatch(args: { id: number }): Promise<{ state: string | null }> {
+    return { state: (await get<MatchRow>("matches", args.id))?.state ?? null };
+  },
+
+  async saveMatch(args: {
+    id: number | null;
+    status: "playing" | "finished";
+    player1: string;
+    player2: string;
+    spanStart: number;
+    mode?: string;
+    leagues?: string;
+    teamSize?: number;
+    winner: string | null;
+    score1: number | null;
+    score2: number | null;
+    state: string;
+  }): Promise<{ id: number }> {
+    const row = {
+      id: args.id,
+      status: args.status,
+      player1: args.player1.trim().slice(0, 40) || "Player 1",
+      player2: args.player2.trim().slice(0, 40) || "Player 2",
+      spanStart: args.spanStart,
+      mode: args.mode ?? "classic",
+      leagues: args.leagues ?? "PL",
+      teamSize: args.teamSize ?? 7,
+      winner: args.winner,
+      score1: args.score1 == null ? null : Math.round(args.score1),
+      score2: args.score2 == null ? null : Math.round(args.score2),
+      state: args.state,
+      updatedAt: new Date().toISOString(),
+    };
+    return { id: await put("matches", row) };
+  },
+
+  async deleteMatch(args: { id: number }): Promise<{ ok: boolean }> {
+    await remove("matches", args.id);
+    return { ok: true };
+  },
+
+  async listCareers(args: { limit?: number } = {}): Promise<{ careers: CareerSummary[] }> {
+    const rows = byNewest(await all<CareerRow>("careers")).slice(0, args.limit ?? 20);
+    return { careers: rows.map(({ state: _s, ...summary }) => summary) };
+  },
+
+  async getCareer(args: { id: number }): Promise<{ state: string | null }> {
+    return { state: (await get<CareerRow>("careers", args.id))?.state ?? null };
+  },
+
+  async saveCareer(args: {
+    id: number | null;
+    managerName: string;
+    club: string;
+    season: number;
+    state: string;
+  }): Promise<{ id: number }> {
+    const row = {
+      id: args.id,
+      managerName: args.managerName.trim().slice(0, 40) || "Manager",
+      club: args.club.trim().slice(0, 60),
+      season: args.season,
+      state: args.state,
+      updatedAt: new Date().toISOString(),
+    };
+    return { id: await put("careers", row) };
+  },
+
+  async deleteCareer(args: { id: number }): Promise<{ ok: boolean }> {
+    await remove("careers", args.id);
+    return { ok: true };
+  },
+};
