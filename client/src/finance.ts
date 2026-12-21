@@ -43,6 +43,7 @@ export interface FinSeason {
   season: number; club: string; league: LeagueId; pos: number;
   gates: number; broadcast: number; commercial: number; prize: number; parachute: number;
   wages: number; running: number; interest: number; transfersNet: number; balanceEnd: number;
+  from?: number; // matchweek you took over, when the figures cover only part of the season
 }
 export interface FinanceState {
   v: 1; club: string; season: number;
@@ -56,6 +57,7 @@ export interface FinanceState {
   wages: number; running: number; interest: number; // ledger so far this season
   weeks: { w: number; bal: number }[]; // balance after each matchweek
   embargo: boolean; insolvencies: number; lastAdmin: number;
+  joinWeek?: number; // set when you take over mid-season: the ledger counts from this matchweek
   finHit: number; // board confidence lost to money this career spell
   adminSack: boolean; warnAt: number;
   past: FinSeason[];
@@ -95,6 +97,7 @@ export function initFinance(c: Career): FinanceState {
   };
   const sameSeason = old && old.season === c.season && old.club !== c.userClub;
   const newSeason = !old || old.season !== c.season || sameSeason;
+  if (sameSeason && c.week > 0) f.joinWeek = c.week;
   // Parachutes: age last season's, add new ones for clubs that dropped a rung.
   for (const league of ALL_LEAGUES) {
     const clubs = Object.values(c.clubs).filter((x) => x.league === league);
@@ -359,6 +362,7 @@ export function settleSeasonMoney(c: Career, league: LeagueId, club: MClub, i: n
     gates: r2(f.gates), broadcast: r2(f.broadcast), commercial: r2(f.commercial), prize: r2(f.prize),
     parachute: r2(f.parachuteIn), wages: r2(f.wages), running: r2(f.running), interest: r2(f.interest),
     transfersNet: r2(f.sold - f.bought), balanceEnd: club.balance,
+    ...(f.joinWeek ? { from: f.joinWeek } : {}),
   };
   f.past = [...f.past, S].slice(-6);
   const income = S.gates + S.broadcast + S.commercial + S.prize + S.parachute;
@@ -390,7 +394,7 @@ export interface FinanceView {
   transferBudget: number; transferLeft: number; overdraft: number; embargo: boolean;
   attendance: number; capacity: number; gatePerMatch: number; parachute: number;
   ledger: { gates: number; broadcast: number; commercial: number; prize: number; parachute: number; wages: number; running: number; interest: number };
-  weeks: { w: number; bal: number }[]; past: FinSeason[]; confidence: number;
+  weeks: { w: number; bal: number }[]; past: FinSeason[]; confidence: number; joinWeek?: number;
   status: "healthy" | "tight" | "danger" | "insolvent";
   insolvencies: number;
 }
@@ -414,7 +418,7 @@ export function financeView(c: Career): FinanceView {
     attendance: att, capacity: cap, gatePerMatch: gatePerMatch(c, f, club, posFrac), parachute: f.para[club.name]?.[0] ?? 0,
     ledger: { gates: f.gates, broadcast: f.broadcast, commercial: f.commercial, prize: f.prize, parachute: f.parachuteIn,
       wages: f.wages, running: f.running, interest: f.interest },
-    weeks: f.weeks, past: f.past, confidence: club.confidence, status, insolvencies: f.insolvencies,
+    weeks: f.weeks, past: f.past, confidence: club.confidence, joinWeek: f.joinWeek, status, insolvencies: f.insolvencies,
   };
 }
 
