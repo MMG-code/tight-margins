@@ -5,7 +5,7 @@
 // Everything runs off one seeded RNG stored in the state, so a run can be
 // saved, resumed, replayed and tested headlessly.
 
-import { DATA, EXTRA_LEAGUES, allPlayers, extraReady, poolVersion, valueAt, ageAt, ERA_PACKS } from "./game";
+import { DATA, CORE_LEAGUES, ALL_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, poolVersion, valueAt, ageAt, ERA_PACKS } from "./game";
 
 export type Pos = "G" | "D" | "M" | "F";
 export type Level = 1 | 2 | 3 | 4 | 5;
@@ -203,15 +203,32 @@ export function extraCards(): Card[] {
 export function eraRange(ids: string[]): [number, number][] {
   return ERA_PACKS.filter((p) => ids.includes(p.id)).map((p) => [p.from, p.to] as [number, number]);
 }
-export function poolFor(eras: string[], pos: Pos, wide = false): Card[] {
-  const extra = wide ? extraCards() : [];
-  const key = `${[...eras].sort().join(",")}|${pos}|${wide && extra.length ? "w" : "c"}`;
+/** The leagues a cup draws from. Undefined means the big five. Old saved cups
+ *  with `wide: true` mean all eleven. */
+export function leaguesOf(cfg: { leagues?: string[]; wide?: boolean }): string[] {
+  if (cfg.leagues && cfg.leagues.length) return cfg.leagues;
+  return cfg.wide ? [...ALL_LEAGUES] : [...CORE_LEAGUES];
+}
+export const usesExtraLeagues = (leagues: readonly string[]): boolean => leagues.some((l) => (EXTRA_LEAGUES as string[]).includes(l));
+export function poolFor(eras: string[], pos: Pos, leagues: readonly string[] = CORE_LEAGUES): Card[] {
+  const extra = usesExtraLeagues(leagues) ? extraCards() : [];
+  const key = `${[...eras].sort().join(",")}|${pos}|${[...leagues].sort().join(",")}|${extra.length ? "w" : "c"}`;
   const hit = POOL_CACHE.get(key);
   if (hit) return hit;
   const ranges = eraRange(eras);
-  const list = (extra.length ? [...allCards(), ...extra] : allCards()).filter((c) => c.pos === pos && ranges.some(([a, b]) => c.season >= a && c.season <= b));
+  const lg = new Set<string>(leagues);
+  const list = (extra.length ? [...allCards(), ...extra] : allCards())
+    .filter((c) => c.pos === pos && lg.has(c.league) && ranges.some(([a, b]) => c.season >= a && c.season <= b));
   POOL_CACHE.set(key, list);
   return list;
+}
+/** Card counts for a pool, by position. The draft needs real depth at every spot. */
+export const MIN_DEPTH = 25;
+export function poolDepth(eras: string[], leagues: readonly string[]): { total: number; byPos: Record<Pos, number>; min: number; thin: Pos[] } {
+  const byPos: Record<Pos, number> = { G: 0, D: 0, M: 0, F: 0 };
+  for (const p of ["G", "D", "M", "F"] as Pos[]) byPos[p] = poolFor(eras, p, leagues).length;
+  const thin = (Object.keys(byPos) as Pos[]).filter((p) => byPos[p] < MIN_DEPTH);
+  return { total: byPos.G + byPos.D + byPos.M + byPos.F, byPos, min: Math.min(...Object.values(byPos)), thin };
 }
 export const eraOfSeason = (season: number): string | undefined =>
   ERA_PACKS.find((p) => season >= p.from && season <= p.to)?.id;
@@ -292,7 +309,8 @@ export interface CupConfig {
   size: 8 | 16;
   formation: FormationId;
   daily?: string;
-  wide?: boolean; // also draft from the extra leagues (needs loadExtraLeagues)
+  leagues?: string[]; // league codes the cup draws from. Undefined means the big five
+  wide?: boolean; // legacy: true means all eleven leagues. Use `leagues` instead
 }
 export interface Team { id: string; name: string; cards: Card[]; formation: FormationId; rating: TeamRating; user: boolean }
 export interface Goal { min: number; side: 0 | 1; scorer: string; assist?: string }
@@ -348,15 +366,15 @@ export const roundName = (size: number, round: number): string => {
   return left === 2 ? "Final" : left === 4 ? "Semi-final" : left === 8 ? "Quarter-final" : "Round of 16";
 };
 
-function formationSlots(id: FormationId): Pos[] { return FORMATIONS[id]!.slots; }
+export function formationSlots(id: FormationId): Pos[] { return FORMATIONS[id]!.slots; }
 
-function usedPids(team: Card[]): Set<string> { return new Set(team.map((c) => c.pid)); }
+export function usedPids(team: Card[]): Set<string> { return new Set(team.map((c) => c.pid)); }
 
 // Rarity weights bias packs so a typical pack holds one standout.
 const RARITY_W: Record<Tier, number> = { common: 1, rare: 0.75, star: 0.4, icon: 0.14 };
 
-function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>, count: number, wide = false): Card[] {
-  const pool = poolFor(eras, pos, wide);
+export function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>, count: number, leagues: readonly string[] = CORE_LEAGUES): Card[] {
+  const pool = poolFor(eras, pos, leagues);
   const out: Card[] = [];
   const pids = new Set<string>(taken);
   let guard = 0;
@@ -370,25 +388,26 @@ function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>
   return out.sort((a, b) => b.rating - a.rating);
 }
 
-export const packSize = (cfg: CupConfig): number => (cfg.draftEras.length >= 3 ? 6 : 5);
-export const startingRerolls = (cfg: CupConfig): number => 2 + (cfg.draftEras.length >= 3 ? 1 : 0);
+export const packSize = (cfg: { draftEras: string[] }): number => (cfg.draftEras.length >= 3 ? 6 : 5);
+export const startingRerolls = (cfg: { draftEras: string[] }): number => 2 + (cfg.draftEras.length >= 3 ? 1 : 0);
 
 export function aiBuildTeam(s: { r: number }, cfg: CupConfig, level: Level, id: string, name: string, roundBonus: number): Team {
   const eras = cfg.cupEra === "all" ? ERA_PACKS.map((p) => p.id) : [cfg.cupEra];
   const formationIds = Object.keys(FORMATIONS) as FormationId[];
   const formation = formationIds[randInt(s, formationIds.length)]!;
   const L = LEVELS[level];
+  const lgs = leaguesOf(cfg);
   const cards: Card[] = [];
   for (const pos of formationSlots(formation)) {
     const taken = usedPids(cards);
     let best: Card | undefined, bestScore = -Infinity;
     for (let p = 0; p < L.packs; p++) {
-      for (const c of drawPack(s, eras, pos, taken, 5, cfg.wide)) {
+      for (const c of drawPack(s, eras, pos, taken, 5, lgs)) {
         const score = c.rating + gauss(s) * L.noise;
         if (score > bestScore) { bestScore = score; best = c; }
       }
     }
-    if (!best) best = poolFor(eras, pos, cfg.wide).find((c) => !taken.has(c.pid))!;
+    if (!best) best = poolFor(eras, pos, lgs).find((c) => !taken.has(c.pid))!;
     cards.push(best);
   }
   const rating = rateTeam(cards);
@@ -405,7 +424,7 @@ export function newCup(cfg: CupConfig, unlockedIn: string[] = []): CupState {
     v: 1, r: cfg.seed >>> 0, cfg, phase: "draft", userId: "you", slotIdx: 0, pack: [], rerolls: startingRerolls(cfg),
     team: [], teams: {}, bracket: [], round: 0, results: [], boostOffer: [], userBoostsUsed: [], unlocked,
   };
-  s.pack = drawPack(s, cfg.draftEras, formationSlots(cfg.formation)[0]!, new Set(), packSize(cfg), cfg.wide);
+  s.pack = drawPack(s, cfg.draftEras, formationSlots(cfg.formation)[0]!, new Set(), packSize(cfg), leaguesOf(cfg));
   return s;
 }
 
@@ -416,7 +435,7 @@ export function reroll(s: CupState): boolean {
   const pos = currentSlotPos(s);
   if (!pos) return false;
   s.rerolls -= 1;
-  s.pack = drawPack(s, s.cfg.draftEras, pos, usedPids(s.team), packSize(s.cfg), s.cfg.wide);
+  s.pack = drawPack(s, s.cfg.draftEras, pos, usedPids(s.team), packSize(s.cfg), leaguesOf(s.cfg));
   return true;
 }
 
@@ -430,7 +449,7 @@ export function pickCard(s: CupState, idx: number): boolean {
   s.slotIdx += 1;
   const next = currentSlotPos(s);
   if (next) {
-    s.pack = drawPack(s, s.cfg.draftEras, next, usedPids(s.team), packSize(s.cfg), s.cfg.wide);
+    s.pack = drawPack(s, s.cfg.draftEras, next, usedPids(s.team), packSize(s.cfg), leaguesOf(s.cfg));
   } else {
     s.pack = [];
     buildCup(s);

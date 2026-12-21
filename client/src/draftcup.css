@@ -33,6 +33,7 @@
 .dc-hint { font-size: 13px; color: var(--dim); margin: 4px 0 0; line-height: 1.3; }
 .dc-note { margin-top: 8px; padding: 6px 8px; border: 1.5px dashed var(--ink); border-radius: 6px; font-size: 13px; font-weight: 700; background: #fdf3d3; }
 .dc-note.on { background: var(--mustard); border-style: solid; }
+.dc-note.warn { background: #f6d7dc; border-style: solid; }
 .dc-level { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; min-height: 60px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 8px; box-shadow: var(--shadow-hard); }
 .dc-level[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .dc-level .num { font-size: 34px; font-weight: 800; line-height: 1; text-align: center; }

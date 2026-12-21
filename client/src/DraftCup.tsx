@@ -1,36 +1,51 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClubBadge } from "./Badge";
-import { ERA_PACKS, extraReady, loadExtraLeagues } from "./game";
+import { CORE_LEAGUES, ERA_PACKS, extraReady, loadExtraLeagues } from "./game";
+import { LeaguePicker, sameLeagues, useLeagueData, useLeaguePool } from "./LeaguePicker";
 import {
   BOOSTS, FORMATIONS, LEVELS, TOTAL_ROUNDS, boostById, chemistryOf, newCup, packSize, pickCard, playRound, rand, rateTeam,
-  reroll, roundName, seedFromString, startingRerolls, userGoals, userMatches, userOpponent,
+  leaguesOf, reroll, roundName, seedFromString, startingRerolls, usesExtraLeagues, userGoals, userMatches, userOpponent,
   type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team,
 } from "./draftcup";
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import "./draftcup.css";
 
+const DraftCup2P = lazy(() => import("./DraftCup2P"));
+const TWOP_KEY = "tm-draftcup-2p-v1";
+/** A saved two-player game that is not finished, for the resume card. */
+function twoPSummary(): { label: string } | null {
+  try {
+    const raw = localStorage.getItem(TWOP_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as { v?: number; phase?: string; cfg?: { names?: string[] }; teams?: unknown[][] };
+    if (!s || s.v !== 1 || !s.cfg?.names || s.phase === "done") return null;
+    const n = (s.teams?.[0]?.length ?? 0) + (s.teams?.[1]?.length ?? 0);
+    return { label: `${s.cfg.names[0]} v ${s.cfg.names[1]} \u00B7 ${s.phase === "draft" ? `${n} of 22 picks` : "match time"}` };
+  } catch { return null; }
+}
+
 // ------------------------------------------------------------------ helpers
 const SAVE_KEY = "tm-draftcup-v1";
 const HIST_KEY = "tm-draftcup-history-v1";
 const POSL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "ATT" };
-const POSFULL: Record<Pos, string> = { G: "goalkeeper", D: "defender", M: "midfielder", F: "forward" };
+export const POSFULL: Record<Pos, string> = { G: "goalkeeper", D: "defender", M: "midfielder", F: "forward" };
 const LINES: [keyof Lines, string][] = [["G", "GK"], ["D", "DEF"], ["M", "MID"], ["F", "ATT"]];
 const TIER_LABEL = { common: "Common", rare: "Rare", star: "Star", icon: "Icon" } as const;
-const ERA_LABEL = (id: string) => (id === "all" ? "All eras" : ERA_PACKS.find((p) => p.id === id)?.label ?? id);
+export const ERA_LABEL = (id: string) => (id === "all" ? "All eras" : ERA_PACKS.find((p) => p.id === id)?.label ?? id);
 const LEVEL_IDS: Level[] = [1, 2, 3, 4, 5];
 const FORMATION_IDS = Object.keys(FORMATIONS) as FormationId[];
-const vars = (o: Record<string, string | number>) => o as CSSProperties;
-const seasonLabel = (n: number) => `${n}/${String((n + 1) % 100).padStart(2, "0")}`;
+export const vars = (o: Record<string, string | number>) => o as CSSProperties;
+export const seasonLabel = (n: number) => `${n}/${String((n + 1) % 100).padStart(2, "0")}`;
 const PARTICLES = new Set(["de", "van", "von", "da", "di", "dos", "le", "el", "al", "ter", "ten", "der", "du", "la", "del"]);
-function surname(n: string): string {
+export function surname(n: string): string {
   const w = n.trim().split(/\s+/);
   if (w.length <= 1) return n;
   let i = w.length - 1;
   while (i > 0 && PARTICLES.has(w[i - 1]!.toLowerCase())) i--;
   return w.slice(i).join(" ");
 }
-const rnd = (n: number) => Math.round(n);
+export const rnd = (n: number) => Math.round(n);
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 function loadSave(): CupState | null {
@@ -85,7 +100,7 @@ function shareText(s: CupState): string {
   const sq = squaresOf(s).map((x) => (x === "w" ? "\u{1F7E9}" : x === "p" ? "\u{1F7E8}" : x === "l" ? "\u{1F7E5}" : "\u2B1C")).join("");
   return `Tight Margins Draft Cup \u00B7 ${LEVELS[s.cfg.level].label} \u00B7 ${resultLabel(s)} \u00B7 ${sq}`;
 }
-async function copyText(t: string): Promise<boolean> {
+export async function copyText(t: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(t); return true; } catch {
     try {
       const ta = document.createElement("textarea");
@@ -98,7 +113,7 @@ async function copyText(t: string): Promise<boolean> {
   }
 }
 
-function boostedLines(team: Team, b: Boost): Lines {
+export function boostedLines(team: Team, b: Boost): Lines {
   const l: Lines = { ...team.rating.lines };
   for (const k of Object.keys(b.mod) as (keyof Lines)[]) l[k] += b.mod[k] ?? 0;
   if (b.fx === "captain") {
@@ -109,7 +124,7 @@ function boostedLines(team: Team, b: Boost): Lines {
 }
 
 // ------------------------------------------------------------------ small pieces
-const FormationDots = memo(function FormationDots({ id, size = 56 }: { id: FormationId; size?: number }) {
+export const FormationDots = memo(function FormationDots({ id, size = 56 }: { id: FormationId; size?: number }) {
   const slots = FORMATIONS[id]!.slots;
   const rows: Record<Pos, number> = { G: 0, D: 0, M: 0, F: 0 };
   slots.forEach((p) => { rows[p]++; });
@@ -141,7 +156,7 @@ function layoutFor(f: FormationId) {
   return slots.map((p, i) => ({ x: ((rows[p].indexOf(i) + 1) / (rows[p].length + 1)) * 100, y: Y[p], pos: p }));
 }
 
-const Pitch = memo(function Pitch(props: { team: Card[]; formation: FormationId; active?: number; preview?: Card }) {
+export const Pitch = memo(function Pitch(props: { team: Card[]; formation: FormationId; active?: number; preview?: Card }) {
   const spots = useMemo(() => layoutFor(props.formation), [props.formation]);
   return (
     <svg className="dc-pitch" viewBox="0 0 100 78" role="img" aria-label={`Pitch, ${props.team.length} of 11 signed, formation ${props.formation}`}>
@@ -181,7 +196,7 @@ const Pitch = memo(function Pitch(props: { team: Card[]; formation: FormationId;
   );
 });
 
-const PlayerCard = memo(function PlayerCard(props: { card: Card; i: number; selected: boolean; chem: number; wide: boolean; onSelect: (i: number) => void }) {
+export const PlayerCard = memo(function PlayerCard(props: { card: Card; i: number; selected: boolean; chem: number; wide: boolean; onSelect: (i: number) => void }) {
   const { card: c } = props;
   return (
     <button type="button" aria-pressed={props.selected}
@@ -203,7 +218,7 @@ const PlayerCard = memo(function PlayerCard(props: { card: Card; i: number; sele
   );
 });
 
-function Section(props: { title: string; hint?: string; children: ReactNode }) {
+export function Section(props: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className="panel dc-pad">
       <h3 className="dc-card-h headline">{props.title}</h3>
@@ -213,7 +228,7 @@ function Section(props: { title: string; hint?: string; children: ReactNode }) {
   );
 }
 
-function TopBar(props: { title: string; onBack: () => void; right?: ReactNode; back?: string }) {
+export function TopBar(props: { title: string; onBack: () => void; right?: ReactNode; back?: string }) {
   return (
     <div className="dc-top">
       <button type="button" className="chip dc-iconbtn" onClick={props.onBack} aria-label={props.back ?? "Back"}>&lsaquo; {props.back ?? "Back"}</button>
@@ -223,7 +238,16 @@ function TopBar(props: { title: string; onBack: () => void; right?: ReactNode; b
   );
 }
 
-function LinesRow({ lines, has = true }: { lines: Lines; has?: boolean }) {
+export function ModeToggle(props: { mode: "solo" | "two"; onSolo: () => void; onTwo: () => void }) {
+  return (
+    <div className="dc-grid2" role="group" aria-label="Game mode">
+      <button type="button" className="chip dc-chip" aria-pressed={props.mode === "solo"} onClick={props.onSolo}>Solo cup</button>
+      <button type="button" className="chip dc-chip" aria-pressed={props.mode === "two"} onClick={props.onTwo}>Two players</button>
+    </div>
+  );
+}
+
+export function LinesRow({ lines, has = true }: { lines: Lines; has?: boolean }) {
   return (
     <div className="dc-lines">
       {LINES.map(([k, l]) => <div key={k}><b className="dc-condensed">{has ? rnd(lines[k]) : "-"}</b><span>{l}</span></div>)}
@@ -234,6 +258,7 @@ function LinesRow({ lines, has = true }: { lines: Lines; has?: boolean }) {
 // ------------------------------------------------------------------ setup
 function Setup(props: {
   saved: CupState | null; hist: HistItem[]; onStart: (cfg: CupConfig) => void; onResume: () => void; onBack: () => void;
+  onTwo: () => void; twoSaved: { label: string } | null; busy: string | null;
 }) {
   const [step, setStep] = useState(0);
   const [cupEra, setCupEra] = useState("all");
@@ -241,12 +266,19 @@ function Setup(props: {
   const [level, setLevel] = useState<Level>(3);
   const [size, setSize] = useState<8 | 16>(8);
   const [formation, setFormation] = useState<FormationId>("4-4-2");
-  const [wide, setWide] = useState(false);
+  const [leagues, setLeaguesRaw] = useState<string[]>([...CORE_LEAGUES]);
+  const data = useLeagueData(leagues, setLeaguesRaw);
+  const setLeagues = (l: string[]) => { data.clearFailed(); setLeaguesRaw(l); };
+  const oppEras = useMemo(() => (cupEra === "all" ? ERA_PACKS.map((p) => p.id) : [cupEra]), [cupEra]);
+  const pool = useLeaguePool(draftEras, leagues, data.status, oppEras);
   const daily = useMemo(() => dailyConfig(todayIso()), []);
   const probe = { draftEras } as CupConfig;
   const big = draftEras.length >= 3;
   const toggleEra = (id: string) => setDraftEras((cur) => cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id]);
-  const start = () => props.onStart({ seed: (Math.random() * 4294967296) >>> 0, cupEra, draftEras, level, size, formation, wide });
+  const start = () => props.onStart({
+    seed: (Math.random() * 4294967296) >>> 0, cupEra, draftEras, level, size, formation,
+    ...(sameLeagues(leagues, CORE_LEAGUES) ? {} : { leagues }),
+  });
   const steps = ["Eras", "Level", "Shape"];
   const sv = props.saved;
   return (
@@ -254,8 +286,18 @@ function Setup(props: {
       <TopBar title="Draft Cup" onBack={props.onBack} back="Menu" />
       <div className="dc-hero">
         <h2 className="headline dc-condensed">Draft it. Win it.</h2>
-        <p>Pick an XI from packs of cards across the eras, then beat a knockout cup of AI sides.</p>
+        <p>Pick an XI from packs of cards across the eras, then beat a knockout cup of AI sides. Or draft against a friend.</p>
       </div>
+      <ModeToggle mode="solo" onSolo={() => undefined} onTwo={props.onTwo} />
+      {props.twoSaved && (
+        <button type="button" className="ticket dc-resume" onClick={props.onTwo} aria-label="Resume your saved two-player game">
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="dc-cap">Resume two players</span><br />
+            <b className="dc-condensed" style={{ fontSize: 20 }}>{props.twoSaved.label}</b>
+          </span>
+          <span className="tag tag-mustard">Continue</span>
+        </button>
+      )}
       {sv && sv.phase !== "done" && (
         <button type="button" className="ticket dc-resume" onClick={props.onResume} aria-label="Resume your saved cup">
           <span style={{ flex: 1, minWidth: 0 }}>
@@ -264,7 +306,7 @@ function Setup(props: {
               {sv.phase === "draft" ? `Drafting ${sv.slotIdx} of 11` : roundName(sv.cfg.size, sv.round)} &middot; {LEVELS[sv.cfg.level].label}
             </b>
           </span>
-          <span className="tag tag-mustard">Continue</span>
+          <span className="tag tag-mustard">{props.busy ?? "Continue"}</span>
         </button>
       )}
       <button type="button" className="ticket dc-resume" onClick={() => props.onStart(daily)} aria-label="Play today's Daily Cup">
@@ -301,17 +343,12 @@ function Setup(props: {
               <button type="button" className="chip dc-chip" aria-pressed={draftEras.length === ERA_PACKS.length}
                 onClick={() => setDraftEras(ERA_PACKS.map((p) => p.id))}>All eras</button>
             </div>
-            <button type="button" className="chip dc-chip" style={{ marginTop: 10, width: "100%" }} aria-pressed={wide} onClick={() => setWide(!wide)}>
-              {wide ? "More leagues: on" : "More leagues: off"}
-            </button>
-            <div className="dc-note" aria-live="polite">
-              {wide
-                ? "Adds the Championship, Eredivisie, Scottish Premiership, Liga Portugal, Süper Lig and Belgian Pro League. Their stars rate lower than big-five stars. About 2 MB loads when you start."
-                : "Off keeps the cup to the big five leagues."}
-            </div>
             <div className={`dc-note${big ? " on" : ""}`} aria-live="polite">
               {packSize(probe)}-card packs and {startingRerolls(probe)} rerolls{big ? ". Three or more eras earns the bonus." : ". Pick 3 or more eras for 6 cards and 1 extra reroll."}
             </div>
+          </Section>
+          <Section title="Leagues" hint="Tap to include or leave out. At least one stays on.">
+            <LeaguePicker leagues={leagues} onChange={setLeagues} status={data.status} failed={data.failed} total={pool.total} warning={pool.warning} />
           </Section>
         </>
       )}
@@ -355,8 +392,11 @@ function Setup(props: {
         {step > 0 && <button type="button" className="btn-hard btn-ghost dc-btn" onClick={() => setStep(step - 1)} aria-label="Previous step">Back</button>}
         {step < 2
           ? <button type="button" className="btn-hard btn-navy dc-btn" onClick={() => setStep(step + 1)} aria-label="Next step">Next</button>
-          : <button type="button" className="btn-hard btn-sign dc-btn" onClick={start} aria-label="Start the draft">Start draft</button>}
+          : <button type="button" className="btn-hard btn-sign dc-btn" onClick={start} disabled={!pool.ok} aria-label="Start the draft">
+            {pool.counting ? "Loading leagues" : "Start draft"}
+          </button>}
       </div>
+      {step === 2 && pool.warning && <div className="dc-note warn" role="alert">{pool.warning}</div>}
 
       {props.hist.length > 0 && (
         <section className="panel dc-pad">
@@ -371,10 +411,12 @@ function Setup(props: {
 }
 
 // ------------------------------------------------------------------ draft
-function Draft(props: { cup: CupState; onPick: (i: number) => void; onReroll: () => void; onMenu: () => void }) {
+/** What the draft screen needs. A CupState fits, and so does a two-player turn. */
+export interface DraftView { cfg: { formation: FormationId }; team: Card[]; pack: Card[]; slotIdx: number; rerolls: number }
+export function Draft(props: { cup: DraftView; onPick: (i: number) => void; onReroll: () => void; onMenu: () => void; title?: string; badge?: string; menuLabel?: string }) {
   const { cup } = props;
   const pos = FORMATIONS[cup.cfg.formation]!.slots[cup.slotIdx]!;
-  const packKey = `${cup.slotIdx}:${cup.rerolls}`;
+  const packKey = `${props.badge ?? ""}:${cup.slotIdx}:${cup.rerolls}`;
   const [selState, setSel] = useState<{ k: string; i: number } | null>(null);
   const sel = selState?.k === packKey ? selState.i : null;
   const onSelect = useCallback((i: number) => { play("tap"); setSel({ k: packKey, i }); }, [packKey]);
@@ -387,8 +429,8 @@ function Draft(props: { cup: CupState; onPick: (i: number) => void; onReroll: ()
   const lastStart = cup.pack.length % 2 === 1;
   return (
     <div className="dc-stack">
-      <TopBar title={`Pick ${cup.slotIdx + 1} of 11`} onBack={props.onMenu} back="Menu"
-        right={<span className="tag tag-mustard" style={{ fontSize: 13, lineHeight: "26px" }}>{LEVELS[cup.cfg.level].label}</span>} />
+      <TopBar title={props.title ?? `Pick ${cup.slotIdx + 1} of 11`} onBack={props.onMenu} back={props.menuLabel ?? "Menu"}
+        right={<span className="tag tag-mustard" style={{ fontSize: 13, lineHeight: "26px" }}>{props.badge ?? LEVELS[(cup as unknown as CupState).cfg.level].label}</span>} />
       <Pitch team={cup.team} formation={cup.cfg.formation} active={cup.slotIdx} preview={selCard} />
       <section className="panel dc-pad" aria-label="Chemistry and lines">
         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
@@ -526,14 +568,14 @@ function BracketScreen(props: { cup: CupState; onBoost: () => void; onMenu: () =
 }
 
 // ------------------------------------------------------------------ boost
-function BoostScreen(props: { cup: CupState; onKickoff: (id: string) => void; onBack: () => void }) {
-  const { cup } = props;
-  const me = cup.teams.you!;
+export function BoostScreen(props: { me: Team; offer: string[]; onKickoff: (id: string) => void; onBack: () => void; title?: string; backLabel?: string; cta?: string; hint?: string }) {
+  const { me } = props;
   const [pick, setPick] = useState<string | null>(null);
-  const offers = cup.boostOffer.map((id) => boostById(id)).filter((b): b is Boost => !!b);
+  const offers = props.offer.map((id) => boostById(id)).filter((b): b is Boost => !!b);
   return (
     <div className="dc-stack">
-      <TopBar title="Pick a boost" onBack={props.onBack} back="Scout" />
+      <TopBar title={props.title ?? "Pick a boost"} onBack={props.onBack} back={props.backLabel ?? "Scout"} />
+      {props.hint && <p className="dc-hint" style={{ margin: 0, fontWeight: 700 }}>{props.hint}</p>}
       <p className="dc-hint" style={{ margin: 0 }}>One boost for this match only. Your lines now: GK {rnd(me.rating.lines.G)}, DEF {rnd(me.rating.lines.D)}, MID {rnd(me.rating.lines.M)}, ATT {rnd(me.rating.lines.F)}.</p>
       {offers.map((b, i) => {
         const after = boostedLines(me, b);
@@ -557,7 +599,7 @@ function BoostScreen(props: { cup: CupState; onKickoff: (id: string) => void; on
       })}
       <div className="dc-bar">
         <button type="button" className="btn-hard btn-sign dc-btn" disabled={!pick} onClick={() => pick && props.onKickoff(pick)}
-          aria-label="Kick off the match">{pick ? "Kick off" : "Choose a boost"}</button>
+          aria-label={props.cta ?? "Kick off the match"}>{pick ? (props.cta ?? "Kick off") : "Choose a boost"}</button>
       </div>
     </div>
   );
@@ -606,7 +648,15 @@ const CROWD = Array.from({ length: 30 }, (_, i) => i);
 
 function MatchView(props: { cup: CupState; res: MatchResult; onDone: () => void }) {
   const { cup, res } = props;
-  const home = cup.teams[res.home]!, away = cup.teams[res.away]!;
+  const next = cup.phase === "bracket" ? "Next round" : res.winner === "you" ? "Lift the trophy" : "See the verdict";
+  return <MatchCore teams={cup.teams} res={res} title={roundName(cup.cfg.size, res.round)} meId="you" next={next} onDone={props.onDone} />;
+}
+
+/** The match viewer. `meId` names the side the player owns, or leave it out
+ *  for a neutral two-player match. */
+export function MatchCore(props: { teams: Record<string, Team>; res: MatchResult; title: string; meId?: string; next: string; onDone: () => void; subtitle?: string }) {
+  const { res, meId } = props;
+  const home = props.teams[res.home]!, away = props.teams[res.away]!;
   const log = res.log;
   const delays = useMemo(() => {
     const hasEt = log.some((l) => l.phase === 6);
@@ -617,7 +667,7 @@ function MatchView(props: { cup: CupState; res: MatchResult; onDone: () => void 
   const last = log.length - 1;
   const [idx, setIdx] = useState(0);
   const done = idx >= last;
-  const youWon = res.winner === "you";
+  const youWon = meId ? res.winner === meId : true;
   useEffect(() => {
     if (idx >= last) return;
     const id = window.setTimeout(() => setIdx((i) => i + 1), delays[idx + 1] ?? 200);
@@ -641,23 +691,25 @@ function MatchView(props: { cup: CupState; res: MatchResult; onDone: () => void 
     : cur.min > 90 || cur.phase === 6 ? "Extra time" : cur.min <= 45 ? "First half" : "Second half";
   const minLabel = cur.text.startsWith("Still") || cur.text.startsWith("Shootout") ? "PEN" : `${cur.min}'`;
   const isGoal = cur.goal !== undefined && !done;
-  const goalYou = cur.goal !== undefined && (cur.goal === 0 ? res.home : res.away) === "you";
+  const goalYou = cur.goal !== undefined && (!meId || (cur.goal === 0 ? res.home : res.away) === meId);
   const shown = done ? res.goals : score;
   const lines = useMemo(() => log.slice(0, idx + 1).reverse(), [log, idx]);
   const penIdx = log.findIndex((l) => l.text.startsWith("Still level"));
   const inPens = !!res.pens && penIdx >= 0 && idx >= penIdx;
-  const next = cup.phase === "bracket" ? "Next round" : youWon ? "Lift the trophy" : "See the verdict";
+  const next = props.next;
   const side = (t: Team) => (
-    <div className={`team${t.user ? " me" : ""}`}><ClubBadge club={t.name} size={38} /><b className="dc-condensed">{t.name}</b></div>
+    <div className={`team${meId && t.id === meId ? " me" : ""}`}><ClubBadge club={t.name} size={38} /><b className="dc-condensed">{t.name}</b></div>
   );
-  const myGoals = userGoals(res);
-  const mySide = res.home === "you" ? 0 : 1;
+  const mySide = meId && res.away === meId ? 1 : 0;
+  const myGoals: [number, number] = mySide === 0 ? res.goals : [res.goals[1], res.goals[0]];
   const evs = [...res.goalEvents].sort((a, b) => a.min - b.min);
-  const myBoost = res.home === "you" ? res.boost : res.oppBoost;
+  const myBoost = mySide === 0 ? res.boost : res.oppBoost;
   const boost = myBoost ? boostById(myBoost) : undefined;
+  const winTeam = res.winner === res.home ? home : away;
+  const bLabel = (id?: string) => (id ? boostById(id)?.label ?? id : "none");
   return (
     <div className="dc-stack">
-      <TopBar title={roundName(cup.cfg.size, res.round)} onBack={() => { skippedRef.current = true; setIdx(last); }} back={done ? "Done" : "Skip"} />
+      <TopBar title={props.title} onBack={() => { skippedRef.current = true; setIdx(last); }} back={done ? "Done" : "Skip"} />
       <div className="dc-score" aria-live="polite">
         <div className="dc-score-row">
           {side(home)}
@@ -676,7 +728,7 @@ function MatchView(props: { cup: CupState; res: MatchResult; onDone: () => void 
       {!done && !inPens && (
         <div className="dc-log" role="log" aria-label="Match commentary">
           {lines.map((l) => (
-            <p key={`${l.phase}-${l.min}-${l.text}`} className={l.goal !== undefined ? `goal ${(l.goal === 0 ? res.home : res.away) === "you" ? "me" : "opp"}` : ""}>
+            <p key={`${l.phase}-${l.min}-${l.text}`} className={l.goal !== undefined ? `goal ${!meId ? "" : (l.goal === 0 ? res.home : res.away) === meId ? "me" : "opp"}` : ""}>
               <b>{l.phase === -1 ? "KO" : `${l.min}'`}</b><span>{l.text}</span>
             </p>
           ))}
@@ -684,11 +736,14 @@ function MatchView(props: { cup: CupState; res: MatchResult; onDone: () => void 
       )}
       {done && (
         <section className="panel dc-pad rise-in">
-          <p className="dc-cap" style={{ margin: 0 }}>{res.pens ? `Won on penalties ${res.pens[mySide]}-${res.pens[1 - mySide]}` : res.extraTime ? "After extra time" : "Full time"}</p>
-          <h2 className="dc-res-title headline dc-condensed" style={{ color: youWon ? "var(--profit)" : "var(--loss)" }}>
-            {youWon ? "You go through" : "You are out"}
+          <p className="dc-cap" style={{ margin: 0 }}>{res.pens ? `${meId && !youWon ? "Lost" : "Won"} on penalties ${res.pens[mySide]}-${res.pens[1 - mySide]}` : res.extraTime ? "After extra time" : "Full time"}</p>
+          <h2 className="dc-res-title headline dc-condensed" style={{ color: meId ? (youWon ? "var(--profit)" : "var(--loss)") : "var(--navy)" }}>
+            {meId ? (youWon ? "You go through" : "You are out") : `${winTeam.name} win`}
           </h2>
-          <p style={{ margin: "4px 0 8px", fontSize: 15 }}>{myGoals[0]}-{myGoals[1]} {res.pens ? `(pens ${res.pens[mySide]}-${res.pens[1 - mySide]})` : ""}{boost ? ` with ${boost.label}` : ""}</p>
+          {meId
+            ? <p style={{ margin: "4px 0 8px", fontSize: 15 }}>{myGoals[0]}-{myGoals[1]} {res.pens ? `(pens ${res.pens[mySide]}-${res.pens[1 - mySide]})` : ""}{boost ? ` with ${boost.label}` : ""}</p>
+            : <p style={{ margin: "4px 0 8px", fontSize: 15 }}>{home.name} {res.goals[0]}-{res.goals[1]} {away.name}{res.pens ? ` (pens ${res.pens[0]}-${res.pens[1]})` : ""}. {home.name}: {bLabel(res.boost)}. {away.name}: {bLabel(res.oppBoost)}.</p>}
+          {props.subtitle && <p className="dc-cap" style={{ margin: "0 0 6px" }}>{props.subtitle}</p>}
           {res.pens && <Shootout pens={res.pens} home={home} away={away} still />}
           <div className="dc-scorers">
             {[0, 1].map((s) => (
@@ -796,6 +851,9 @@ export function DraftCupMode(props: { onBack: () => void }) {
   const [screen, setScreen] = useState<Screen>("setup");
   const [match, setMatch] = useState<MatchResult | null>(null);
   const [hist, setHist] = useState<HistItem[]>(loadHist);
+  const [two, setTwo] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [twoSaved, setTwoSaved] = useState(twoPSummary);
 
   const commit = useCallback((fn: (s: CupState) => void) => {
     const base = cupRef.current;
@@ -811,17 +869,24 @@ export function DraftCupMode(props: { onBack: () => void }) {
 
   const start = useCallback((cfg: CupConfig) => {
     const run = (c: CupConfig) => { setNew(newCup(c, unlockedIds())); play("whistle"); go("draft"); };
-    if (!cfg.wide || extraReady()) return run(cfg);
+    if (!usesExtraLeagues(leaguesOf(cfg)) || extraReady()) return run(cfg);
     // The extra leagues are a second data file: fetch it, or fall back to the big five.
-    loadExtraLeagues().then(() => run(cfg)).catch(() => run({ ...cfg, wide: false }));
+    loadExtraLeagues().then(() => run(cfg)).catch(() => run({ ...cfg, leagues: undefined, wide: false }));
   }, [setNew, go]);
   const resume = useCallback(() => {
     const s = cupRef.current;
     if (!s) return;
     const open = () => go(s.phase === "draft" ? "draft" : s.phase === "bracket" ? "bracket" : "final");
-    if (s.cfg.wide && !extraReady()) loadExtraLeagues().then(open, open); else open();
+    if (!usesExtraLeagues(leaguesOf(s.cfg)) || extraReady()) return open();
+    // A saved cup with extra leagues needs that data first.
+    setBusy("Loading");
+    loadExtraLeagues().then(() => { setBusy(null); open(); }).catch(() => {
+      setBusy(null);
+      // Past the draft the teams are already built, so it can still be played.
+      if (s.phase !== "draft") open(); else setBusy("Offline, retry");
+    });
   }, [go]);
-  const toMenu = useCallback(() => { setHist(loadHist()); go("setup"); }, [go]);
+  const toMenu = useCallback(() => { setHist(loadHist()); setTwoSaved(twoPSummary()); go("setup"); }, [go]);
 
   const onPick = useCallback((i: number) => {
     play("sign");
@@ -843,12 +908,21 @@ export function DraftCupMode(props: { onBack: () => void }) {
 
   const saved = cup;
   let body: ReactNode;
+  if (two) {
+    return (
+      <div className="dc-root">
+        <Suspense fallback={<p className="dc-hint" role="status">Loading two-player mode...</p>}>
+          <DraftCup2P onSolo={() => { setTwoSaved(twoPSummary()); setTwo(false); }} onBack={props.onBack} />
+        </Suspense>
+      </div>
+    );
+  }
   if (screen === "setup" || !cup) {
-    body = <Setup saved={saved} hist={hist} onStart={start} onResume={resume} onBack={props.onBack} />;
+    body = <Setup saved={saved} hist={hist} onStart={start} onResume={resume} onBack={props.onBack} onTwo={() => setTwo(true)} twoSaved={twoSaved} busy={busy} />;
   } else if (screen === "draft" && cup.phase === "draft") {
     body = <Draft cup={cup} onPick={onPick} onReroll={onReroll} onMenu={toMenu} />;
   } else if (screen === "boost" && cup.phase === "bracket") {
-    body = <BoostScreen cup={cup} onKickoff={onKickoff} onBack={() => go("bracket")} />;
+    body = <BoostScreen me={cup.teams.you!} offer={cup.boostOffer} onKickoff={onKickoff} onBack={() => go("bracket")} />;
   } else if (screen === "match" && match) {
     body = <MatchView key={`${match.round}-${cup.results.length}`} cup={cup} res={match} onDone={onMatchDone} />;
   } else if (screen === "final" && cup.phase === "done") {
