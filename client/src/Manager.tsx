@@ -7,10 +7,11 @@ import * as M from "./career";
 import { ClubBadge, ClubTag } from "./Badge";
 import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import { CupsTab } from "./Cups";
+import { FinanceTab } from "./Finance";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
-type Tab = "office" | "squad" | "table" | "cups" | "transfers" | "inbox";
+type Tab = "office" | "squad" | "table" | "cups" | "transfers" | "finance" | "inbox";
 
 export function ManagerMode(props: { onBack: () => void; autoResumeId?: number | null }) {
   const [career, setCareer] = useState<Career | null>(null);
@@ -131,7 +132,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       </div>
 
       <nav className="tab-bar mt-4" aria-label="Manager sections">
-        {(["office", "squad", "table", "cups", "transfers", "inbox"] as Tab[]).map((t) => (
+        {(["office", "squad", "table", "cups", "transfers", "finance", "inbox"] as Tab[]).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
             className={`chip px-1 py-2.5 text-sm capitalize sm:text-base ${tab === t && !career.liveMatch ? "seg-on" : ""}`}
             aria-pressed={tab === t && !career.liveMatch}>
@@ -293,6 +294,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       {tab === "table" && !career.liveMatch && <TableTab career={career} />}
       {tab === "cups" && !career.liveMatch && <CupsTab career={career} act={act} />}
       {tab === "transfers" && !career.liveMatch && <TransfersTab career={career} act={act} />}
+      {tab === "finance" && !career.liveMatch && <FinanceTab career={career} />}
       {tab === "inbox" && !career.liveMatch && (
         <section className="panel mt-4 p-5">
           <h2 className="headline text-3xl">Inbox</h2>

@@ -8,6 +8,7 @@ import champData from "./data/championship.json";
 import leaguesData from "./data/leagues.json";
 import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
 import type { CupSeasonResult, CupsState } from "./cups";
+import { financeBidBlock, initFinance, noteTransfer, normalizeFinance, settleSeasonMoney, weeklyFinance, type FinanceState } from "./finance";
 
 export const money = (m: number): string => gameMoney(m);
 export const seasonLabel = (start: number): string => gameSeasonLabel(start);
@@ -127,6 +128,7 @@ export interface Career {
   lastMatchEvents: LiveEvent[];
   pendingMoves?: Record<string, string>;
   cups?: CupsState;
+  fin?: FinanceState; // club finances (finance.ts), created lazily
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -397,6 +399,7 @@ export function newCareer(managerName: string, userClub: string, season: number)
   aiListPlayers(career);
   autoPick(career);
   startSeasonCups(career);
+  initFinance(career);
   return career;
 }
 
@@ -508,6 +511,7 @@ export function normalizeCareer(c: Career): Career {
   c.training = c.training ?? "normal";
   c.liveMatch = c.liveMatch ?? null;
   c.lastMatchEvents = c.lastMatchEvents ?? [];
+  normalizeFinance(c);
   for (const league of ALL_LEAGUES) c.fixtures[league] = c.fixtures[league] ?? [];
   ensureCups(c);
   return c;
@@ -661,7 +665,7 @@ function simMatch(c: Career, f: Fixture): string {
 }
 
 let inboxSeq = 1000;
-function pushInbox(c: Career, text: string, offer?: InboxItem["offer"], counter?: InboxItem["counter"]): void {
+export function pushInbox(c: Career, text: string, offer?: InboxItem["offer"], counter?: InboxItem["counter"]): void {
   c.inbox.unshift({ id: inboxSeq++, season: c.season, week: c.week, text, offer, counter });
   c.inbox = c.inbox.slice(0, 60);
 }
@@ -707,14 +711,7 @@ function develop(c: Career): void {
   }
 }
 
-function weeklyFinances(c: Career): void {
-  for (const club of Object.values(c.clubs)) {
-    if (club.league === "OUT") continue;
-    const wages = squadOf(c, club.name).reduce((s, p) => s + p.wage, 0) / 1000; // £m
-    const income = 0.115 * Math.exp((LEAGUE_TIER[club.league as LeagueId] - 3.4) * 0.95) * eraScale(c.season);
-    club.balance = round2(club.balance + income - wages);
-  }
-}
+function weeklyFinances(c: Career): void { weeklyFinance(c); }
 
 function boardCheck(c: Career): void {
   const club = c.clubs[c.userClub];
@@ -1171,8 +1168,8 @@ export function placeBid(c: Career, playerId: string, fee: number, wage: number,
   if (c.pendingBids.some((b) => b.playerId === playerId))
     return `You already have a live bid in for ${p.name}. Wait for the answer.`;
   const isFree = p.club === "MARKET" && p.marketClub === "Free agent";
-  if (!isFree && fee > buyer.balance)
-    return `The board won't sanction ${money(fee)} — the club balance is ${money(buyer.balance)}.`;
+  const finBlock = financeBidBlock(c, fee, wage, isFree);
+  if (finBlock) return finBlock;
   if (wage <= 0 || years < 1 || years > 6) return "Offer a wage and a contract of 1-6 years.";
   c.pendingBids.push({
     id: bidSeq++, playerId, fee: isFree ? 0 : fee, wage, years,
@@ -1217,6 +1214,7 @@ function completeSigning(c: Career, bid: PendingBid): void {
   }
   if (c.clubs[p.club]) (c.clubs[p.club] as MClub).balance = round2((c.clubs[p.club] as MClub).balance + bid.fee);
   buyer.balance = round2(buyer.balance - bid.fee);
+  noteTransfer(c, -bid.fee);
   p.club = c.userClub; p.marketClub = undefined; p.wage = bid.wage;
   p.contract = bid.years; p.morale = irnd(70, 88); p.wantaway = false;
   p.listed = false; p.listReason = undefined;
@@ -1344,6 +1342,7 @@ export function acceptOffer(c: Career, inboxId: number): string {
   if (!p || p.club !== c.userClub) return "That offer has lapsed.";
   const club = c.clubs[c.userClub] as MClub;
   club.balance = round2(club.balance + item.offer.fee);
+  noteTransfer(c, item.offer.fee);
   const buyerClub = c.clubs[item.offer.from];
   if (buyerClub) { buyerClub.balance = round2(buyerClub.balance - item.offer.fee); p.club = item.offer.from; }
   else { p.club = "MARKET"; p.marketClub = item.offer.from; }
@@ -1526,8 +1525,7 @@ function endSeason(c: Career): void {
     if (!table.length) continue;
     const tier = LEAGUE_TIER[league];
     table.forEach((club, i) => {
-      club.balance = round2(club.balance
-        + Math.max(0.3, (tier * 2.6 - i * tier * 0.1)) * eraScale(c.season));
+      settleSeasonMoney(c, league, club, i, table.length);
     });
     summary.push(`${table[0]?.name} win the ${LEAGUE_NAMES[league]}.`);
   }
@@ -1716,6 +1714,7 @@ export function startNextSeason(c: Career): string {
   startSeasonCups(c);
   pushInbox(c, `${seasonLabel(c.season)}: ${entrants} new faces enter the game at their real clubs, ${retired} retire. Board expectation: ${uc?.expectation}. Balance ${money(uc?.balance ?? 0)}.`);
   autoPick(c);
+  initFinance(c);
   return `Season ${seasonLabel(c.season)} is ready.`;
 }
 

@@ -1,6 +1,4 @@
 /* Cups tab: programme print style, flat, mobile first. */
-nav.tab-bar { grid-template-columns: repeat(3, 1fr); }
-@media (min-width: 520px) { nav.tab-bar { grid-template-columns: repeat(6, 1fr); } }
 
 .cups-sub { font-size: 13px; color: var(--dim); }
 .cup-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
