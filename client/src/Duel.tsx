@@ -61,6 +61,7 @@ import { Ball, BootArt, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
 import { play } from "./sound";
 import { awardMany, evaluateDuel } from "./achievements";
+import { ValueSparkline } from "./DataVisuals";
 
 import "./duel.css";
 
@@ -776,6 +777,13 @@ const Scoreboard = memo(function Scoreboard({ game, turnSide }: { game: GameStat
             <p className="headline sb-net"><AnimatedMoney value={net} /></p>
             <p className="sb-pl"><span className={`pl-pill ${pl >= 0 ? "pl-up" : "pl-down"}`}><AnimatedMoney value={pl} signed /> vs budget</span></p>
             <p className="sb-sub">Cash <b><AnimatedMoney value={side.cash} /></b> · Team <b><AnimatedMoney value={team} /></b></p>
+            {game.history.length > 1 && (
+              <p className="mt-1">
+                <ValueSparkline tone="light" width={92}
+                  points={game.history.map((h) => h.net[i as 0 | 1])}
+                  label={`${side.name} net worth by season`} format={money} />
+              </p>
+            )}
           </div>
         );
       })}
@@ -1588,6 +1596,14 @@ function FinalBoard(props: { game: GameState; onRematch: () => void; onExit: () 
                           <span className="font-extrabold">{p?.n}</span>{" "}
                           <span className="text-[var(--dim)]">{POS_LABEL[formationOf(game)[slot] ?? "M"]} · bought {seasonLabel(signing.boughtSeason)} {money(signing.boughtPrice)}</span>
                         </span>
+                        {p && (
+                          <ValueSparkline width={64}
+                            points={Array.from(
+                              { length: game.spanStart + 8 - signing.boughtSeason },
+                              (_, k) => valueAt(p, signing.boughtSeason + k) ?? 0)}
+                            label={`${p.n} value since ${seasonLabel(signing.boughtSeason)}`}
+                            format={money} />
+                        )}
                         <span className="shrink-0 text-right">
                           <span className="font-extrabold">{money(end)}</span>{" "}
                           <span className={`font-bold ${pl >= 0 ? "text-[var(--profit)]" : "text-[var(--loss)]"}`}>{signedMoney(pl)}</span>
