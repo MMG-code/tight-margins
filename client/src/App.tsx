@@ -2,9 +2,10 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNo
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { AchievementToaster } from "./AchievementToaster";
-import { SaveHealthBanner } from "./SaveHealth";
+import { ScreenWipe } from "./Motion";
 import { SoundToggle } from "./SoundToggle";
 import { play } from "./sound";
+import { SaveHealthBanner } from "./SaveHealth";
 import { MysteryArt } from "./GuessArt";
 import { BoardArt, HeroScene, MedalArt, ScreenSkeleton, TicketsArt, TrophyArt } from "./Art";
 import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, LEAGUE_TONES, seasonLabel } from "./lib";
@@ -113,6 +114,7 @@ export function App() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SaveHealthBanner />
       <main className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">{body}</main>
+      <ScreenWipe view={view} />
       <AchievementToaster />
     </div>
   );
