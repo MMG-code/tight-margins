@@ -143,3 +143,6 @@ in `docs/data/enrichment-supplement.json` as pipeline input (not a client
 chunk), with the salvaged merge logic in
 `docs/data/lower-league-merge-reference.py`. Full field-by-field diff,
 coverage numbers and keep/drop table: `docs/data/RECONCILIATION.md`.
+
+## Edit 2026-12-21 (deeper data): Greek Super League pack
+- Candidates probed in salimt performances + dcaribou appearances (table in docs/LEAGUE-PACKS.md). Greek Super League (GR1) added end-to-end as 14th pack: 2,069 players / 5,607 player-seasons 1992/93-2025/26 in lazy players-extra2.json via scripts/build_greek_pack.py (reconciled supplement; build_dataset.py knows GR for the next full rebuild). 1,083 players new to the game, 137 overlap rows dropped rather than overwriting existing league rows, 1,037 rows carry European slots, 711 pool rows modelled-value est. Licence: salimt still no licence file (API-checked); dcaribou CC0 covers GR1 appearances 2012+ incl. 2025/26 rows. No Greek managers (big-five fallback), no xG, profiles.json gap for new players until next profiles build.
