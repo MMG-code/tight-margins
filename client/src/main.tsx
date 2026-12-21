@@ -13,10 +13,14 @@ import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800.css";
 import "./theme.css";
 import "./hub.css";
+import "./motion.css";
+import { installClickSounds } from "./sound";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 0, refetchOnWindowFocus: false, retry: 1 } },
 });
+
+installClickSounds();
 
 const rootEl = document.getElementById("root");
 if (!rootEl) throw new Error("missing #root element");

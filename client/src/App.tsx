@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNo
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { AchievementToaster } from "./AchievementToaster";
+import { ScreenWipe } from "./Motion";
 import { SoundToggle } from "./SoundToggle";
 import { play } from "./sound";
 import { ScreenSkeleton } from "./Art";
@@ -141,6 +142,7 @@ export function App() {
       <ModeTransition token={wipe} accent={accent}>
         <main className={view === "hub" ? "hub-shell" : "mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6"}>{body}</main>
       </ModeTransition>
+      <ScreenWipe view={view} />
       <AchievementToaster />
     </div>
   );

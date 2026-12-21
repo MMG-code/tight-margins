@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as M from "./career";
 import { ClubBadge, clubStyle } from "./Badge";
-import { play } from "./sound";
+import { play, setCrowd, startCrowd, stopCrowd } from "./sound";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
 import "./match.css";
 
@@ -534,6 +534,15 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
     if (ftTimer.current) window.clearTimeout(ftTimer.current);
   }, []);
 
+  // Crowd murmur under the match. It follows the noise level and is silenced by the mute switch.
+  const bedVol = lm ? (crowdVolume(lm) - (lm.minute - lastGoalMinute(lm) >= 30 && lm.minute > 0 ? 12 : 0)) : 0;
+  useEffect(() => { startCrowd(0.3); return () => stopCrowd(); }, []);
+  useEffect(() => { setCrowd(Math.max(0.05, Math.min(1, bedVol / 100))); }, [bedVol]);
+  // The crowd draws breath for new chances.
+  const chances = lm ? lm.events.filter((e) => e.kind === "chance").length : 0;
+  const chanceSeen = useRef(chances);
+  useEffect(() => { if (chances > chanceSeen.current) play("chance"); chanceSeen.current = chances; }, [chances]);
+
   // React to goals, injuries and kick-off.
   const hg = lm?.hg ?? 0, ag = lm?.ag ?? 0, inj = lm?.injuredIds.length ?? 0;
   useEffect(() => {
@@ -546,7 +555,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
       const homeScored = dh >= da;
       const user = lm.userHome ? homeScored : !homeScored;
       const sc = lm.scorers[lm.scorers.length - 1];
-      if (user) play("goal");
+      play(user ? "goal" : "concede");
       fire({ kind: "goal", side: homeScored ? "home" : "away", user, scorer: sc ? surname(c.players[sc.playerId]?.name ?? "") : undefined });
     }
     if (lm.injuredIds.length > s.inj) setAuto(false);
@@ -602,18 +611,18 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   // Advance, giving the final whistle its own beat before the result banks.
   const go = (mins: number) => {
     if (ft) return;
-    if (lm.minute === 0) play("whistle");
+    if (lm.minute === 0) play("kickoff");
     if (lm.minute >= 89) { finish(); return; }
     if (lm.minute + mins >= 90) {
       act((cc) => M.advanceLiveMatch(cc, 89 - (cc.liveMatch?.minute ?? 0)));
       beat();
     } else act((cc) => M.advanceLiveMatch(cc, mins));
   };
-  const finish = () => { setAuto(false); setFt(true); play("whistle"); fire({ kind: "roar", side: "all" }, 2600);
+  const finish = () => { setAuto(false); setFt(true); play("fulltime"); fire({ kind: "roar", side: "all" }, 2600);
     ftTimer.current = window.setTimeout(() => actRef.current((cc) => M.advanceLiveMatch(cc, 1)), 1800); };
   const beat = finish;
   goRef.current = go;
-  const sim = () => { setAuto(false); play("whistle"); act((cc) => M.advanceLiveMatch(cc, 90)); };
+  const sim = () => { setAuto(false); play("fulltime"); act((cc) => M.advanceLiveMatch(cc, 90)); };
 
   let ribbon: { text: string; sub?: string; tone: "good" | "bad" | "neutral" } | null = null;
   if (ft) ribbon = { text: "Full time", sub: `${lm.home} ${lm.hg}–${lm.ag} ${lm.away}`, tone: "neutral" };

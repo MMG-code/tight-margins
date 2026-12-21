@@ -1,3 +1,5 @@
+import { Silhouette } from "./Silhouette";
+import { CountUp } from "./Motion";
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClubBadge } from "./Badge";
 import { CORE_LEAGUES, ERA_PACKS, extraReady, loadExtraLeagues } from "./game";
@@ -202,6 +204,7 @@ export const PlayerCard = memo(function PlayerCard(props: { card: Card; i: numbe
       aria-label={`${c.name}, rated ${c.rating}, ${TIER_LABEL[c.tier]} ${POSFULL[c.pos]} from ${c.club}, ${seasonLabel(c.season)}, age ${c.age}`}
       className={`dc-card tier-${c.tier}${props.selected ? " is-sel" : ""}${props.wide ? " wide" : ""}`}
       style={vars({ "--i": props.i })} onClick={() => props.onSelect(props.i)}>
+      <Silhouette pos={c.pos} club={c.club} />
       <span className="dc-card-top">
         <span className="dc-rate dc-condensed">{c.rating}</span>
         <span className="dc-card-side">
@@ -834,10 +837,10 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
       </section>
       <section className="panel dc-pad">
         <div className="dc-stats">
-          <div><b className="dc-condensed">{ms.length}</b><span>Played</span></div>
-          <div><b className="dc-condensed">{gf}</b><span>Scored</span></div>
-          <div><b className="dc-condensed">{ga}</b><span>Conceded</span></div>
-          <div><b className="dc-condensed">{rnd(cup.teams.you!.rating.overall)}</b><span>Team</span></div>
+          <div><b className="dc-condensed"><CountUp value={ms.length} /></b><span>Played</span></div>
+          <div><b className="dc-condensed"><CountUp value={gf} /></b><span>Scored</span></div>
+          <div><b className="dc-condensed"><CountUp value={ga} /></b><span>Conceded</span></div>
+          <div><b className="dc-condensed"><CountUp value={rnd(cup.teams.you!.rating.overall)} /></b><span>Team</span></div>
         </div>
         <p className="dc-cap" style={{ margin: "10px 0 2px" }}>Top scorers</p>
         <div style={{ fontSize: 15 }}>{top.length ? top.map(([n, c]) => <span key={n} style={{ marginRight: 12 }}>{n} <b>{c}</b></span>) : "No goals scored"}</div>
