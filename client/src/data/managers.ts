@@ -386,7 +386,7 @@ export const TROPHY_LABEL: Record<TrophyType, string> = {
 
 /** Bonus as a fraction of the starting budget. */
 export const TROPHY_BONUS: Record<TrophyType, number> = {
-  L: 0.08, CL: 0.08, FA: 0.04, EL: 0.04, LC: 0.02, EC: 0.02,
+  L: 0.09, CL: 0.09, FA: 0.055, EL: 0.055, LC: 0.035, EC: 0.035,
 };
 
 const TROPHY_WEIGHT: Record<TrophyType, number> = {
@@ -414,8 +414,9 @@ export function managerWageRate(m: Manager, spanStart: number): number {
     .flatMap((x) => x.trophies)
     .filter(([season]) => season < spanStart)
     .reduce((sum, [, t]) => sum + TROPHY_WEIGHT[t], 0);
-  const clubPremium = BIG_CLUBS.has(m.club) ? 0.01 : 0;
-  return Math.min(0.075, 0.008 + rep * 0.005 + clubPremium);
+  const clubPremium = BIG_CLUBS.has(m.club) ? 0.009 : 0;
+  // Floor is a modest punt; serial winners still climb toward the cap.
+  return Math.min(0.072, 0.0062 + rep * 0.0046 + clubPremium);
 }
 
 export function priorTrophies(m: Manager, spanStart: number): number {
