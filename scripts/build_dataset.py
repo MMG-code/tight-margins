@@ -800,6 +800,8 @@ def main():
         "players": sorted(players.values(), key=lambda p: p["n"]),
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    from apply_position_overrides import apply_players
+    out["players"] = apply_players(out["players"])
     write_split(out, args.out)
     print(f"wrote {args.out}: {len(players)} players, "
           f"{out['meta']['poolRows']} pool rows {out['meta']['poolRowsByLeague']}, "

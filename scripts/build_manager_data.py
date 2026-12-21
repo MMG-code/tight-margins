@@ -130,6 +130,9 @@ out = {
     "clubs": {str(k): v for k, v in sorted(clubs.items())},
     "players": players,
 }
+from apply_position_overrides import apply_simple
+apply_simple(players)
+out["players"] = players
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w") as f:
     json.dump(out, f, separators=(",", ":"), ensure_ascii=False)

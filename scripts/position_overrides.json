@@ -1,0 +1,109 @@
+{
+  "notes": [
+    "High-confidence position and identity fixes applied after the dataset builders.",
+    "Robert Huth (2998) is a centre-back; lock D so a future PL API M tag cannot stick.",
+    "Season overrides correct Premier League API rows that tagged clear centre-backs or full-backs as M.",
+    "Splits undo name-only Transfermarkt matches that glued two different players onto one id."
+  ],
+  "players": {
+    "2998": { "p": "D", "note": "Robert Huth, centre-back" },
+    "3404": { "p": "D", "note": "Phil Neville, full-back" },
+    "4250": { "p": "D", "note": "Andy Impey, full-back" },
+    "3707": { "p": "D", "note": "Bernard Mendy, right-back" },
+    "23892": { "p": "D", "note": "Nadir Belhadj, left-back" },
+    "91347": { "p": "D", "note": "Aidy White, left-back" },
+    "890721": { "p": "D", "note": "Myles Lewis-Skelly, left-back" },
+    "226968": { "p": "D", "note": "Sam McQueen, left-back" },
+    "13440": { "p": "D", "note": "Paul Boertien, left-back" },
+    "93118": { "p": "D", "note": "David Smith, right-back" },
+    "4756": { "p": "D", "note": "Aaron Mokoena, centre-back" },
+    "4081": { "p": "D", "note": "Darryl Powell, centre-back" },
+    "30456": { "p": "D", "note": "Marc Wilson, defender" },
+    "9702": { "p": "D", "note": "Radoslav Kovac, centre-back" },
+    "49409": { "p": "D", "note": "James Perch, defender" }
+  },
+  "seasonPos": {
+    "2998": { "*": "D" },
+    "3404": { "*": "D" },
+    "4250": { "*": "D" },
+    "3707": { "*": "D" },
+    "23892": { "*": "D" },
+    "91347": { "*": "D" },
+    "890721": { "*": "D" },
+    "226968": { "*": "D" },
+    "13440": { "*": "D" },
+    "93118": { "*": "D" },
+    "4756": { "*": "D" },
+    "4081": { "*": "D" },
+    "30456": { "*": "D" },
+    "9702": { "*": "D" },
+    "49409": { "*": "D" }
+  },
+  "splits": [
+    {
+      "id": "13506",
+      "keep": { "n": "Chris Armstrong", "c": "Scotland", "d": "1982-08-05", "p": "D" },
+      "keepSeasonsFrom": 2005,
+      "move": {
+        "id": "split-chris-armstrong-striker",
+        "n": "Chris Armstrong",
+        "c": "England",
+        "d": "1971-06-19",
+        "p": "F",
+        "seasonsUntil": 2004
+      }
+    },
+    {
+      "id": "307497",
+      "keep": { "n": "Matt Clarke", "c": "England", "d": "1996-09-22", "p": "D" },
+      "keepSeasonsFrom": 2014,
+      "move": {
+        "id": "split-matt-clarke-gk",
+        "n": "Matt Clarke",
+        "c": "England",
+        "d": "1973-11-03",
+        "p": "G",
+        "seasonsUntil": 2003
+      }
+    },
+    {
+      "id": "931102",
+      "keep": { "n": "David Watson", "c": "Scotland", "d": "2005-02-12", "p": "M" },
+      "keepSeasonsFrom": 2022,
+      "move": {
+        "id": "split-david-watson-gk",
+        "n": "David Watson",
+        "c": "England",
+        "d": "1973-11-10",
+        "p": "G",
+        "seasonsUntil": 2003
+      }
+    },
+    {
+      "id": "103819",
+      "keep": { "n": "Danny Wilson", "c": "Scotland", "d": "1991-12-27", "p": "D" },
+      "keepSeasonsFrom": 2009,
+      "move": {
+        "id": "split-danny-wilson-midfielder",
+        "n": "Danny Wilson",
+        "c": "Northern Ireland",
+        "d": "1960-01-01",
+        "p": "M",
+        "seasonsUntil": 2003
+      }
+    },
+    {
+      "id": "13786",
+      "keep": { "n": "Scott Fitzgerald", "c": "England", "d": "1979-11-18", "p": "F" },
+      "keepSeasonsFrom": 2003,
+      "move": {
+        "id": "split-scott-fitzgerald-defender",
+        "n": "Scott Fitzgerald",
+        "c": "England",
+        "d": "1969-08-13",
+        "p": "D",
+        "seasonsUntil": 2002
+      }
+    }
+  ]
+}
