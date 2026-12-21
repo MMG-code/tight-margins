@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { TROPHY_BONUS, TROPHY_LABEL } from "./data/managers";
 import { LEAGUE_NAME, LEAGUE_TONES, seasonLabel } from "./lib";
+import { exportSaves, importSaves, parseSaveBackup } from "./api";
 
 type Meta = typeof import("./game").DATA.meta;
 const LEAGUES = Object.keys(LEAGUE_TONES);
@@ -314,6 +315,15 @@ export function DataLab({ onBack }: { onBack: () => void }) {
         </ul>
       </div>
 
+
+      <h3 className="headline mt-6 text-3xl font-bold">Your saves</h3>
+      <p className="mt-2 max-w-2xl">
+        Games and careers autosave in this browser only. Export a backup before
+        clearing site data or moving phones; importing adds the saves alongside
+        anything already here, nothing is overwritten.
+      </p>
+      <SaveBackupButtons />
+
       <h3 className="headline mt-6 text-3xl font-bold">Pool size by season</h3>
       <div className="panel mt-2 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -343,6 +353,47 @@ export function DataLab({ onBack }: { onBack: () => void }) {
   );
 }
 
+
+function SaveBackupButtons() {
+  const [msg, setMsg] = useState("");
+  const doExport = async () => {
+    const backup = await exportSaves();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tight-margins-saves-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMsg(`Exported ${backup.matches.length} duels and ${backup.careers.length} careers.`);
+  };
+  const doImport = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const counts = await importSaves(parseSaveBackup(await file.text()));
+      setMsg(`Imported ${counts.matches} duels and ${counts.careers} careers. They are on the hub now.`);
+    } catch {
+      setMsg("That file is not a Tight Margins save backup.");
+    }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" className="btn-hard btn-sign px-5 py-2.5" onClick={doExport}>
+        Export save backup
+      </button>
+      <label className="btn-hard btn-ghost cursor-pointer px-5 py-2.5">
+        Import save backup
+        <input
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          aria-label="Import save backup file"
+          onChange={(e) => void doImport(e.target.files?.[0])}
+        />
+      </label>
+      {msg && <p role="status" className="w-full text-sm font-bold">{msg}</p>}
+    </div>
+  );
+}
 
 export default function Info(props: { page: "rules" | "data"; onBack: () => void }) {
   return props.page === "rules" ? <Rules onBack={props.onBack} /> : <DataLab onBack={props.onBack} />;

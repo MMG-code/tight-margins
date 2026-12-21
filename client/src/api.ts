@@ -174,3 +174,48 @@ export const api = {
     return { ok: true };
   },
 };
+
+// ---------------------------------------------------------- save backup
+// Saves live only in this browser's IndexedDB. Export/import lets a player
+// move devices or keep a backup before clearing site data. Import is
+// additive: rows get fresh ids, nothing existing is overwritten.
+
+export interface SaveBackup {
+  app: "tight-margins";
+  version: 1;
+  exportedAt: string;
+  matches: MatchRow[];
+  careers: CareerRow[];
+}
+
+export async function exportSaves(): Promise<SaveBackup> {
+  return {
+    app: "tight-margins",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    matches: await all<MatchRow>("matches"),
+    careers: await all<CareerRow>("careers"),
+  };
+}
+
+export function parseSaveBackup(text: string): SaveBackup {
+  const data = JSON.parse(text) as Partial<SaveBackup>;
+  if (data.app !== "tight-margins" || data.version !== 1) throw new Error("Not a Tight Margins save backup.");
+  const rows = (v: unknown): Record<string, unknown>[] =>
+    Array.isArray(v) ? v.filter((r): r is Record<string, unknown> => !!r && typeof r === "object" && typeof (r as { state?: unknown }).state === "string") : [];
+  return {
+    app: "tight-margins",
+    version: 1,
+    exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : "",
+    matches: rows(data.matches) as unknown as MatchRow[],
+    careers: rows(data.careers) as unknown as CareerRow[],
+  };
+}
+
+export async function importSaves(backup: SaveBackup): Promise<{ matches: number; careers: number }> {
+  let matches = 0;
+  let careers = 0;
+  for (const row of backup.matches) { await put("matches", { ...row, id: null }); matches++; }
+  for (const row of backup.careers) { await put("careers", { ...row, id: null }); careers++; }
+  return { matches, careers };
+}
