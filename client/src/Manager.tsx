@@ -7,6 +7,7 @@ import * as M from "./career";
 import { ClubBadge, ClubTag } from "./Badge";
 import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import { CupsTab } from "./Cups";
+import { awardMany, evaluateCareer } from "./achievements";
 import { FinanceTab } from "./Finance";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
@@ -44,6 +45,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
     if (!career) return;
     const msg = fn(career);
     if (typeof msg === "string" && msg) setNotice(msg);
+    awardMany(evaluateCareer(career)); // idempotent
     setTick((t) => t + 1);
     // Autosave after every action so closing the game loses nothing.
     if (saveTimer.current) window.clearTimeout(saveTimer.current);

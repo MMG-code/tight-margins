@@ -217,7 +217,7 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
   return (
     <div className="masthead p-3 text-center">
       <p className="text-xs font-bold uppercase tracking-widest opacity-80">
-        {M.LEAGUE_NAMES[props.league]} · Matchweek {props.week + 1}
+        {lm.cup ? lm.cup.label : `${M.LEAGUE_NAMES[props.league]} · Matchweek ${props.week + 1}`}
       </p>
       <div className="mt-2 flex items-start gap-1">
         {side(lm.home, lm.userHome, "left")}
