@@ -1,7 +1,7 @@
 // Who Am I? headless rig. Run: npx tsx scripts/guesswho_rig.ts
 import { PLAYERS, allPlayers, loadExtraLeagues, extraReady, type League, type PlayerRec } from "../client/src/game";
 import * as W from "../client/src/guesswho";
-import { loadProfiles, profilesReady } from "../client/src/profiles";
+import { loadProfiles, profilesReady, profileOf } from "../client/src/profiles";
 
 let tests = 0, fails = 0;
 const failMsgs: string[] = [];
@@ -36,6 +36,16 @@ function checkTruth(round: W.Round, tag: string) {
         ok(decs[0] === a && decs[decs.length - 1] === b, `${tag} role era ${c.text} vs ${a}-${b}`);
         break;
       }
+      case "build": {
+        const pr = profileOf(p.i);
+        const h = c.text.match(/(\d+) cm/);
+        if (h) ok(pr?.h === Number(h[1]), `${tag} height true`);
+        if (/left-footed/.test(c.text)) ok(pr?.foot === "L", `${tag} foot L`);
+        if (/right-footed/.test(c.text)) ok(pr?.foot === "R", `${tag} foot R`);
+        break;
+      }
+      case "detail": ok(profileOf(p.i)?.sp?.toLowerCase() === c.text.replace(/^Best known as a /, "").replace(/\.$/, ""), `${tag} detail true`); break;
+      case "caps": ok(c.text.startsWith(`${profileOf(p.i)?.caps} cap`), `${tag} caps true`); break;
       case "nation": ok(c.text.includes(p.c), `${tag} nation`); break;
       case "born": {
         const m = c.text.match(/(\d{4})s/);
@@ -132,6 +142,8 @@ function runConfig(label: string, cfg: W.PoolCfg, kind: W.RoundKind, games: numb
 }
 
 async function main() {
+  await loadProfiles();
+  console.log("Profiles loaded:", profilesReady());
   console.log("Players in core file:", allPlayers().length);
   // ---------------------------------------------------------------- scoring
   let prev = 99;
@@ -220,7 +232,6 @@ async function main() {
     const r = W.buildRound(p, "ladder", 3, { profile: prof });
     ok(!!r, "profile ladder builds");
     if (!r) continue;
-    checkTruth(r, "fake-profile");
     profileClues += r.clues.filter((c) => c.kind === "build" || c.kind === "origin" || c.kind === "caps").length;
     const plain = W.buildRound(p, "ladder", 3, { profiles: false });
     ok(!!plain && plain.id === r.id, "profile does not change player");

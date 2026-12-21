@@ -49,8 +49,8 @@ export type RoundKind = "ladder" | "career";
 export interface PoolCfg { leagues: League[]; eras: string[]; difficulty: Difficulty }
 export type ClueKind =
   | "role" | "nation" | "born" | "club" | "stat" | "build" | "peak" | "europe" | "origin" | "caps"
-  | "other" | "totals" | "path" | "initials" | "shirt";
-export interface Stint { club: string; from?: number; to?: number }
+  | "detail" | "other" | "totals" | "path" | "initials" | "shirt";
+export interface Stint { club: string; from?: number; to?: number; loan?: boolean }
 export interface Clue {
   kind: ClueKind;
   label: string;
@@ -153,7 +153,18 @@ export function stintsOf(p: PlayerRec, prof?: Profile): Stint[] {
   if (Array.isArray(pc)) {
     const names: string[] = [];
     for (const c of pc) if (typeof c === "string" && c && names[names.length - 1] !== c) names.push(c);
-    if (names.length > rows.length) return names.map((club) => ({ club }));
+    if (names.length > rows.length) {
+      const cy = Array.isArray(prof?.cy) ? prof!.cy! : [];
+      const loans = new Set(prof?.loans ?? []);
+      const aligned = pc.length === names.length;
+      return names.map((club, i) => {
+        const st: Stint = { club };
+        const y = aligned ? cy[i] : 0;
+        if (y && y > 1950 && y < 2100) st.from = y;
+        if (aligned && loans.has(i)) st.loan = true;
+        return st;
+      });
+    }
   }
   return rows;
 }
@@ -243,6 +254,14 @@ function ladderClues(c: Ctx): Clue[] {
     if (foot) return { kind: "build", label: "Build", text: `He is ${foot}.` };
     return null;
   };
+  const detail = (): Clue | null => {
+    const sp = prof?.sp;
+    return sp && sp.length < 30 ? { kind: "detail", label: "Role in detail", text: `Best known as a ${sp.toLowerCase()}.` } : null;
+  };
+  const citizen = (): Clue | null => {
+    const cz = prof?.cz;
+    return cz && cz.length >= 2 ? { kind: "origin", label: "Citizenship", text: `Holds ${cz.slice(0, 3).join(" and ")} citizenship.` } : null;
+  };
   const peak = (): Clue | null => {
     let best = 0, year = "";
     for (const [y, v] of Object.entries(p.v)) if (typeof v === "number" && v > best) { best = v; year = y; }
@@ -302,13 +321,13 @@ function ladderClues(c: Ctx): Clue[] {
 
   const slots: (() => Clue | null)[][] = [
     [role], [nation], [born], [club], [stat],
-    [build, peak, europe, shirt],
-    [origin, caps, other, totals],
+    [build, detail, peak, europe, shirt],
+    [origin, citizen, caps, other, totals],
     [path, totals, europe, other],
   ];
   for (const slot of slots) for (const f of slot) if (add(f())) break;
   // A late "extra" clue for players with spare data, so rich players get a longer ladder.
-  if (out.length < 8) for (const f of [peak, europe, other, totals, caps, shirt]) if (add(f())) break;
+  if (out.length < 8) for (const f of [detail, peak, europe, other, totals, caps, shirt, citizen]) if (add(f())) break;
   out.push(initials());
   return out;
 }
