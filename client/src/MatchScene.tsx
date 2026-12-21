@@ -225,7 +225,7 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
           <p className="flex items-center gap-2" aria-label={`Score ${lm.hg} ${lm.ag}`}>
             <Digit n={lm.hg} /><span className="ms-score opacity-60">–</span><Digit n={lm.ag} />
           </p>
-          <p className="mt-1 inline-block rounded-md bg-[var(--gold)] px-2 font-condensed text-lg font-extrabold leading-6 text-[var(--on-gold)]">
+          <p className="ms-minute mt-1 inline-block rounded-full bg-[var(--gold)] px-2 font-condensed text-lg font-extrabold leading-6 text-[var(--on-gold)]">
             {Math.min(90, lm.minute)}&prime;
           </p>
           <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-[var(--mustard)]">{phaseLabel(lm.minute, props.ft)}</p>

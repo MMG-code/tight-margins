@@ -4,9 +4,11 @@ import { api } from "./api";
 import { AchievementToaster } from "./AchievementToaster";
 import { SoundToggle } from "./SoundToggle";
 import { play } from "./sound";
-import { MysteryArt } from "./GuessArt";
-import { BoardArt, HeroScene, MedalArt, ScreenSkeleton, TicketsArt, TrophyArt } from "./Art";
-import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, LEAGUE_TONES, seasonLabel } from "./lib";
+import { ScreenSkeleton } from "./Art";
+import { ART } from "./art";
+import { IntroMontage, introSeen } from "./IntroMontage";
+import { ModeTransition } from "./ModeTransition";
+import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, seasonLabel } from "./lib";
 
 // Every heavy screen is its own chunk. The hub imports no engine and no dataset.
 const loaders = {
@@ -26,24 +28,47 @@ const Info = lazy(loaders.info);
 
 type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data";
 
+const ACCENT: Record<View, string> = {
+  hub: "#19c37d",
+  duel: "#ff3d57",
+  draftcup: "#19c37d",
+  guesswho: "#f0b429",
+  manager: "#3d7cff",
+  achievements: "#f5c542",
+  rules: "#9aabc4",
+  data: "#9aabc4",
+};
+
 export function App() {
   // A shared Draft Cup link (#cup=...) opens the cup screen straight away.
-  const [view, setView] = useState<View>(() => (location.hash.startsWith("#cup=") ? "draftcup" : "hub"));
+  const deepCup = location.hash.startsWith("#cup=");
+  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : "hub"));
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
+  const [intro, setIntro] = useState(() => !deepCup && !introSeen());
+  const [wipe, setWipe] = useState(0);
+  const [accent, setAccent] = useState(ACCENT.hub);
 
   // Browser/Android back returns to the hub instead of leaving the game.
   useEffect(() => {
-    const onPop = () => setView((history.state?.v as View | undefined) ?? "hub");
+    const onPop = () => {
+      setAccent(ACCENT.hub);
+      setWipe((n) => n + 1);
+      setView((history.state?.v as View | undefined) ?? "hub");
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const go = useCallback((v: View) => {
     history.pushState({ v }, "");
+    setAccent(ACCENT[v]);
+    setWipe((n) => n + 1);
     setView(v);
     window.scrollTo({ top: 0 });
   }, []);
   const back = useCallback(() => {
+    setAccent(ACCENT.hub);
+    setWipe((n) => n + 1);
     if (history.state?.v) history.back();
     else setView("hub");
   }, []);
@@ -97,6 +122,8 @@ export function App() {
     default:
       body = (
         <Hub
+          introReady={!intro}
+          onReplay={() => setIntro(true)}
           onDuel={(id) => { setDuelResume(id ?? null); go("duel"); }}
           onCup={() => go("draftcup")}
           onGuess={() => go("guesswho")}
@@ -110,7 +137,10 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <main className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">{body}</main>
+      {intro && <IntroMontage onDone={() => setIntro(false)} />}
+      <ModeTransition token={wipe} accent={accent}>
+        <main className={view === "hub" ? "hub-shell" : "mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6"}>{body}</main>
+      </ModeTransition>
       <AchievementToaster />
     </div>
   );
@@ -118,6 +148,8 @@ export function App() {
 
 // ------------------------------------------------------------------ hub
 function Hub(props: {
+  introReady: boolean;
+  onReplay: () => void;
   onDuel: (resumeId?: number) => void;
   onCup: () => void;
   onGuess: () => void;
@@ -143,49 +175,49 @@ function Hub(props: {
   }, [matches.data, careers.data]);
 
   const warm = (k: keyof typeof loaders) => () => { void loaders[k](); };
+  const leagues = [
+    ...Object.keys(LEAGUE_NAME).slice(0, 5).map((lg) => LEAGUE_NAME[lg] ?? lg),
+    ...Object.keys(LEAGUE_SHORT).map((lg) => LEAGUE_SHORT[lg] ?? lg),
+  ];
 
   return (
-    <div className="hub">
+    <div className={`hub ${props.introReady ? "hub-ready" : ""}`}>
       <header className="hb-top">
         <span className="hb-wordmark">
           <i aria-hidden /> Tight Margins
         </span>
-        <SoundToggle />
+        <div className="hb-top-actions">
+          <button type="button" className="hb-replay" onClick={props.onReplay}>Replay intro</button>
+          <SoundToggle />
+        </div>
       </header>
 
-      <section className="hb-hero" aria-label="Tight Margins">
-        <div className="hb-hero-meta">
-          <span>FLOODLIGHT MATCHDAY</span>
-          <span>EST. 1992/93</span>
-        </div>
-        <div className="masthead-rule mx-4" aria-hidden />
+      <section className="hb-hero" aria-label="Tight Margins" style={{ backgroundImage: `url(${ART.hero})` }}>
+        <div className="hb-hero-scrim" />
         <div className="hb-hero-copy">
+          <p className="hb-hero-kicker">Football simulation · Est. 1992/93</p>
           <h1 className="headline hb-title">
             Tight
             <br />
-            Margins<span className="text-[var(--mustard)]">.</span>
+            Margins
           </h1>
+          <p className="headline hb-sim">Football simulation</p>
           <p className="headline hb-tag">
             Buy low. Sell high. <em>Don&rsquo;t blink.</em>
           </p>
-        </div>
-        <HeroScene />
-        <div className="hb-stats">
-          <span><b>{HEADLINE.players.toLocaleString("en-GB")}</b> real players</span>
-          <span><b>{HEADLINE.rows.toLocaleString("en-GB")}</b> player-seasons</span>
-          <span><b>1992/93</b> to <b>2025/26</b></span>
-        </div>
-        <div className="hb-leagues" aria-hidden>
-          {Object.keys(LEAGUE_TONES).slice(0, 5).map((lg) => (
-            <span key={lg} style={{ background: LEAGUE_TONES[lg] }}>{LEAGUE_NAME[lg]?.toUpperCase()}</span>
-          ))}
-        </div>
-        <div className="hb-leagues hb-more" aria-hidden>
-          {Object.keys(LEAGUE_SHORT).map((lg) => (
-            <span key={lg} style={{ background: LEAGUE_TONES[lg] }}>{LEAGUE_SHORT[lg]?.toUpperCase()}</span>
-          ))}
+          <div className="hb-stats">
+            <span><b>{HEADLINE.players.toLocaleString("en-GB")}</b> real players</span>
+            <span><b>{HEADLINE.rows.toLocaleString("en-GB")}</b> player-seasons</span>
+            <span><b>1992/93</b> to <b>2025/26</b></span>
+          </div>
         </div>
       </section>
+
+      <div className="hb-ticker" aria-hidden>
+        <div className="hb-ticker-track">
+          {[...leagues, ...leagues].map((name, i) => <span key={`${name}-${i}`}>{name}</span>)}
+        </div>
+      </div>
 
       {cont && (
         <button
@@ -208,27 +240,27 @@ function Hub(props: {
         <ModeCard
           tone="red" no="01" tag="2 PLAYERS · VS CPU" title="Tight Margins"
           body="The sealed-card duel. Five cards, one price, no name. Out-invest your rival over seven seasons."
-          art={<TicketsArt />} onClick={() => props.onDuel()} onWarm={warm("duel")}
+          art={ART.duel} onClick={() => props.onDuel()} onWarm={warm("duel")}
         />
         <ModeCard
           tone="green" no="02" tag="NEW" isNew title="Draft Cup"
           body="Draft a side from any era, then fight a knockout cup against AI of every difficulty."
-          art={<TrophyArt />} onClick={props.onCup} onWarm={warm("cup")}
+          art={ART.draftcup} onClick={props.onCup} onWarm={warm("cup")}
         />
         <ModeCard
-          tone="red" no="03" tag="NEW · QUIZ" isNew title="Who Am I?"
+          tone="mustard" no="03" tag="NEW · QUIZ" isNew title="Who Am I?"
           body="Name the mystery player from the clues. Fewer clues, more points. Daily puzzle and two-player mode."
-          art={<MysteryArt />} onClick={props.onGuess} onWarm={warm("guess")}
+          art={ART.guesswho} onClick={props.onGuess} onWarm={warm("guess")}
         />
         <ModeCard
           tone="navy" no="04" tag="SOLO · 25 SEASONS" title="The Long Haul"
           body="Take over a real club and manage it for up to 25 seasons. Transfers, youth, the board."
-          art={<BoardArt />} onClick={() => props.onCareer()} onWarm={warm("career")}
+          art={ART.longhaul} onClick={() => props.onCareer()} onWarm={warm("career")}
         />
         <ModeCard
-          tone="mustard" cta="Open" no="05" tag="YOUR CABINET" title="Achievements"
+          tone="gold" cta="Open" no="05" tag="YOUR CABINET" title="Achievements"
           body="Badges and boosts earned across every mode. See what is locked and how to get it."
-          art={<MedalArt />} onClick={props.onTrophies} onWarm={warm("trophies")}
+          art={ART.achievements} onClick={props.onTrophies} onWarm={warm("trophies")}
         />
       </div>
 
@@ -242,14 +274,14 @@ function Hub(props: {
 }
 
 function ModeCard(props: {
-  tone: "red" | "green" | "navy" | "mustard";
+  tone: "red" | "green" | "navy" | "mustard" | "gold";
   no: string;
   tag: string;
   isNew?: boolean;
   cta?: string;
   title: string;
   body: string;
-  art: ReactNode;
+  art: string;
   onClick: () => void;
   onWarm: () => void;
 }) {
@@ -261,6 +293,8 @@ function ModeCard(props: {
       onPointerEnter={props.onWarm}
       onTouchStart={props.onWarm}
     >
+      <span className="hb-card-photo" style={{ backgroundImage: `url(${props.art})` }} aria-hidden />
+      <span className="hb-card-sheen" aria-hidden />
       <span className="hb-card-body">
         <span className="hb-card-top">
           <span className="hb-no">{props.no}</span>
@@ -268,9 +302,8 @@ function ModeCard(props: {
         </span>
         <span className="headline hb-card-title">{props.title}</span>
         <span className="hb-card-text">{props.body}</span>
-        <span className="hb-card-go">{props.cta ?? "Play"} &rarr;</span>
+        <span className="hb-card-go">{props.cta ?? "Play"} →</span>
       </span>
-      <span className="hb-card-art" aria-hidden>{props.art}</span>
     </button>
   );
 }

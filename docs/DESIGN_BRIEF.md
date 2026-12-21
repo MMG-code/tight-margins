@@ -1,6 +1,6 @@
 # Design brief (condensed)
 
-Source: Mason's handoff brief, updated after the live-game review. Pillars and rules only, see the original for detail.
+Source: Mason's handoff brief, updated after the studio-grade review. Pillars and rules only, see the original for detail.
 
 ## Pillars
 1. Real football history is the content.
@@ -8,18 +8,19 @@ Source: Mason's handoff brief, updated after the live-game review. Pillars and r
 3. Money is the score.
 4. It's a game, not science. Estimates are labelled.
 5. Deep but understandable. Every number explainable in one line.
-6. Modern Floodlight Broadcast look: a premium football-game UI, not a printed matchday programme.
+6. EA FC / Sky Sports Broadcast look: cinematic artwork, foil cards, and live-studio motion.
 
-## Visual standard — Modern Floodlight Broadcast
-Inspired by Football Manager, EA FC, and FotMob dark mode.
+## Visual standard — EA FC / Sky Sports Broadcast
+Inspired by EA FC, Sky Sports News, and a back-page football edition.
 
-- Deep pitch-slate / midnight-navy backgrounds with subtle atmospheric floodlight lighting. No flat beige paper, halftone print, or hard offset ink shadows.
-- Elevated dark cards with crisp 1px borders, subtle inner highlights, smooth shadows, and clear hierarchy.
-- Accents with a job: electric pitch emerald for primary actions and wins, floodlight gold/amber for trophies, achievements, and premium highlights, broadcast crimson for live action and alerts.
-- High-contrast off-white / cool-grey type. Scores, budgets, and stats use tabular numerals.
-- Mobile-first at 390px, sharp on desktop. No horizontal overflow. Buttons and tabs stay on one line.
-- Player cards should feel like collectible sports cards: club colour bars, stat pills, readable reveal states.
-- Hub, live match, Long Haul scoreboards, league tables, and achievements should read as broadcast sports-game surfaces.
+- Full-bleed floodlit stadium hero using `client/public/art/hero-stadium.webp`, with a deep obsidian scrim so condensed uppercase type stays sharp.
+- Mode cards use bespoke artwork in `client/public/art/`: `mode-duel.webp`, `mode-draftcup.webp`, `mode-guesswho.webp`, `mode-longhaul.webp`, `mode-achievements.webp`. Reference them as `${import.meta.env.BASE_URL}art/<name>.webp`.
+- Opening the game plays a short Breaking News montage (`IntroMontage.tsx`): three headline slams, then a slash-wipe into the hub. Once per session, skippable, and skipped when `prefers-reduced-motion` is set.
+- Entering or leaving a mode uses a short 3D page-turn and diagonal broadcast wipe (`ModeTransition.tsx`).
+- Player cards are glossy collectible foils: metallic borders, holographic hover sheen, position pills, tabular stats, and a 3D flip reveal with a gold/emerald burst.
+- Live match uses a translucent obsidian broadcast HUD: pulsing minute pill, score plates, and lower-third event banners.
+- Long Haul tabs use glossy dark glass panels, generous spacing, and no horizontal overflow at 390px.
+- Accents keep their jobs: emerald for primary actions and wins, gold for trophies and premium highlights, crimson for live alerts.
 
 Claude and Muse should follow this visual standard for new UI, layout polish, and pitch/data visuals.
 

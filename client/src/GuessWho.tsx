@@ -10,7 +10,7 @@ import {
   twoGuess, twoNext, twoPass, twoStart, twoWinner, type Clue, type Difficulty, type Entry, type PoolCfg, type Round, type RoundKind, type RoundState,
   type SearchIndex, type Stint, type TwoState,
 } from "./guesswho";
-import { MysteryArt } from "./GuessArt";
+import { ART } from "./art";
 import "./guesswho.css";
 
 const ROUNDS = 5;
@@ -237,7 +237,7 @@ function Menu(props: { onStart: (mode: Mode, cfg: PoolCfg) => void; onBack: () =
           <h2 className="headline">Name the mystery player.</h2>
           <p>Clues unlock one at a time. The fewer you need, the more you score.</p>
         </div>
-        <div className="gw-hero-art"><MysteryArt /></div>
+        <div className="gw-hero-art" style={{ backgroundImage: `url(${ART.guesswho})` }} />
       </div>
       <div className="gw-stats">
         <div><b>{stats.streak}</b><span>Streak</span></div>

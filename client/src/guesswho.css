@@ -20,7 +20,7 @@
 }
 .gw-hero h2 { margin: 0; font-size: 32px; line-height: 0.95; }
 .gw-hero p { margin: 6px 0 0; font-size: 14px; color: var(--dim); }
-.gw-hero-art { height: 84px; }
+.gw-hero-art { height: 84px; border-radius: 12px; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,.16); }
 .gw-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .gw-stats div { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); text-align: center; padding: 4px 2px 5px; }
 .gw-stats b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; line-height: 1.05; }

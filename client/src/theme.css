@@ -110,10 +110,11 @@ body {
 }
 
 .panel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 28%), var(--surface);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 28%), rgba(18, 26, 43, 0.82);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--elev);
+  backdrop-filter: blur(12px);
 }
 .ticket {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 32%), var(--surface);

@@ -1,6 +1,6 @@
 /* Live match screen: stadium crowd, scoreboard, pitch, dock. */
 
-.ms-card { background: #0c1424; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--elev); overflow: hidden; }
+.ms-card { background: rgba(8, 12, 22, 0.78); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; box-shadow: var(--elev); overflow: hidden; backdrop-filter: blur(12px); }
 .ms-stage { position: relative; background: #12203a; line-height: 0; }
 .ms-svg { display: block; width: 100%; height: auto; }
 .ms-strip { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: #080d18; color: var(--text); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -44,6 +44,8 @@
 @keyframes ms-pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 
 .ms-score { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; color: var(--gold); font-size: 52px; line-height: 1; min-width: 1ch; display: inline-block; font-variant-numeric: tabular-nums; }
+.ms-minute { animation: ms-pulse 1.4s ease-in-out infinite; }
+@keyframes ms-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(240,180,41,.45); } 50% { box-shadow: 0 0 0 6px rgba(240,180,41,0); } }
 .ms-score.pop { animation: ms-scorepop .5s cubic-bezier(.2,1.5,.4,1); }
 @keyframes ms-scorepop { from { transform: scale(1.7); } to { transform: scale(1); } }
 .ms-pip { height: 6px; flex: 1; border: 1px solid var(--border); border-radius: 999px; }
@@ -82,7 +84,8 @@
 .ms-bn .nm { display: block; font-size: 12px; line-height: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-bn .rt { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; font-size: 17px; line-height: 1; }
 
-.ms-pin { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--elev-sm); }
+.ms-pin { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; box-shadow: var(--elev-sm); background: rgba(8,12,22,.82); backdrop-filter: blur(10px); animation: ms-lower 0.35s ease-out both; }
+@keyframes ms-lower { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 .ms-pin .big { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 22px; line-height: 24px; }
 .ms-ico { flex: none; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--surface2); }
 .ms-feed-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }

@@ -65,7 +65,10 @@
 .dc-chem-tag { display: inline-block; margin: 6px 6px 0 0; padding: 0 6px; font-size: 12px; font-weight: 700; border: 1px solid rgba(61, 214, 140, 0.35); border-radius: 999px; background: rgba(61, 214, 140, 0.14); color: var(--profit); }
 
 .dc-pack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
-.dc-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; min-height: 140px; min-width: 0; padding: 8px 9px 8px; background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 30%), var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--elev-sm); animation: dc-deal 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); transition: transform 0.1s ease, box-shadow 0.1s ease; }
+.dc-card { position: relative; overflow: hidden; text-align: left; display: flex; flex-direction: column; gap: 3px; min-height: 140px; min-width: 0; padding: 8px 9px 8px; background: linear-gradient(165deg, rgba(255,255,255,.1), transparent 30%), linear-gradient(180deg, #1a2438, #101826); color: var(--text); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; box-shadow: 0 12px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.14); animation: dc-deal 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); transition: transform 0.1s ease, box-shadow 0.1s ease; }
+.dc-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.2) 48%, transparent 64%); transform: translateX(-130%); }
+.dc-card:hover::after, .dc-card:focus-visible::after { animation: foil-sweep 0.65s ease; }
+.dc-pos { border-radius: 999px !important; box-shadow: 0 0 10px rgba(255,255,255,.12); }
 .dc-card:active { transform: translateY(1px); }
 .dc-card.wide { grid-column: span 2; min-height: 108px; }
 .dc-card-top { display: flex; align-items: flex-start; gap: 8px; }
