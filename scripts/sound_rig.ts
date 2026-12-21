@@ -27,6 +27,25 @@ const listeners: ((e: unknown) => void)[] = [];
 const S = await import("../client/src/sound");
 const names: string[] = ["tap","flip","sign","goal","whistle","win","lose","unlock","error","click","kickoff","fulltime","chance","concede","cash","build","cheer"];
 
+// The crowd noise must rumble, not hiss. Roughness is the energy of the sample-to-sample change
+// divided by the energy of the signal: about 2 for white noise (TV static), far lower for a rumble.
+{
+  const rough = (a: Float32Array) => { let d = 0, e = 0; for (let i = 1; i < a.length; i++) { d += (a[i]! - a[i - 1]!) ** 2; e += a[i]! ** 2; } return d / Math.max(1e-12, e); };
+  const white = new Float32Array(44100).map(() => Math.random() * 2 - 1);
+  const brown = S.brownNoise(44100 * 8);
+  ok(rough(white) > 1.7, `white noise roughness ${rough(white).toFixed(2)} not about 2`);
+  ok(rough(brown) < 0.1, `crowd noise roughness ${rough(brown).toFixed(3)}, it still hisses`);
+  let peak = 0; for (const v of brown) peak = Math.max(peak, Math.abs(v));
+  ok(peak <= 0.75 && peak > 0.2, `crowd noise peak ${peak.toFixed(2)} out of range`);
+  // Loop seam: the jump from the last sample back to the first is no bigger than a typical step.
+  const typical = Math.sqrt(rough(brown) * (brown.reduce((s, v) => s + v * v, 0) / brown.length));
+  ok(Math.abs(brown[0]! - brown[brown.length - 1]!) < typical * 8 + 0.02, `loop seam jump ${Math.abs(brown[0]! - brown[brown.length - 1]!).toFixed(3)}`);
+  ok(brown.every((v) => Number.isFinite(v)), "non-finite crowd sample");
+  // Two runs differ, so it is noise and not a fixed pattern.
+  const b2 = S.brownNoise(1000);
+  ok(b2[10] !== S.brownNoise(1000)[10], "crowd noise is not random");
+}
+
 // Every sound plays without throwing and makes audio nodes.
 for (const n of names) {
   const before = created.osc + created.buf;
@@ -59,6 +78,20 @@ S.setCrowd(0.5); // after stop does nothing
 ok(!S.crowdOn(), "setCrowd restarted a stopped crowd");
 S.startCrowd(0.2); S.startCrowd(0.7);
 ok(S.crowdOn(), "second startCrowd broke the bed");
+S.stopCrowd();
+// The crowd has its own switch.
+ok(S.crowdEnabled(), "crowd not enabled by default");
+S.setCrowdEnabled(false);
+ok(!S.crowdEnabled(), "crowd switch did not turn off");
+S.startCrowd(0.5);
+ok(!S.crowdOn(), "crowd started while its switch is off");
+S.setCrowdEnabled(true);
+ok(S.crowdEnabled(), "crowd switch did not turn on");
+S.startCrowd(0.5);
+ok(S.crowdOn(), "crowd did not start with its switch on");
+S.setCrowdEnabled(false);
+ok(!S.crowdOn(), "switching the crowd off left the bed running");
+S.setCrowdEnabled(true);
 S.stopCrowd();
 
 // Click sounds: one listener, installs once, plays click for buttons only, skips disabled and opt-outs.

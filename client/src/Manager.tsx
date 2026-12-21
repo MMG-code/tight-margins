@@ -92,6 +92,8 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
 
   return (
     <div className="rise-in">
+      {!career.liveMatch && (
+        <>
       <div className="masthead mt-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -149,6 +151,8 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
           </button>
         ))}
       </nav>
+        </>
+      )}
 
       {career.liveMatch && <LiveMatchView career={career} act={act} />}
 
