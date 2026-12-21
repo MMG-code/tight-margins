@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import * as M from "./career";
 import { ClubBadge, ClubTag } from "./Badge";
+import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
@@ -395,6 +396,7 @@ function MatchdaySetup(props: { career: Career; act: (fn: (c: Career) => string 
   const avgFit = xi.length ? Math.round(xi.reduce((s, p) => s + p.fitness, 0) / xi.length) : 100;
   return (
     <div className="ticket mt-4 p-4">
+      <FixtureHeader career={c} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="headline text-2xl">Matchday plan · {c.formation}</h3>
         <p className="text-sm font-bold">
@@ -453,156 +455,7 @@ function SwapBanner(props: {
 }
 
 function LiveMatchView(props: { career: Career; act: (fn: (c: Career) => string | void) => void }) {
-  const { career: c, act } = props;
-  const lm = c.liveMatch;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [auto, setAuto] = useState(false);
-  const actRef = useRef(act);
-  actRef.current = act;
-  useEffect(() => {
-    if (!auto) return;
-    const t = window.setInterval(() => {
-      actRef.current((cc) => M.advanceLiveMatch(cc, 15));
-    }, 2600);
-    return () => window.clearInterval(t);
-  }, [auto]);
-  if (!lm) return null;
-  const xi = lm.userXI.map((id) => c.players[id]).filter(Boolean) as MPlayer[];
-  const bench = lm.userBench.map((id) => c.players[id]).filter(Boolean) as MPlayer[];
-  const opp = lm.userHome ? lm.away : lm.home;
-  const events = [...lm.events].reverse();
-  const selected = selectedId ? c.players[selectedId] : undefined;
-  const selectedOnPitch = selectedId ? lm.userXI.includes(selectedId) : false;
-  const subsLeft = lm.maxSubs - lm.subsUsed;
-  const tap = (p: MPlayer, onPitch: boolean) => {
-    if (subsLeft <= 0) return;
-    if (!selectedId) { setSelectedId(p.id); return; }
-    if (selectedId === p.id) { setSelectedId(null); return; }
-    if (onPitch === selectedOnPitch) { setSelectedId(p.id); return; }
-    const offId = onPitch ? p.id : selectedId;
-    const onId = onPitch ? selectedId : p.id;
-    act((cc) => M.makeLiveSub(cc, offId, onId));
-    setSelectedId(null);
-  };
-  const rowState = (p: MPlayer, onPitch: boolean) =>
-    !selectedId ? null
-    : p.id === selectedId ? "selected" as const
-    : onPitch !== selectedOnPitch ? "target" as const
-    : "dim" as const;
-  const fitFor = (p: MPlayer, onPitch: boolean) => {
-    if (!selected || p.id === selectedId || onPitch === selectedOnPitch) return undefined;
-    return p.pos === selected.pos
-      ? { label: "Like for like", cls: "fit-good" }
-      : { label: `${POS_LABEL[p.pos]} for ${POS_LABEL[selected.pos]}`, cls: "fit-ok" };
-  };
-  return (
-    <section className="panel mt-4 p-4 sm:p-5" aria-label="Live match">
-      <div className="masthead p-4 text-center">
-        <p className="text-xs font-bold uppercase tracking-widest opacity-80">
-          {M.LEAGUE_NAMES[lm.league]} · Matchweek {c.week + 1} · {lm.minute}&prime;
-        </p>
-        <p className="headline mt-1 text-3xl sm:text-4xl">
-          {lm.home} {lm.hg}–{lm.ag} {lm.away}
-        </p>
-        <div className="mx-auto mt-2 h-2 max-w-md overflow-hidden rounded-sm border border-[#fffdf4]/50">
-          <div className="h-full bg-[var(--mustard)] transition-all duration-500"
-            style={{ width: `${(lm.minute / 90) * 100}%` }} />
-        </div>
-        <p className="mt-1 text-sm opacity-90">
-          {c.formation} · {c.mentality} · {c.pressing} press · {subsLeft} substitution{subsLeft === 1 ? "" : "s"} left
-        </p>
-      </div>
-
-      {selected && (
-        <SwapBanner
-          text={selectedOnPitch
-            ? `Taking off ${selected.name} (${POS_LABEL[selected.pos]}, ${Math.round(selected.rating)}, ${Math.round(lm.energy[selected.id] ?? selected.fitness)}% energy) — tap who comes on.`
-            : `Bringing on ${selected.name} (${POS_LABEL[selected.pos]}, ${Math.round(selected.rating)}, ${Math.round(lm.energy[selected.id] ?? selected.fitness)}% energy) — tap who he replaces.`}
-          onCancel={() => setSelectedId(null)} />
-      )}
-
-      <div className="mt-4 grid items-start gap-5 lg:grid-cols-2">
-        <div>
-          <h3 className="headline text-2xl">Touchline</h3>
-          <div className="mt-2">
-            <TacticsChips career={c} act={act} />
-          </div>
-          <h3 className="headline mt-5 text-2xl">On the pitch</h3>
-          <p className="text-sm text-[var(--dim)]">
-            Tap a player — on the pitch or the bench — then tap who he swaps with.
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {xi.map((p) => (
-              <PlayerRow key={p.id} p={p} season={c.season}
-                energy={lm.energy[p.id] ?? p.fitness}
-                badge={lm.injuredIds.includes(p.id) ? "Hurt — sub him" : undefined}
-                swapState={rowState(p, true)} fit={fitFor(p, true)}
-                onTap={subsLeft > 0 ? () => tap(p, true) : undefined}
-                tapLabel={selected && !selectedOnPitch
-                  ? `Replace ${p.name} with ${selected.name}`
-                  : `Select ${p.name} to substitute off`} />
-            ))}
-          </ul>
-          <h3 className="headline mt-5 text-2xl">Bench</h3>
-          <ul className="mt-2 space-y-1.5">
-            {bench.map((p) => (
-              <PlayerRow key={p.id} p={p} season={c.season}
-                energy={lm.energy[p.id] ?? p.fitness}
-                swapState={rowState(p, false)} fit={fitFor(p, false)}
-                onTap={subsLeft > 0 ? () => tap(p, false) : undefined}
-                tapLabel={selected && selectedOnPitch
-                  ? `Bring on ${p.name} for ${selected.name}`
-                  : `Select ${p.name} to bring on`} />
-            ))}
-            {bench.length === 0 && <li className="text-[var(--dim)]">Bench empty.</li>}
-          </ul>
-          <p className="mt-3 text-sm text-[var(--dim)]">
-            Opposition: {opp}. Their legs tire too — fresh pace against a jaded
-            full-back late on is how these are won.
-          </p>
-        </div>
-        <div>
-          <h3 className="headline text-2xl">Match feed</h3>
-          <ul className="mt-2 space-y-1.5" aria-live="polite">
-            {events.map((e, i) => (
-              <li key={`${e.minute}-${i}`}
-                className={`ticker-in rounded-md border-[1.5px] border-[var(--border)] px-3 py-2 ${
-                  e.kind === "goal" ? (e.side === "user" ? "bg-[#d9ecd9] font-bold" : "bg-[#f6d7dc] font-bold")
-                  : e.kind === "injury" ? "bg-[#f6d7dc]"
-                  : e.kind === "sub" ? "bg-[#f7e8c8]"
-                  : "bg-[var(--surface)]"}`}>
-                {e.text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="sticky bottom-3 z-20 mt-5 rounded-lg border-[1.5px] border-[var(--border)] bg-[var(--surface)] p-2 shadow-[4px_4px_0_rgba(26,29,33,0.9)]">
-        <div className="flex flex-wrap gap-2 pb-safe">
-          <button type="button" className="btn-hard btn-kickoff min-w-40 flex-1 px-5 py-3 text-lg"
-            onClick={() => act((cc) => M.advanceLiveMatch(cc, 15))}>
-            Play next 15&prime;
-          </button>
-          {lm.minute < 45 && (
-            <button type="button" className="btn-hard btn-navy px-4 py-3"
-              onClick={() => act((cc) => M.advanceLiveMatch(cc, 45 - (cc.liveMatch?.minute ?? 0)))}>
-              To half-time
-            </button>
-          )}
-          <button type="button" className="btn-hard btn-ghost px-4 py-3"
-            onClick={() => { setAuto(false); act((cc) => M.advanceLiveMatch(cc, 90)); }}>
-            To full time
-          </button>
-          <button type="button" aria-pressed={auto}
-            className={`chip px-4 py-3 ${auto ? "seg-on" : ""}`}
-            onClick={() => setAuto(!auto)}>
-            {auto ? "Auto-playing… pause" : "Auto-play"}
-          </button>
-        </div>
-      </div>
-    </section>
-  );
+  return <LiveMatchScreen career={props.career} act={props.act} />;
 }
 
 function CareerSetup(props: {
