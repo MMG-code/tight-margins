@@ -1,5 +1,7 @@
 # Tight Margins
 
+Collaboration rules for Claude, Muse, and Gamer: [`COLLAB.md`](COLLAB.md).
+
 Two football games on one historical dataset (12,581 players, 55,877 player-seasons), running entirely in the browser. No server. Saves live on the player's own device.
 
 1. **Tight Margins** the sealed-card duel. Classic or One-a-Season, 7-a-side or 11-a-side, five league packs, five era packs.
