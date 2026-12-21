@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
 
@@ -427,3 +426,28 @@ button.ticket:active {
   border: 1.5px solid rgba(255, 253, 244, 0.35); border-radius: 6px;
   padding: 0.35rem 0.6rem; min-width: 0;
 }
+
+/* ---- Player cards, pills, tags (market and squad) ---- */
+.player-card { padding: 12px 12px 12px; }
+.player-name {
+  font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  font-size: 20px; font-weight: 700; line-height: 1.05; letter-spacing: 0.005em;
+}
+.pill {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  border: 1.5px solid var(--border); border-radius: 999px;
+  background: var(--surface2); padding: 1px 8px;
+  font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap;
+}
+.pill b { font-weight: 800; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.pill-note { background: #fdf3d3; font-style: italic; white-space: normal; }
+.tag {
+  border: 1.5px solid var(--border); border-radius: 4px; padding: 0 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 17px;
+}
+.tag-mustard { background: var(--mustard); }
+.tag-loss { background: #f6d7dc; color: #8a0f24; }
+.rating-box { width: 52px; flex-shrink: 0; text-align: center; border-left: 2px dashed var(--rule); padding-left: 8px; }
+.rating-num { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 30px; font-weight: 800; line-height: 1; }
+.rating-sub { display: block; margin: 2px 0 4px; font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.club-tile { min-height: 54px; }

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import * as M from "./career";
+import { ClubBadge, ClubTag } from "./Badge";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
@@ -86,12 +87,15 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
     <div className="rise-in">
       <div className="masthead mt-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-widest opacity-80">
-              The Long Haul · {M.seasonLabel(career.season)} · {leagueName}
-            </p>
-            <h1 className="headline text-4xl sm:text-5xl">{career.userClub}</h1>
-            <p className="mt-0.5 text-sm opacity-90">{career.managerName} in the dugout</p>
+          <div className="flex min-w-0 items-center gap-3">
+            <ClubBadge club={career.userClub} size={46} className="drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-widest opacity-80">
+                The Long Haul · {M.seasonLabel(career.season)} · {leagueName}
+              </p>
+              <h1 className="headline text-4xl sm:text-5xl">{career.userClub}</h1>
+              <p className="mt-0.5 text-sm opacity-90">{career.managerName} in the dugout</p>
+            </div>
           </div>
           <button type="button" className="btn-hard btn-ghost shrink-0 px-3 py-2 text-sm" onClick={props.onBack}>
             Exit to Tight Margins
@@ -114,11 +118,13 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       </div>
 
       <div className="sticky top-2 z-20 mt-3 rounded-lg border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-4 py-2 shadow-[3px_3px_0_rgba(26,29,33,0.9)]">
-        <p className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm font-bold">
-          <span>{career.userClub}</span>
-          <span>Balance {M.money(club?.balance ?? 0)}</span>
-          <span>Board: {club?.expectation} ({club?.confidence}%)</span>
-          <span className="text-[var(--dim)]">{savedAt ? `Autosaved ${savedAt}` : "Autosave on"}</span>
+        <p className="flex items-center justify-between gap-3 text-sm font-bold">
+          <ClubTag club={career.userClub} size={16} bold />
+          <span>{M.money(club?.balance ?? 0)}</span>
+        </p>
+        <p className="mt-0.5 flex flex-wrap justify-between gap-x-3 text-xs font-semibold text-[var(--dim)]">
+          <span>Board: {club?.expectation} · {club?.confidence}%</span>
+          <span>{savedAt ? `Saved ${savedAt}` : "Autosave on"}</span>
         </p>
         {notice && <p className="mt-0.5 font-semibold" role="status">{notice}</p>}
       </div>
@@ -325,15 +331,15 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
   );
 }
 
-function EnergyBar(props: { value: number }) {
+function EnergyBar(props: { value: number; compact?: boolean }) {
   const v = Math.round(props.value);
   const colour = v >= 82 ? "var(--profit)" : v >= 70 ? "var(--mustard)" : "var(--loss)";
   return (
-    <span className="inline-flex items-center gap-1.5" title={`Energy ${v}% — ${M.conditionLabel(v)}`}>
-      <span className="inline-block h-2.5 w-16 overflow-hidden rounded-sm border border-[var(--border)] bg-[var(--surface2)]">
+    <span className={props.compact ? "flex items-center" : "inline-flex items-center gap-1.5"} title={`Energy ${v}% — ${M.conditionLabel(v)}`}>
+      <span className={`inline-block h-2.5 overflow-hidden rounded-sm border border-[var(--border)] bg-[var(--surface2)] ${props.compact ? "w-full" : "w-16"}`}>
         <span className="block h-full" style={{ width: `${v}%`, background: colour }} />
       </span>
-      <span className="text-xs font-bold">{v}%</span>
+      {!props.compact && <span className="text-xs font-bold">{v}%</span>}
     </span>
   );
 }
@@ -677,10 +683,11 @@ function CareerSetup(props: {
         <h3 className="headline mt-4 text-2xl">{M.LEAGUE_NAMES[league]} · {M.seasonLabel(season)}</h3>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {clubs[league].map((club) => (
-            <button key={club} type="button" className="ticket px-3 py-2.5 text-left font-semibold"
+            <button key={club} type="button" className="ticket club-tile flex items-center gap-2.5 px-3 py-2.5 text-left"
               aria-label={`Take over ${club} in ${M.seasonLabel(season)}`}
               onClick={() => props.onStart(M.newCareer(name.trim() || "The Gaffer", club, season))}>
-              {club}
+              <ClubBadge club={club} size={32} />
+              <span className="min-w-0 text-[15px] font-bold leading-tight">{club}</span>
             </button>
           ))}
         </div>
@@ -694,6 +701,7 @@ function CareerSetup(props: {
 
 function PlayerRow(props: {
   p: MPlayer; season: number; badge?: string; energy?: number;
+  variant?: "squad" | "market"; showClub?: string;
   swapState?: "selected" | "target" | "dim" | null;
   fit?: { label: string; cls: string };
   onTap?: () => void; tapLabel?: string;
@@ -701,29 +709,52 @@ function PlayerRow(props: {
 }) {
   const p = props.p;
   const energy = props.energy ?? p.fitness;
+  const market = props.variant === "market";
+  const noBadgeClub = props.showClub === "Free agent" || props.showClub === "Abroad";
   const inner = (
     <>
       <span className={`pos-badge pos-${p.pos}`}>{POS_LABEL[p.pos]}</span>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="truncate font-bold">{p.name}</span>
-          {props.badge && <span className="rounded bg-[var(--mustard)] px-1.5 py-0.5 text-xs font-bold">{props.badge}</span>}
-          {props.fit && <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${props.fit.cls}`}>{props.fit.label}</span>}
-          {p.injured > 0 && <span className="text-sm font-bold text-[var(--loss)]">Out {p.injured}w</span>}
-          {p.wantaway && <span className="text-sm font-bold text-[var(--loss)]">Wants out</span>}
-          {p.listed && !props.badge && <span className="text-sm font-bold">Listed</span>}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="player-name truncate">{p.name}</span>
+          {props.badge && <span className="tag tag-mustard">{props.badge}</span>}
+          {props.fit && <span className={`tag ${props.fit.cls}`}>{props.fit.label}</span>}
+          {p.injured > 0 && <span className="tag tag-loss">Out {p.injured}w</span>}
+          {p.wantaway && <span className="tag tag-loss">Wants out</span>}
+          {p.listed && !props.badge && <span className="tag tag-mustard">Listed</span>}
         </span>
-        <span className="block truncate text-xs text-[var(--dim)]">
-          Age {M.ageOf(p, props.season)} · {p.nat} · Form {p.form.toFixed(1)} · Morale {Math.round(p.morale)} · {M.conditionLabel(energy)}
-          {p.club !== "MARKET" ? ` · £${Math.round(p.wage)}k/wk · ${p.contract}yr` : ""}
-          {p.listReason ? ` · ${p.listReason}` : ""}
-          {p.seasonApps > 0 ? ` · ${p.seasonApps} apps, ${p.seasonGoals}g, ${p.seasonAssists}a` : ""}
+        <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--dim)]">
+          {props.showClub && (noBadgeClub
+            ? <span className="font-semibold">{props.showClub}</span>
+            : <ClubTag club={props.showClub} size={15} className="font-semibold" />)}
+          <span>Age {M.ageOf(p, props.season)}</span>
+          <span>{p.nat}</span>
+        </span>
+        <span className="mt-1.5 flex flex-wrap gap-1">
+          {market ? (
+            <>
+              <span className="pill"><b>Value</b> {M.money(p.value)}</span>
+              {p.club !== "MARKET" && <span className="pill"><b>Wage</b> £{Math.round(p.wage)}k/wk</span>}
+              {p.club !== "MARKET" && <span className="pill"><b>Deal</b> {p.contract}yr</span>}
+              <span className="pill"><b>Form</b> {p.form.toFixed(1)}</span>
+              {p.listReason && <span className="pill pill-note">{p.listReason}</span>}
+            </>
+          ) : (
+            <>
+              <span className="pill"><b>Form</b> {p.form.toFixed(1)}</span>
+              <span className="pill"><b>Morale</b> {Math.round(p.morale)}</span>
+              <span className="pill">{M.conditionLabel(energy)}</span>
+              {p.club !== "MARKET" && <span className="pill">£{Math.round(p.wage)}k/wk · {p.contract}yr</span>}
+              {p.seasonApps > 0 && <span className="pill">{p.seasonApps} apps · {p.seasonGoals}g · {p.seasonAssists}a</span>}
+              {p.listReason && <span className="pill pill-note">{p.listReason}</span>}
+            </>
+          )}
         </span>
       </span>
-      <span className="w-16 shrink-0 text-right">
-        <span className="font-condensed text-xl font-bold leading-none">{Math.round(p.rating)}</span>
-        <span className="block text-[11px] text-[var(--dim)]">pot {Math.round(p.potential)}</span>
-        <EnergyBar value={energy} />
+      <span className="rating-box">
+        <span className="rating-num">{Math.round(p.rating)}</span>
+        <span className="rating-sub">pot {Math.round(p.potential)}</span>
+        <EnergyBar value={energy} compact />
       </span>
     </>
   );
@@ -731,18 +762,18 @@ function PlayerRow(props: {
     : props.swapState === "target" ? "swap-target"
     : props.swapState === "dim" ? "swap-dim" : "";
   return (
-    <li className={`ticket px-3 py-2 ${stateCls}`}>
+    <li className={`ticket player-card ${stateCls}`}>
       {props.onTap ? (
         <button type="button" onClick={props.onTap} aria-label={props.tapLabel ?? `Select ${p.name}`}
           aria-pressed={props.swapState === "selected"}
-          className="flex w-full items-center gap-3 text-left">
+          className="flex w-full items-start gap-3 text-left">
           {inner}
         </button>
       ) : (
-        <div className="flex items-center gap-3">{inner}</div>
+        <div className="flex items-start gap-3">{inner}</div>
       )}
       {props.children && (
-        <div className="mt-1.5 flex flex-wrap justify-end gap-1.5">{props.children}</div>
+        <div className="mt-2.5 flex flex-wrap justify-end gap-2 border-t-2 border-dashed border-[var(--rule)] pt-2.5">{props.children}</div>
       )}
     </li>
   );
@@ -1058,7 +1089,7 @@ function TableTab(props: { career: Career }) {
               <tr key={club.name}
                 className={`border-b border-[var(--rule)] ${zone} ${club.name === c.userClub ? "font-bold shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
                 <td className="py-1.5 pr-2">{i + 1}</td>
-                <td className="py-1.5 pr-2">{club.name}</td>
+                <td className="py-1.5 pr-2"><ClubTag club={club.name} size={17} bold={club.name === c.userClub} /></td>
                 <td className="py-1.5 pr-2 text-right">{club.p}</td>
                 <td className="py-1.5 pr-2 text-right">{club.w}</td>
                 <td className="py-1.5 pr-2 text-right">{club.d}</td>
@@ -1118,11 +1149,27 @@ function TransfersTab(props: { career: Career; act: (fn: (c: Career) => string |
       <h3 className="headline text-2xl">
         {selected.marketClub === "Free agent" ? "Contract offer" : "Bid"} — {selected.name}
       </h3>
-      <p className="text-sm text-[var(--dim)]">
-        {selected.club === "MARKET" ? (selected.marketClub ?? "Abroad") : selected.club} ·
-        valued {M.money(selected.value)} · currently £{Math.round(selected.wage)}k/week ·
-        {selected.contract}yr deal{selected.listReason ? ` · Listed: ${selected.listReason}` : ""}
-      </p>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-[var(--dim)]">
+        {(() => {
+          const cl = selected.club === "MARKET" ? (selected.marketClub ?? "Abroad") : selected.club;
+          return cl === "Free agent" || cl === "Abroad" ? <span>{cl}</span> : <ClubTag club={cl} size={16} />;
+        })()}
+        <span className="pill"><b>Valued</b> {M.money(selected.value)}</span>
+        <span className="pill"><b>Wage now</b> £{Math.round(selected.wage)}k/wk</span>
+        <span className="pill"><b>Deal</b> {selected.contract}yr</span>
+        {selected.listReason && <span className="pill pill-note">Listed: {selected.listReason}</span>}
+      </div>
+      {selected.marketClub !== "Free agent" && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick fee">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--dim)]">Offer</span>
+          {([["Low", 0.9], ["Fair", 1.05], ["Strong", 1.25]] as const).map(([label, mult]) => (
+            <button key={label} type="button" className="chip px-2.5 py-1 text-sm"
+              onClick={() => setFee(String(Math.round(selected.value * mult * 10) / 10))}>
+              {label} · {M.money(Math.round(selected.value * mult * 10) / 10)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mt-3 grid grid-cols-3 gap-2">
         <label className="block">
           <span className="text-sm font-bold">Fee £m</span>
@@ -1191,25 +1238,26 @@ function TransfersTab(props: { career: Career; act: (fn: (c: Career) => string |
             placeholder="Search name or club…"
             className="w-full rounded-md border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-3 py-2" />
         </label>
-        <label className="block">
-          <span className="sr-only">Position</span>
-          <select value={posFilter} onChange={(e) => setPosFilter(e.target.value as "ALL" | Pos)}
-            className="w-full rounded-md border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-            <option value="ALL">All positions</option>
-            <option value="G">Goalkeepers</option><option value="D">Defenders</option>
-            <option value="M">Midfielders</option><option value="F">Forwards</option>
-          </select>
-        </label>
-        <button type="button" aria-pressed={listedOnly}
-          className={`chip px-3 py-2 ${listedOnly ? "seg-on" : ""}`}
-          onClick={() => setListedOnly(!listedOnly)}>
-          Transfer-listed only
-        </button>
+        <div className="flex flex-wrap gap-1.5 sm:col-span-2" role="group" aria-label="Filters">
+          {([["ALL", "All"], ["G", "GK"], ["D", "DEF"], ["M", "MID"], ["F", "FWD"]] as const).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={posFilter === id}
+              className={`chip px-3 py-1.5 text-sm ${posFilter === id ? "seg-on" : ""}`}
+              onClick={() => setPosFilter(id as "ALL" | Pos)}>
+              {label}
+            </button>
+          ))}
+          <button type="button" aria-pressed={listedOnly}
+            className={`chip px-3 py-1.5 text-sm ${listedOnly ? "seg-on" : ""}`}
+            onClick={() => setListedOnly(!listedOnly)}>
+            Listed only
+          </button>
+        </div>
       </div>
       <ul className="mt-3 space-y-2">
         {market.map((p) => (
-          <PlayerRow key={p.id} p={p} season={c.season}
-            badge={p.listed ? "Listed" : p.club === "MARKET" ? (p.marketClub ?? "Abroad") : p.club}>
+          <PlayerRow key={p.id} p={p} season={c.season} variant="market"
+            showClub={p.club === "MARKET" ? (p.marketClub ?? "Abroad") : p.club}
+            badge={p.listed ? "Listed" : undefined}>
             <button type="button" className="btn-hard btn-sign px-3 py-1.5 text-sm"
               aria-label={`Negotiate for ${p.name}`} onClick={() => select(p)}>
               Negotiate
@@ -1222,7 +1270,7 @@ function TransfersTab(props: { career: Career; act: (fn: (c: Career) => string |
       <p className="text-sm text-[var(--dim)]">Out of contract — no fee, just wages and a deal length. Offers still take a week.</p>
       <ul className="mt-2 space-y-2">
         {frees.map((p) => (
-          <PlayerRow key={p.id} p={p} season={c.season} badge="Free agent">
+          <PlayerRow key={p.id} p={p} season={c.season} variant="market" showClub="Free agent">
             <button type="button" className="btn-hard btn-navy px-3 py-1.5 text-sm"
               aria-label={`Offer contract to ${p.name}`} onClick={() => select(p)}>
               Offer deal
