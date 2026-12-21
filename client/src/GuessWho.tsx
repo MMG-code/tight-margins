@@ -10,7 +10,7 @@ import {
   twoGuess, twoNext, twoPass, twoStart, twoWinner, type Clue, type Difficulty, type Entry, type PoolCfg, type Round, type RoundKind, type RoundState,
   type SearchIndex, type Stint, type TwoState,
 } from "./guesswho";
-import { MysteryArt } from "./GuessArt";
+import { ART } from "./art";
 import "./guesswho.css";
 
 const ROUNDS = 5;
@@ -56,9 +56,9 @@ function Silhouette() {
   return (
     <svg viewBox="0 0 80 80" className="gw-sil" aria-hidden>
       <rect width="80" height="80" fill="#f2b705" />
-      <g fill="#1a1d21" opacity=".16">{[10, 24, 38, 52, 66].flatMap((x) => [10, 24, 38, 52, 66].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" />))}</g>
-      <circle cx="40" cy="30" r="13" fill="#1a1d21" />
-      <path d="M12 80 C12 54 26 46 40 46 C54 46 68 54 68 80 Z" fill="#1d4e89" stroke="#1a1d21" strokeWidth="2" />
+      <g fill="#9aabc4" opacity=".18">{[10, 24, 38, 52, 66].flatMap((x) => [10, 24, 38, 52, 66].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" />))}</g>
+      <circle cx="40" cy="30" r="13" fill="#0c1424" />
+      <path d="M12 80 C12 54 26 46 40 46 C54 46 68 54 68 80 Z" fill="#3d7cff" stroke="#0c1424" strokeWidth="2" />
       <text x="40" y="37" textAnchor="middle" fontFamily="'Barlow Condensed',sans-serif" fontWeight="800" fontSize="22" fill="#f2b705">?</text>
     </svg>
   );
@@ -237,7 +237,7 @@ function Menu(props: { onStart: (mode: Mode, cfg: PoolCfg) => void; onBack: () =
           <h2 className="headline">Name the mystery player.</h2>
           <p>Clues unlock one at a time. The fewer you need, the more you score.</p>
         </div>
-        <div className="gw-hero-art"><MysteryArt /></div>
+        <div className="gw-hero-art" style={{ backgroundImage: `url(${ART.guesswho})` }} />
       </div>
       <div className="gw-stats">
         <div><b>{stats.streak}</b><span>Streak</span></div>

@@ -57,7 +57,7 @@ import {
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
 import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
-import { Ball, BootArt, FormationDiagram, ScreenSkeleton } from "./Art";
+import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
 import { play } from "./sound";
 import { awardMany, evaluateDuel } from "./achievements";
@@ -231,7 +231,7 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
   if (loading) return <ScreenSkeleton label="Reopening your game" />;
   if (showRules) {
     return (
-      <Suspense fallback={<ScreenSkeleton label="Opening the programme" />}>
+      <Suspense fallback={<ScreenSkeleton label="Opening the briefing" />}>
         <Info page="rules" onBack={() => setShowRules(false)} />
       </Suspense>
     );
@@ -1142,7 +1142,7 @@ function Pitch({ game, sideIdx, highlight }: { game: GameState; sideIdx: number;
                         {money(now)}
                         {isEstimated(p, year) ? " est." : ""}{" "}
                         <span
-                          className={`pl-pill ${pl >= 0 ? "bg-[#d9ecd9] text-[#0d4d2c]" : "bg-[#f6d7dc] text-[#8f0c22]"}`}
+                          className={`pl-pill ${pl >= 0 ? "pl-up" : "pl-down"}`}
                         >
                           {signedMoney(pl)}
                         </span>
@@ -1708,13 +1708,13 @@ function ValueChart({ game }: { game: GameState }) {
         Dashed line is the starting budget.
       </figcaption>
       <svg viewBox={`0 0 ${w} ${h}`} className="mt-1 w-full" role="img" aria-label="Net worth chart">
-        <line x1={pad} x2={w - pad} y1={y(game.budget)} y2={y(game.budget)} stroke="#9a6a00" strokeDasharray="4 4" opacity={0.7} />
-        <path d={line(0)} fill="none" stroke="#c8102e" strokeWidth={3.5} strokeLinecap="round" className="chart-line" />
-        <path d={line(1)} fill="none" stroke="#1d4e89" strokeWidth={3.5} strokeLinecap="round" className="chart-line" />
+        <line x1={pad} x2={w - pad} y1={y(game.budget)} y2={y(game.budget)} stroke="#f0b429" strokeDasharray="4 4" opacity={0.7} />
+        <path d={line(0)} fill="none" stroke="#ff3d57" strokeWidth={3.5} strokeLinecap="round" className="chart-line" />
+        <path d={line(1)} fill="none" stroke="#3d7cff" strokeWidth={3.5} strokeLinecap="round" className="chart-line" />
         {points.map((pt, i) => (
           <g key={`dots-${pt.season}`}>
-            <circle cx={x(i)} cy={y(pt.net[0])} r={4} fill="#c8102e" stroke="#fff" strokeWidth={1.5} className="chart-dot" style={{ animationDelay: `${i * 140}ms` }} />
-            <circle cx={x(i)} cy={y(pt.net[1])} r={4} fill="#1d4e89" stroke="#fff" strokeWidth={1.5} className="chart-dot" style={{ animationDelay: `${i * 140 + 70}ms` }} />
+            <circle cx={x(i)} cy={y(pt.net[0])} r={4} fill="#ff3d57" stroke="#fff" strokeWidth={1.5} className="chart-dot" style={{ animationDelay: `${i * 140}ms` }} />
+            <circle cx={x(i)} cy={y(pt.net[1])} r={4} fill="#3d7cff" stroke="#fff" strokeWidth={1.5} className="chart-dot" style={{ animationDelay: `${i * 140 + 70}ms` }} />
           </g>
         ))}
         {points.map((p, i) => (
@@ -1731,7 +1731,7 @@ function ValueChart({ game }: { game: GameState }) {
               y={y(last.net[side as 0 | 1])}
               fontSize={12}
               fontWeight={800}
-              fill={side === 0 ? "#c8102e" : "#1d4e89"}
+              fill={side === 0 ? "#ff3d57" : "#3d7cff"}
             >
               {money(last.net[side as 0 | 1])}
             </text>

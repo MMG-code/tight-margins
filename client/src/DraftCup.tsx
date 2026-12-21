@@ -10,6 +10,7 @@ import {
   type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team, decodeCup, encodeCup } from "./draftcup";
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
 import { play } from "./sound";
+import { ART } from "./art";
 import "./draftcup.css";
 
 const DraftCup2P = lazy(() => import("./DraftCup2P"));
@@ -313,7 +314,7 @@ function Setup(props: {
         </button>
       )}
       {props.challenge && (
-        <section className="panel dc-pad" aria-label="Cup challenge from a link" style={{ background: "#f7e8c8" }}>
+        <section className="panel dc-pad" aria-label="Cup challenge from a link" style={{ background: "linear-gradient(180deg, rgba(240,180,41,0.18), var(--surface))" }}>
           <p className="dc-cap" style={{ margin: 0 }}>Cup challenge</p>
           <b className="dc-condensed" style={{ fontSize: 22 }}>
             {LEVELS[props.challenge.level].label} &middot; {props.challenge.size} teams &middot; {props.challenge.formation}
@@ -786,17 +787,10 @@ export function MatchCore(props: { teams: Record<string, Team>; res: MatchResult
 
 // ------------------------------------------------------------------ final
 function Trophy({ won }: { won: boolean }) {
-  const gold = won ? "#f2b705" : "#b9b09a";
   return (
-    <svg className="dc-trophy" viewBox="0 0 120 130" role="img" aria-label={won ? "Trophy" : "Empty plinth"}>
-      <rect x="34" y="106" width="52" height="16" fill="#1a1d21" />
-      <rect x="40" y="96" width="40" height="12" fill="#1d4e89" stroke="#1a1d21" strokeWidth="3" />
-      <rect x="53" y="70" width="14" height="28" fill={gold} stroke="#1a1d21" strokeWidth="3" />
-      <path d="M26 16 H94 V44 C94 62 78 72 60 72 C42 72 26 62 26 44 Z" fill={gold} stroke="#1a1d21" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M26 24 H10 C10 44 18 52 30 54 M94 24 H110 C110 44 102 52 90 54" fill="none" stroke="#1a1d21" strokeWidth="3" strokeLinecap="round" />
-      <path d="M26 16 H94 V26 H26 Z" fill="#c8102e" stroke="#1a1d21" strokeWidth="3" />
-      {won && <polygon points="60,32 64,42 75,42 66,49 70,60 60,53 50,60 54,49 45,42 56,42" fill="#fffdf4" stroke="#1a1d21" strokeWidth="2" strokeLinejoin="round" />}
-    </svg>
+    <div className={`dc-trophy-photo ${won ? "won" : "lost"}`}>
+      <img src={ART.draftcup} alt={won ? "Draft Cup trophy" : "The cup slipped away"} />
+    </div>
   );
 }
 
@@ -827,7 +821,7 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
   return (
     <div className="dc-stack">
       <TopBar title={won ? "Champions" : "Cup over"} onBack={props.onMenu} back="Menu" />
-      <section className="panel dc-final-hero" style={{ background: won ? "#f7e8c8" : "var(--surface)" }}>
+      <section className="panel dc-final-hero" style={{ background: won ? "linear-gradient(180deg, rgba(240,180,41,0.22), var(--surface))" : "var(--surface)" }}>
         <Trophy won={won} />
         <h2 className="dc-res-title headline dc-condensed" style={{ fontSize: 40 }}>{won ? "You won the cup" : <>Out in the<span style={{ display: "block" }}>{roundName(cup.cfg.size, cup.eliminatedIn ?? 0)}</span></>}</h2>
         <p style={{ margin: "6px 0 0", fontSize: 15 }}>

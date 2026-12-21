@@ -1,12 +1,18 @@
-/* Draft Cup, two players. Same programme print look as draftcup.css. No gradients or glow. */
+/* Draft Cup, two players. Same floodlight look as draftcup.css. */
 .dc2-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dc2-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.dc2-input { width: 100%; min-height: 48px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1.5px solid var(--ink); border-radius: 8px; box-shadow: inset 2px 2px 0 rgba(26, 29, 33, 0.12); }
-.dc2-input:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-.dc2-cover { min-height: calc(100dvh - 60px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px 18px; background: var(--ink); color: #fffdf4; border: 1.5px solid var(--ink); border-top: 6px solid var(--accent); border-radius: 8px; box-shadow: 6px 6px 0 rgba(26, 29, 33, 0.9); }
-.dc2-cover-cap { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.3em; color: var(--mustard); }
+.dc2-input { width: 100%; min-height: 48px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 700; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; }
+.dc2-input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.dc2-cover {
+  min-height: calc(100dvh - 60px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(61, 124, 255, 0.22), transparent 50%),
+    linear-gradient(180deg, #121a2b, #0c1424);
+  color: var(--text); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 16px; box-shadow: var(--elev);
+}
+.dc2-cover-cap { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.3em; color: var(--gold); }
 .dc2-cover-pass { margin: 8px 0 0; font-size: 28px; line-height: 1; text-transform: uppercase; }
-.dc2-cover-name { margin: 0; font-size: 64px; line-height: 0.95; text-transform: uppercase; color: var(--mustard); word-break: break-word; max-width: 100%; }
-.dc2-cover-line { margin: 0 0 14px; font-size: 15px; color: #e9e1c9; }
+.dc2-cover-name { margin: 0; font-size: 64px; line-height: 0.95; text-transform: uppercase; color: var(--gold); word-break: break-word; max-width: 100%; }
+.dc2-cover-line { margin: 0 0 14px; font-size: 15px; color: var(--dim); }
 .dc2-cover .dc-btn { max-width: 340px; font-size: 18px; }
-.dc2-cover-menu { margin-top: 10px; min-height: 44px; padding: 0 16px; background: transparent; color: #fffdf4; border: 1.5px solid #fffdf4; border-radius: 8px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 13px; }
+.dc2-cover-menu { margin-top: 10px; min-height: 44px; padding: 0 16px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 13px; }

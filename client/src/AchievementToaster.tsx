@@ -9,21 +9,18 @@ const MODE_COLOUR: Record<AchievementMode, string> = {
 };
 const MODE_GLYPH: Record<AchievementMode, string> = { duel: "V", cup: "C", career: "M", global: "A" };
 
-/** Medal icon: flat ribbon, ringed disc, mode letter. Locked renders in grey. */
+/** Glass medal disc with a mode letter. Locked renders in slate. */
 export function Medal(props: { mode: AchievementMode; size?: number; locked?: boolean; label?: string }) {
   const { mode, size = 48, locked } = props;
-  const c = locked ? "#9d9684" : MODE_COLOUR[mode];
-  const gold = locked ? "#c9c3b0" : "#f2b705";
+  const c = locked ? "#6b7384" : MODE_COLOUR[mode];
   return (
-    <svg className="ach-medal" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M14 2h8l4 18h-8z" fill={c} stroke="#1a1d21" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M34 2h-8l-4 18h8z" fill={locked ? "#b8b29e" : "#fffdf4"} stroke="#1a1d21" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="24" cy="31" r="14" fill={gold} stroke="#1a1d21" strokeWidth="1.5" />
-      <circle cx="24" cy="31" r="10" fill={c} stroke="#1a1d21" strokeWidth="1.5" />
-      <text x="24" y="36.5" textAnchor="middle" fontFamily="Barlow Condensed, Barlow, sans-serif" fontWeight="800" fontSize="15" fill={locked ? "#fffdf4" : "#fffdf4"}>
-        {locked ? "?" : MODE_GLYPH[mode]}
-      </text>
-    </svg>
+    <span
+      className={`ach-medal ${locked ? "locked" : ""}`}
+      style={{ width: size, height: size, ["--medal" as string]: c }}
+      aria-hidden="true"
+    >
+      {locked ? "?" : MODE_GLYPH[mode]}
+    </span>
   );
 }
 

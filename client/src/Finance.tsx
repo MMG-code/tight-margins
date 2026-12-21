@@ -46,14 +46,14 @@ function CashFlow(props: { v: FinanceView }) {
   return (
     <svg className="fin-chart" viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label={`Club balance by matchweek, from ${money(vals[0] as number)} to ${money(vals[vals.length - 1] as number)}`}>
-      {lo < 0 && hi > 0 && <line x1={padL} x2={W - padR} y1={ys(0)} y2={ys(0)} stroke="#1a1d21" strokeWidth="1.5" />}
+      {lo < 0 && hi > 0 && <line x1={padL} x2={W - padR} y1={ys(0)} y2={ys(0)} stroke="#9aabc4" strokeWidth="1.5" />}
       {odY < H - padB && <line x1={padL} x2={W - padR} y1={odY} y2={odY} stroke="#c8102e" strokeWidth="1.5" strokeDasharray="5 4" />}
-      <path d={line} fill="none" stroke="#1d4e89" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={xs(pts.length - 1)} cy={ys(vals[vals.length - 1] as number)} r="4.5" fill="#c8102e" stroke="#1a1d21" strokeWidth="1.5" />
-      <text x={padL + 2} y={10} fontSize="10" fontWeight="800" fill="#5f594a">BALANCE BY MATCHWEEK</text>
+      <path d={line} fill="none" stroke="#3d7cff" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={xs(pts.length - 1)} cy={ys(vals[vals.length - 1] as number)} r="4.5" fill="#ff3d57" stroke="#0c1424" strokeWidth="1.5" />
+      <text x={padL + 2} y={10} fontSize="10" fontWeight="800" fill="#9aabc4">BALANCE BY MATCHWEEK</text>
       {odY < H - padB && <text x={W - padR - 2} y={odY - 3} fontSize="9" fontWeight="800" fill="#c8102e" textAnchor="end">OVERDRAFT LIMIT</text>}
-      <text x={padL + 2} y={H - 4} fontSize="9" fontWeight="700" fill="#5f594a">WEEK {pts[0]?.w}</text>
-      <text x={W - padR - 2} y={H - 4} fontSize="9" fontWeight="700" fill="#5f594a" textAnchor="end">WEEK {pts[pts.length - 1]?.w}</text>
+      <text x={padL + 2} y={H - 4} fontSize="9" fontWeight="700" fill="#9aabc4">WEEK {pts[0]?.w}</text>
+      <text x={W - padR - 2} y={H - 4} fontSize="9" fontWeight="700" fill="#9aabc4" textAnchor="end">WEEK {pts[pts.length - 1]?.w}</text>
     </svg>
   );
 }
