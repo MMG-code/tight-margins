@@ -1,0 +1,3171 @@
+{
+ "meta": {
+  "version": 1,
+  "seasonConvention": "season-start year; from/to = main spells in this division (gaps inside the range possible, as in managers.ts)",
+  "honourCodes": {
+   "L": "division / league title",
+   "A": "automatic promotion (recorded for pool members, best-effort)",
+   "P": "play-off promotion",
+   "ET": "EFL Trophy",
+   "FA": "national cup (Greek Cup in GR)",
+   "EC": "UEFA Conference League"
+  },
+  "sources": [
+   "Published champions / play-off / cup winners lists (Wikipedia, CC BY-SA 4.0; facts compiled, no text copied)",
+   "League Managers Association Championship Manager of the Year list (cross-check)",
+   "Premier League / Sky Sports / AEK FC reports for 2025-26 winners (cross-check)"
+  ],
+  "licence": "Facts (names, clubs, years, honours) compiled by Muse; source lists CC BY-SA 4.0 where Wikipedia. No Transfermarkt/salimt data used. Attribution retained in docs/MANAGER-PACK.md."
+ },
+ "managers": [
+  {
+   "name": "Kevin Keegan",
+   "club": "Newcastle",
+   "league": "CH",
+   "from": 1992,
+   "to": 2001,
+   "trophies": [
+    [
+     1992,
+     "L"
+    ],
+    [
+     2001,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Alan Smith",
+   "club": "Crystal Palace",
+   "league": "CH",
+   "from": 1993,
+   "to": 1995,
+   "trophies": [
+    [
+     1993,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Bryan Robson",
+   "club": "Middlesbrough",
+   "league": "CH",
+   "from": 1994,
+   "to": 1997,
+   "trophies": [
+    [
+     1994,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Peter Reid",
+   "club": "Sunderland",
+   "league": "CH",
+   "from": 1995,
+   "to": 2004,
+   "trophies": [
+    [
+     1995,
+     "L"
+    ],
+    [
+     1998,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Colin Todd",
+   "club": "Bolton",
+   "league": "CH",
+   "from": 1996,
+   "to": 2007,
+   "trophies": [
+    [
+     1996,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Dave Bassett",
+   "club": "Nottm Forest",
+   "league": "CH",
+   "from": 1992,
+   "to": 2002,
+   "trophies": [
+    [
+     1997,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Alan Curbishley",
+   "club": "Charlton",
+   "league": "CH",
+   "from": 1992,
+   "to": 1999,
+   "trophies": [
+    [
+     1997,
+     "P"
+    ],
+    [
+     1999,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Jean Tigana",
+   "club": "Fulham",
+   "league": "CH",
+   "from": 2000,
+   "to": 2000,
+   "trophies": [
+    [
+     2000,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Harry Redknapp",
+   "club": "Portsmouth",
+   "league": "CH",
+   "from": 2002,
+   "to": 2013,
+   "trophies": [
+    [
+     2002,
+     "L"
+    ],
+    [
+     2013,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Nigel Worthington",
+   "club": "Norwich",
+   "league": "CH",
+   "from": 2000,
+   "to": 2006,
+   "trophies": [
+    [
+     2003,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Mick McCarthy",
+   "club": "Sunderland",
+   "league": "CH",
+   "from": 1992,
+   "to": 2021,
+   "trophies": [
+    [
+     2004,
+     "L"
+    ],
+    [
+     2008,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Coppell",
+   "club": "Reading",
+   "league": "CH",
+   "from": 1992,
+   "to": 2010,
+   "trophies": [
+    [
+     1996,
+     "P"
+    ],
+    [
+     2005,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Roy Keane",
+   "club": "Sunderland",
+   "league": "CH",
+   "from": 2006,
+   "to": 2011,
+   "trophies": [
+    [
+     2006,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Tony Mowbray",
+   "club": "West Brom",
+   "league": "CH",
+   "from": 2006,
+   "to": 2025,
+   "trophies": [
+    [
+     2007,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Chris Hughton",
+   "club": "Newcastle",
+   "league": "CH",
+   "from": 2009,
+   "to": 2022,
+   "trophies": [
+    [
+     2009,
+     "L"
+    ],
+    [
+     2016,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Neil Warnock",
+   "club": "QPR",
+   "league": "CH",
+   "from": 1993,
+   "to": 2023,
+   "trophies": [
+    [
+     2010,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Brian McDermott",
+   "club": "Reading",
+   "league": "CH",
+   "from": 2009,
+   "to": 2016,
+   "trophies": [
+    [
+     2011,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Malky Mackay",
+   "club": "Cardiff",
+   "league": "CH",
+   "from": 2011,
+   "to": 2014,
+   "trophies": [
+    [
+     2012,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Nigel Pearson",
+   "club": "Leicester",
+   "league": "CH",
+   "from": 2008,
+   "to": 2023,
+   "trophies": [
+    [
+     2013,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Eddie Howe",
+   "club": "Bournemouth",
+   "league": "CH",
+   "from": 2011,
+   "to": 2014,
+   "trophies": [
+    [
+     2014,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Sean Dyche",
+   "club": "Burnley",
+   "league": "CH",
+   "from": 2011,
+   "to": 2015,
+   "trophies": [
+    [
+     2013,
+     "A"
+    ],
+    [
+     2015,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Rafael Benítez",
+   "club": "Newcastle",
+   "league": "CH",
+   "from": 2016,
+   "to": 2016,
+   "trophies": [
+    [
+     2016,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Nuno Espírito Santo",
+   "club": "Wolves",
+   "league": "CH",
+   "from": 2017,
+   "to": 2017,
+   "trophies": [
+    [
+     2017,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Daniel Farke",
+   "club": "Norwich",
+   "league": "CH",
+   "from": 2017,
+   "to": 2025,
+   "trophies": [
+    [
+     2018,
+     "L"
+    ],
+    [
+     2020,
+     "L"
+    ],
+    [
+     2024,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Marcelo Bielsa",
+   "club": "Leeds",
+   "league": "CH",
+   "from": 2018,
+   "to": 2019,
+   "trophies": [
+    [
+     2019,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Marco Silva",
+   "club": "Fulham",
+   "league": "CH",
+   "from": 2016,
+   "to": 2021,
+   "trophies": [
+    [
+     2021,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Vincent Kompany",
+   "club": "Burnley",
+   "league": "CH",
+   "from": 2022,
+   "to": 2022,
+   "trophies": [
+    [
+     2022,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Enzo Maresca",
+   "club": "Leicester",
+   "league": "CH",
+   "from": 2023,
+   "to": 2023,
+   "trophies": [
+    [
+     2023,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Frank Lampard",
+   "club": "Coventry",
+   "league": "CH",
+   "from": 2018,
+   "to": 2025,
+   "trophies": [
+    [
+     2025,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Glenn Hoddle",
+   "club": "Swindon",
+   "league": "CH",
+   "from": 1992,
+   "to": 1992,
+   "trophies": [
+    [
+     1992,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Brian Little",
+   "club": "Leicester",
+   "league": "CH",
+   "from": 1993,
+   "to": 2000,
+   "trophies": [
+    [
+     1993,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Bruce Rioch",
+   "club": "Bolton",
+   "league": "CH",
+   "from": 1994,
+   "to": 1998,
+   "trophies": [
+    [
+     1994,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Martin O'Neill",
+   "club": "Leicester",
+   "league": "CH",
+   "from": 1995,
+   "to": 1995,
+   "trophies": [
+    [
+     1995,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Graham Taylor",
+   "club": "Watford",
+   "league": "CH",
+   "from": 1997,
+   "to": 2001,
+   "trophies": [
+    [
+     1998,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "George Burley",
+   "club": "Ipswich",
+   "league": "CH",
+   "from": 1994,
+   "to": 2008,
+   "trophies": [
+    [
+     1999,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Sam Allardyce",
+   "club": "Bolton",
+   "league": "CH",
+   "from": 1999,
+   "to": 2011,
+   "trophies": [
+    [
+     2000,
+     "P"
+    ],
+    [
+     2011,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Bruce",
+   "club": "Birmingham",
+   "league": "CH",
+   "from": 2001,
+   "to": 2024,
+   "trophies": [
+    [
+     2001,
+     "P"
+    ],
+    [
+     2015,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Dave Jones",
+   "club": "Wolves",
+   "league": "CH",
+   "from": 2002,
+   "to": 2014,
+   "trophies": [
+    [
+     2002,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Iain Dowie",
+   "club": "Crystal Palace",
+   "league": "CH",
+   "from": 2003,
+   "to": 2008,
+   "trophies": [
+    [
+     2003,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Alan Pardew",
+   "club": "West Ham",
+   "league": "CH",
+   "from": 2003,
+   "to": 2008,
+   "trophies": [
+    [
+     2004,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Aidy Boothroyd",
+   "club": "Watford",
+   "league": "CH",
+   "from": 2005,
+   "to": 2010,
+   "trophies": [
+    [
+     2005,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Billy Davies",
+   "club": "Derby",
+   "league": "CH",
+   "from": 2004,
+   "to": 2014,
+   "trophies": [
+    [
+     2006,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Phil Brown",
+   "club": "Hull",
+   "league": "CH",
+   "from": 2006,
+   "to": 2011,
+   "trophies": [
+    [
+     2007,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Owen Coyle",
+   "club": "Burnley",
+   "league": "CH",
+   "from": 2007,
+   "to": 2016,
+   "trophies": [
+    [
+     2008,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Ian Holloway",
+   "club": "Blackpool",
+   "league": "CH",
+   "from": 2001,
+   "to": 2018,
+   "trophies": [
+    [
+     2009,
+     "P"
+    ],
+    [
+     2012,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Brendan Rodgers",
+   "club": "Swansea",
+   "league": "CH",
+   "from": 2008,
+   "to": 2012,
+   "trophies": [
+    [
+     2010,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "David Wagner",
+   "club": "Huddersfield",
+   "league": "CH",
+   "from": 2015,
+   "to": 2024,
+   "trophies": [
+    [
+     2016,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Slaviša Jokanović",
+   "club": "Fulham",
+   "league": "CH",
+   "from": 2014,
+   "to": 2021,
+   "trophies": [
+    [
+     2017,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Dean Smith",
+   "club": "Aston Villa",
+   "league": "CH",
+   "from": 2015,
+   "to": 2023,
+   "trophies": [
+    [
+     2018,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Scott Parker",
+   "club": "Fulham",
+   "league": "CH",
+   "from": 2018,
+   "to": 2024,
+   "trophies": [
+    [
+     2019,
+     "P"
+    ],
+    [
+     2024,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Thomas Frank",
+   "club": "Brentford",
+   "league": "CH",
+   "from": 2018,
+   "to": 2020,
+   "trophies": [
+    [
+     2020,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Cooper",
+   "club": "Nottm Forest",
+   "league": "CH",
+   "from": 2019,
+   "to": 2021,
+   "trophies": [
+    [
+     2021,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Rob Edwards",
+   "club": "Luton",
+   "league": "CH",
+   "from": 2022,
+   "to": 2024,
+   "trophies": [
+    [
+     2022,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Russell Martin",
+   "club": "Southampton",
+   "league": "CH",
+   "from": 2019,
+   "to": 2025,
+   "trophies": [
+    [
+     2023,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Régis Le Bris",
+   "club": "Sunderland",
+   "league": "CH",
+   "from": 2024,
+   "to": 2024,
+   "trophies": [
+    [
+     2024,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Sergej Jakirović",
+   "club": "Hull",
+   "league": "CH",
+   "from": 2025,
+   "to": 2025,
+   "trophies": [
+    [
+     2025,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Chris Wilder",
+   "club": "Sheff Utd",
+   "league": "CH",
+   "from": 2017,
+   "to": 2025,
+   "trophies": [
+    [
+     2018,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Kieran McKenna",
+   "club": "Ipswich",
+   "league": "CH",
+   "from": 2022,
+   "to": 2023,
+   "trophies": [
+    [
+     2023,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Lambert",
+   "club": "Norwich",
+   "league": "CH",
+   "from": 2009,
+   "to": 2018,
+   "trophies": [
+    [
+     2010,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Nigel Adkins",
+   "club": "Southampton",
+   "league": "CH",
+   "from": 2010,
+   "to": 2017,
+   "trophies": [
+    [
+     2011,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Simon Grayson",
+   "club": "Leeds",
+   "league": "CH",
+   "from": 2009,
+   "to": 2018,
+   "trophies": []
+  },
+  {
+   "name": "Gary Rowett",
+   "club": "Birmingham",
+   "league": "CH",
+   "from": 2014,
+   "to": 2024,
+   "trophies": []
+  },
+  {
+   "name": "Mark Warburton",
+   "club": "Brentford",
+   "league": "CH",
+   "from": 2013,
+   "to": 2022,
+   "trophies": []
+  },
+  {
+   "name": "Aitor Karanka",
+   "club": "Middlesbrough",
+   "league": "CH",
+   "from": 2013,
+   "to": 2021,
+   "trophies": [
+    [
+     2015,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Garry Monk",
+   "club": "Middlesbrough",
+   "league": "CH",
+   "from": 2016,
+   "to": 2020,
+   "trophies": []
+  },
+  {
+   "name": "Carlos Corberán",
+   "club": "West Brom",
+   "league": "CH",
+   "from": 2020,
+   "to": 2024,
+   "trophies": []
+  },
+  {
+   "name": "Liam Rosenior",
+   "club": "Hull",
+   "league": "CH",
+   "from": 2022,
+   "to": 2023,
+   "trophies": []
+  },
+  {
+   "name": "Danny Röhl",
+   "club": "Sheff Wed",
+   "league": "CH",
+   "from": 2023,
+   "to": 2025,
+   "trophies": []
+  },
+  {
+   "name": "Alex Neil",
+   "club": "Norwich",
+   "league": "CH",
+   "from": 2014,
+   "to": 2025,
+   "trophies": [
+    [
+     2014,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Mike Newell",
+   "club": "Luton",
+   "league": "L1",
+   "from": 2003,
+   "to": 2007,
+   "trophies": [
+    [
+     2004,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Tilson",
+   "club": "Southend",
+   "league": "L1",
+   "from": 2003,
+   "to": 2006,
+   "trophies": [
+    [
+     2005,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Nigel Adkins",
+   "club": "Scunthorpe",
+   "league": "L1",
+   "from": 2006,
+   "to": 2010,
+   "trophies": [
+    [
+     2006,
+     "L"
+    ],
+    [
+     2008,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Roberto Martínez",
+   "club": "Swansea",
+   "league": "L1",
+   "from": 2007,
+   "to": 2008,
+   "trophies": [
+    [
+     2007,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Nigel Pearson",
+   "club": "Leicester",
+   "league": "L1",
+   "from": 2008,
+   "to": 2008,
+   "trophies": [
+    [
+     2008,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Lambert",
+   "club": "Norwich",
+   "league": "L1",
+   "from": 2009,
+   "to": 2009,
+   "trophies": [
+    [
+     2009,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Gus Poyet",
+   "club": "Brighton",
+   "league": "L1",
+   "from": 2009,
+   "to": 2010,
+   "trophies": [
+    [
+     2010,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Chris Powell",
+   "club": "Charlton",
+   "league": "L1",
+   "from": 2011,
+   "to": 2011,
+   "trophies": [
+    [
+     2011,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Brian Flynn",
+   "club": "Doncaster",
+   "league": "L1",
+   "from": 2012,
+   "to": 2012,
+   "trophies": [
+    [
+     2012,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Kenny Jackett",
+   "club": "Wolves",
+   "league": "L1",
+   "from": 2004,
+   "to": 2021,
+   "trophies": [
+    [
+     2005,
+     "ET"
+    ],
+    [
+     2009,
+     "P"
+    ],
+    [
+     2013,
+     "L"
+    ],
+    [
+     2018,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Cotterill",
+   "club": "Bristol City",
+   "league": "L1",
+   "from": 2013,
+   "to": 2023,
+   "trophies": [
+    [
+     2014,
+     "L"
+    ],
+    [
+     2014,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Gary Caldwell",
+   "club": "Wigan",
+   "league": "L1",
+   "from": 2015,
+   "to": 2015,
+   "trophies": [
+    [
+     2015,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Chris Wilder",
+   "club": "Sheff Utd",
+   "league": "L1",
+   "from": 2016,
+   "to": 2016,
+   "trophies": [
+    [
+     2016,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Cook",
+   "club": "Wigan",
+   "league": "L1",
+   "from": 2014,
+   "to": 2021,
+   "trophies": [
+    [
+     2017,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Mick Harford",
+   "club": "Luton",
+   "league": "L1",
+   "from": 2008,
+   "to": 2018,
+   "trophies": [
+    [
+     2018,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Mark Robins",
+   "club": "Coventry",
+   "league": "L1",
+   "from": 2012,
+   "to": 2024,
+   "trophies": [
+    [
+     2016,
+     "ET"
+    ],
+    [
+     2019,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Grant McCann",
+   "club": "Hull",
+   "league": "L1",
+   "from": 2016,
+   "to": 2023,
+   "trophies": [
+    [
+     2020,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Leam Richardson",
+   "club": "Wigan",
+   "league": "L1",
+   "from": 2020,
+   "to": 2021,
+   "trophies": [
+    [
+     2021,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Steven Schumacher",
+   "club": "Plymouth",
+   "league": "L1",
+   "from": 2021,
+   "to": 2025,
+   "trophies": [
+    [
+     2022,
+     "L"
+    ],
+    [
+     2025,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "John Mousinho",
+   "club": "Portsmouth",
+   "league": "L1",
+   "from": 2023,
+   "to": 2025,
+   "trophies": [
+    [
+     2023,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Chris Davies",
+   "club": "Birmingham",
+   "league": "L1",
+   "from": 2024,
+   "to": 2024,
+   "trophies": [
+    [
+     2024,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Michael Skubala",
+   "club": "Lincoln",
+   "league": "L1",
+   "from": 2023,
+   "to": 2025,
+   "trophies": [
+    [
+     2025,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Sturrock",
+   "club": "Sheff Wed",
+   "league": "L1",
+   "from": 2004,
+   "to": 2010,
+   "trophies": [
+    [
+     2004,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Andy Ritchie",
+   "club": "Barnsley",
+   "league": "L1",
+   "from": 2005,
+   "to": 2006,
+   "trophies": [
+    [
+     2005,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Simon Grayson",
+   "club": "Blackpool",
+   "league": "L1",
+   "from": 2005,
+   "to": 2019,
+   "trophies": [
+    [
+     2006,
+     "P"
+    ],
+    [
+     2011,
+     "P"
+    ],
+    [
+     2014,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Sean O'Driscoll",
+   "club": "Doncaster",
+   "league": "L1",
+   "from": 2006,
+   "to": 2009,
+   "trophies": [
+    [
+     2006,
+     "ET"
+    ],
+    [
+     2007,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Darren Ferguson",
+   "club": "Peterborough",
+   "league": "L1",
+   "from": 2009,
+   "to": 2025,
+   "trophies": [
+    [
+     2010,
+     "P"
+    ],
+    [
+     2013,
+     "ET"
+    ],
+    [
+     2023,
+     "ET"
+    ],
+    [
+     2024,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Gary Johnson",
+   "club": "Yeovil",
+   "league": "L1",
+   "from": 2004,
+   "to": 2014,
+   "trophies": [
+    [
+     2012,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Evans",
+   "club": "Rotherham",
+   "league": "L1",
+   "from": 2013,
+   "to": 2024,
+   "trophies": [
+    [
+     2013,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Heckingbottom",
+   "club": "Barnsley",
+   "league": "L1",
+   "from": 2015,
+   "to": 2016,
+   "trophies": [
+    [
+     2015,
+     "P"
+    ],
+    [
+     2015,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Neil Harris",
+   "club": "Millwall",
+   "league": "L1",
+   "from": 2015,
+   "to": 2024,
+   "trophies": [
+    [
+     2016,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Warne",
+   "club": "Rotherham",
+   "league": "L1",
+   "from": 2016,
+   "to": 2024,
+   "trophies": [
+    [
+     2017,
+     "P"
+    ],
+    [
+     2021,
+     "ET"
+    ],
+    [
+     2021,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Lee Bowyer",
+   "club": "Charlton",
+   "league": "L1",
+   "from": 2018,
+   "to": 2021,
+   "trophies": [
+    [
+     2018,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Gareth Ainsworth",
+   "club": "Wycombe",
+   "league": "L1",
+   "from": 2012,
+   "to": 2023,
+   "trophies": [
+    [
+     2019,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Neil Critchley",
+   "club": "Blackpool",
+   "league": "L1",
+   "from": 2020,
+   "to": 2024,
+   "trophies": [
+    [
+     2020,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Alex Neil",
+   "club": "Sunderland",
+   "league": "L1",
+   "from": 2021,
+   "to": 2021,
+   "trophies": [
+    [
+     2021,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Darren Moore",
+   "club": "Sheff Wed",
+   "league": "L1",
+   "from": 2021,
+   "to": 2025,
+   "trophies": [
+    [
+     2022,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Des Buckingham",
+   "club": "Oxford",
+   "league": "L1",
+   "from": 2023,
+   "to": 2024,
+   "trophies": [
+    [
+     2023,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Nathan Jones",
+   "club": "Charlton",
+   "league": "L1",
+   "from": 2019,
+   "to": 2025,
+   "trophies": [
+    [
+     2024,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Ian Evatt",
+   "club": "Bolton",
+   "league": "L1",
+   "from": 2020,
+   "to": 2025,
+   "trophies": [
+    [
+     2022,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Lee Johnson",
+   "club": "Sunderland",
+   "league": "L1",
+   "from": 2013,
+   "to": 2021,
+   "trophies": [
+    [
+     2020,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Danny Cowley",
+   "club": "Lincoln",
+   "league": "L1",
+   "from": 2018,
+   "to": 2023,
+   "trophies": []
+  },
+  {
+   "name": "Alan Pardew",
+   "club": "Southampton",
+   "league": "L1",
+   "from": 2009,
+   "to": 2009,
+   "trophies": [
+    [
+     2009,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Greg Abbott",
+   "club": "Carlisle",
+   "league": "L1",
+   "from": 2008,
+   "to": 2013,
+   "trophies": [
+    [
+     2010,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Karl Robinson",
+   "club": "MK Dons",
+   "league": "L1",
+   "from": 2010,
+   "to": 2023,
+   "trophies": []
+  },
+  {
+   "name": "Michael Appleton",
+   "club": "Oxford",
+   "league": "L1",
+   "from": 2012,
+   "to": 2024,
+   "trophies": []
+  },
+  {
+   "name": "Joey Barton",
+   "club": "Fleetwood",
+   "league": "L1",
+   "from": 2018,
+   "to": 2023,
+   "trophies": []
+  },
+  {
+   "name": "Ryan Lowe",
+   "club": "Plymouth",
+   "league": "L1",
+   "from": 2019,
+   "to": 2024,
+   "trophies": []
+  },
+  {
+   "name": "John Coleman",
+   "club": "Accrington",
+   "league": "L1",
+   "from": 2014,
+   "to": 2024,
+   "trophies": []
+  },
+  {
+   "name": "Richie Wellens",
+   "club": "Leyton Orient",
+   "league": "L1",
+   "from": 2022,
+   "to": 2025,
+   "trophies": []
+  },
+  {
+   "name": "Steve Bruce",
+   "club": "Blackpool",
+   "league": "L1",
+   "from": 2024,
+   "to": 2025,
+   "trophies": []
+  },
+  {
+   "name": "Peter Taylor",
+   "club": "Hull",
+   "league": "L1",
+   "from": 2002,
+   "to": 2006,
+   "trophies": [
+    [
+     2004,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Danny Wilson",
+   "club": "Hartlepool",
+   "league": "L1",
+   "from": 2004,
+   "to": 2013,
+   "trophies": []
+  },
+  {
+   "name": "Martin Ling",
+   "club": "Leyton Orient",
+   "league": "L1",
+   "from": 2003,
+   "to": 2009,
+   "trophies": []
+  },
+  {
+   "name": "Ronnie Moore",
+   "club": "Tranmere",
+   "league": "L1",
+   "from": 2004,
+   "to": 2014,
+   "trophies": []
+  },
+  {
+   "name": "Brian Laws",
+   "club": "Scunthorpe",
+   "league": "L1",
+   "from": 2004,
+   "to": 2012,
+   "trophies": []
+  },
+  {
+   "name": "Gary Johnson",
+   "club": "Yeovil",
+   "league": "L2",
+   "from": 2004,
+   "to": 2013,
+   "trophies": [
+    [
+     2004,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Simpson",
+   "club": "Carlisle",
+   "league": "L2",
+   "from": 2004,
+   "to": 2024,
+   "trophies": [
+    [
+     2005,
+     "L"
+    ],
+    [
+     2022,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Richard Money",
+   "club": "Walsall",
+   "league": "L2",
+   "from": 2006,
+   "to": 2007,
+   "trophies": [
+    [
+     2006,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Ince",
+   "club": "MK Dons",
+   "league": "L2",
+   "from": 2007,
+   "to": 2007,
+   "trophies": [
+    [
+     2007,
+     "L"
+    ],
+    [
+     2007,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Andy Scott",
+   "club": "Brentford",
+   "league": "L2",
+   "from": 2007,
+   "to": 2010,
+   "trophies": [
+    [
+     2008,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Cotterill",
+   "club": "Notts County",
+   "league": "L2",
+   "from": 2009,
+   "to": 2009,
+   "trophies": [
+    [
+     2009,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "John Sheridan",
+   "club": "Chesterfield",
+   "league": "L2",
+   "from": 2009,
+   "to": 2020,
+   "trophies": [
+    [
+     2010,
+     "L"
+    ],
+    [
+     2011,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Paolo Di Canio",
+   "club": "Swindon",
+   "league": "L2",
+   "from": 2011,
+   "to": 2012,
+   "trophies": [
+    [
+     2011,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Martin Allen",
+   "club": "Gillingham",
+   "league": "L2",
+   "from": 2004,
+   "to": 2018,
+   "trophies": [
+    [
+     2012,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Cook",
+   "club": "Chesterfield",
+   "league": "L2",
+   "from": 2012,
+   "to": 2016,
+   "trophies": [
+    [
+     2013,
+     "L"
+    ],
+    [
+     2016,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Jimmy Floyd Hasselbaink",
+   "club": "Burton",
+   "league": "L2",
+   "from": 2014,
+   "to": 2022,
+   "trophies": [
+    [
+     2014,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Chris Wilder",
+   "club": "Northampton",
+   "league": "L2",
+   "from": 2014,
+   "to": 2015,
+   "trophies": [
+    [
+     2015,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "John Coleman",
+   "club": "Accrington",
+   "league": "L2",
+   "from": 2006,
+   "to": 2024,
+   "trophies": [
+    [
+     2017,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Danny Cowley",
+   "club": "Lincoln",
+   "league": "L2",
+   "from": 2016,
+   "to": 2018,
+   "trophies": [
+    [
+     2017,
+     "ET"
+    ],
+    [
+     2018,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Richie Wellens",
+   "club": "Swindon",
+   "league": "L2",
+   "from": 2018,
+   "to": 2022,
+   "trophies": [
+    [
+     2019,
+     "L"
+    ],
+    [
+     2019,
+     "ET"
+    ],
+    [
+     2022,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Michael Duff",
+   "club": "Cheltenham",
+   "league": "L2",
+   "from": 2018,
+   "to": 2021,
+   "trophies": [
+    [
+     2020,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Rob Edwards",
+   "club": "Forest Green",
+   "league": "L2",
+   "from": 2021,
+   "to": 2021,
+   "trophies": [
+    [
+     2021,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Dave Challinor",
+   "club": "Stockport",
+   "league": "L2",
+   "from": 2021,
+   "to": 2023,
+   "trophies": [
+    [
+     2023,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Grant McCann",
+   "club": "Doncaster",
+   "league": "L2",
+   "from": 2023,
+   "to": 2025,
+   "trophies": [
+    [
+     2024,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Andy Woodman",
+   "club": "Bromley",
+   "league": "L2",
+   "from": 2024,
+   "to": 2025,
+   "trophies": [
+    [
+     2025,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Tilson",
+   "club": "Southend",
+   "league": "L2",
+   "from": 2004,
+   "to": 2004,
+   "trophies": [
+    [
+     2004,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "John Ward",
+   "club": "Cheltenham",
+   "league": "L2",
+   "from": 2003,
+   "to": 2014,
+   "trophies": [
+    [
+     2005,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Trollope",
+   "club": "Bristol Rovers",
+   "league": "L2",
+   "from": 2005,
+   "to": 2010,
+   "trophies": [
+    [
+     2006,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Jim Gannon",
+   "club": "Stockport",
+   "league": "L2",
+   "from": 2005,
+   "to": 2011,
+   "trophies": [
+    [
+     2007,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Mark Stimson",
+   "club": "Gillingham",
+   "league": "L2",
+   "from": 2007,
+   "to": 2009,
+   "trophies": [
+    [
+     2008,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "John Still",
+   "club": "Dagenham & Redbridge",
+   "league": "L2",
+   "from": 2007,
+   "to": 2019,
+   "trophies": [
+    [
+     2009,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Graham Westley",
+   "club": "Stevenage",
+   "league": "L2",
+   "from": 2008,
+   "to": 2019,
+   "trophies": [
+    [
+     2010,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Davis",
+   "club": "Crewe",
+   "league": "L2",
+   "from": 2011,
+   "to": 2016,
+   "trophies": [
+    [
+     2011,
+     "P"
+    ],
+    [
+     2012,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Phil Parkinson",
+   "club": "Bradford",
+   "league": "L2",
+   "from": 2011,
+   "to": 2016,
+   "trophies": [
+    [
+     2012,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Graham Alexander",
+   "club": "Fleetwood",
+   "league": "L2",
+   "from": 2012,
+   "to": 2025,
+   "trophies": [
+    [
+     2013,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Phil Brown",
+   "club": "Southend",
+   "league": "L2",
+   "from": 2013,
+   "to": 2017,
+   "trophies": [
+    [
+     2014,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Neal Ardley",
+   "club": "AFC Wimbledon",
+   "league": "L2",
+   "from": 2012,
+   "to": 2023,
+   "trophies": [
+    [
+     2015,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Gary Bowyer",
+   "club": "Blackpool",
+   "league": "L2",
+   "from": 2016,
+   "to": 2023,
+   "trophies": [
+    [
+     2016,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Mark Robins",
+   "club": "Coventry",
+   "league": "L2",
+   "from": 2017,
+   "to": 2017,
+   "trophies": [
+    [
+     2017,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Micky Mellon",
+   "club": "Tranmere",
+   "league": "L2",
+   "from": 2016,
+   "to": 2023,
+   "trophies": [
+    [
+     2018,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Keith Curle",
+   "club": "Northampton",
+   "league": "L2",
+   "from": 2012,
+   "to": 2023,
+   "trophies": [
+    [
+     2019,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Derek Adams",
+   "club": "Morecambe",
+   "league": "L2",
+   "from": 2011,
+   "to": 2024,
+   "trophies": [
+    [
+     2020,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Darrell Clarke",
+   "club": "Port Vale",
+   "league": "L2",
+   "from": 2014,
+   "to": 2025,
+   "trophies": [
+    [
+     2021,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Scott Lindsey",
+   "club": "Crawley",
+   "league": "L2",
+   "from": 2023,
+   "to": 2025,
+   "trophies": [
+    [
+     2023,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Johnnie Jackson",
+   "club": "AFC Wimbledon",
+   "league": "L2",
+   "from": 2022,
+   "to": 2025,
+   "trophies": [
+    [
+     2024,
+     "P"
+    ]
+   ]
+  },
+  {
+   "name": "Darren Ferguson",
+   "club": "Peterborough",
+   "league": "L2",
+   "from": 2007,
+   "to": 2009,
+   "trophies": [
+    [
+     2008,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Steve Evans",
+   "club": "Crawley",
+   "league": "L2",
+   "from": 2010,
+   "to": 2017,
+   "trophies": [
+    [
+     2011,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Paul Tisdale",
+   "club": "Exeter",
+   "league": "L2",
+   "from": 2006,
+   "to": 2021,
+   "trophies": []
+  },
+  {
+   "name": "Mark Cooper",
+   "club": "Forest Green",
+   "league": "L2",
+   "from": 2010,
+   "to": 2024,
+   "trophies": []
+  },
+  {
+   "name": "Nigel Clough",
+   "club": "Mansfield",
+   "league": "L2",
+   "from": 2020,
+   "to": 2025,
+   "trophies": []
+  },
+  {
+   "name": "Ian Holloway",
+   "club": "Grimsby",
+   "league": "L2",
+   "from": 2009,
+   "to": 2025,
+   "trophies": []
+  },
+  {
+   "name": "Mick Harford",
+   "club": "Luton",
+   "league": "L2",
+   "from": 2008,
+   "to": 2008,
+   "trophies": [
+    [
+     2008,
+     "ET"
+    ]
+   ]
+  },
+  {
+   "name": "Colin Calderwood",
+   "club": "Northampton",
+   "league": "L2",
+   "from": 2003,
+   "to": 2006,
+   "trophies": [
+    [
+     2005,
+     "A"
+    ]
+   ]
+  },
+  {
+   "name": "Keith Alexander",
+   "club": "Lincoln",
+   "league": "L2",
+   "from": 2002,
+   "to": 2006,
+   "trophies": []
+  },
+  {
+   "name": "Brian Horton",
+   "club": "Macclesfield",
+   "league": "L2",
+   "from": 2004,
+   "to": 2012,
+   "trophies": []
+  },
+  {
+   "name": "Leroy Rosenior",
+   "club": "Torquay",
+   "league": "L2",
+   "from": 2002,
+   "to": 2006,
+   "trophies": []
+  },
+  {
+   "name": "Paul Sturrock",
+   "club": "Southend",
+   "league": "L2",
+   "from": 2004,
+   "to": 2013,
+   "trophies": []
+  },
+  {
+   "name": "Dušan Bajević",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 1992,
+   "to": 2010,
+   "trophies": [
+    [
+     1992,
+     "L"
+    ],
+    [
+     1993,
+     "L"
+    ],
+    [
+     1995,
+     "FA"
+    ],
+    [
+     1996,
+     "L"
+    ],
+    [
+     1997,
+     "L"
+    ],
+    [
+     1998,
+     "L"
+    ],
+    [
+     1998,
+     "FA"
+    ],
+    [
+     2000,
+     "FA"
+    ],
+    [
+     2004,
+     "L"
+    ],
+    [
+     2004,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Juan Ramón Rocha",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 1994,
+   "to": 1996,
+   "trophies": [
+    [
+     1992,
+     "FA"
+    ],
+    [
+     1993,
+     "FA"
+    ],
+    [
+     1994,
+     "L"
+    ],
+    [
+     1994,
+     "FA"
+    ],
+    [
+     1995,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Ioannis Matzourakis",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 1999,
+   "to": 2000,
+   "trophies": [
+    [
+     1999,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Takis Lemonis",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2000,
+   "to": 2017,
+   "trophies": [
+    [
+     2000,
+     "L"
+    ],
+    [
+     2001,
+     "L"
+    ],
+    [
+     2001,
+     "FA"
+    ],
+    [
+     2002,
+     "L"
+    ],
+    [
+     2006,
+     "L"
+    ],
+    [
+     2016,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Itzhak Shum",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2003,
+   "to": 2003,
+   "trophies": [
+    [
+     2003,
+     "L"
+    ],
+    [
+     2003,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Trond Sollied",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2005,
+   "to": 2006,
+   "trophies": [
+    [
+     2005,
+     "L"
+    ],
+    [
+     2005,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "José Segura",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2007,
+   "to": 2007,
+   "trophies": [
+    [
+     2007,
+     "L"
+    ],
+    [
+     2007,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Ernesto Valverde",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2008,
+   "to": 2012,
+   "trophies": [
+    [
+     2008,
+     "L"
+    ],
+    [
+     2008,
+     "FA"
+    ],
+    [
+     2010,
+     "L"
+    ],
+    [
+     2011,
+     "L"
+    ],
+    [
+     2011,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Nikos Nioplias",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2009,
+   "to": 2010,
+   "trophies": [
+    [
+     2009,
+     "L"
+    ],
+    [
+     2009,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Míchel",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2013,
+   "to": 2022,
+   "trophies": [
+    [
+     2012,
+     "L"
+    ],
+    [
+     2012,
+     "FA"
+    ],
+    [
+     2013,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Vítor Pereira",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2014,
+   "to": 2014,
+   "trophies": [
+    [
+     2014,
+     "L"
+    ],
+    [
+     2014,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Marco Silva",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2015,
+   "to": 2015,
+   "trophies": [
+    [
+     2015,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Manolo Jiménez",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2010,
+   "to": 2021,
+   "trophies": [
+    [
+     2010,
+     "FA"
+    ],
+    [
+     2017,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Răzvan Lucescu",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2017,
+   "to": 2025,
+   "trophies": [
+    [
+     2017,
+     "FA"
+    ],
+    [
+     2018,
+     "L"
+    ],
+    [
+     2018,
+     "FA"
+    ],
+    [
+     2023,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Pedro Martins",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2018,
+   "to": 2022,
+   "trophies": [
+    [
+     2019,
+     "L"
+    ],
+    [
+     2019,
+     "FA"
+    ],
+    [
+     2020,
+     "L"
+    ],
+    [
+     2021,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Matías Almeyda",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2022,
+   "to": 2024,
+   "trophies": [
+    [
+     2022,
+     "L"
+    ],
+    [
+     2022,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "José Luis Mendilibar",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2023,
+   "to": 2025,
+   "trophies": [
+    [
+     2023,
+     "EC"
+    ],
+    [
+     2024,
+     "L"
+    ],
+    [
+     2024,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Marko Nikolić",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2025,
+   "to": 2025,
+   "trophies": [
+    [
+     2025,
+     "L"
+    ]
+   ]
+  },
+  {
+   "name": "Angelos Anastasiadis",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 1997,
+   "to": 2004,
+   "trophies": [
+    [
+     2002,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Giannis Pathiakakis",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 1999,
+   "to": 2000,
+   "trophies": [
+    [
+     1999,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Petros Ravousis",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 1996,
+   "to": 1997,
+   "trophies": [
+    [
+     1996,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Oleg Blokhin",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 1992,
+   "to": 1993,
+   "trophies": [
+    [
+     1991,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Georgios Donis",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2004,
+   "to": 2020,
+   "trophies": [
+    [
+     2006,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Yannis Anastasiou",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2013,
+   "to": 2015,
+   "trophies": [
+    [
+     2013,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Vladan Ivić",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2016,
+   "to": 2016,
+   "trophies": [
+    [
+     2016,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Pablo García",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2020,
+   "to": 2021,
+   "trophies": [
+    [
+     2020,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Ivan Jovanović",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2021,
+   "to": 2023,
+   "trophies": [
+    [
+     2021,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Fatih Terim",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2023,
+   "to": 2023,
+   "trophies": [
+    [
+     2023,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Christos Kontis",
+   "club": "OFI",
+   "league": "GR",
+   "from": 2024,
+   "to": 2025,
+   "trophies": [
+    [
+     2025,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Fernando Santos",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2001,
+   "to": 2010,
+   "trophies": []
+  },
+  {
+   "name": "Hans Backe",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2006,
+   "to": 2006,
+   "trophies": []
+  },
+  {
+   "name": "José Peseiro",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2007,
+   "to": 2007,
+   "trophies": []
+  },
+  {
+   "name": "Henk ten Cate",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2008,
+   "to": 2009,
+   "trophies": []
+  },
+  {
+   "name": "Jesualdo Ferreira",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2010,
+   "to": 2012,
+   "trophies": []
+  },
+  {
+   "name": "Andrea Stramaccioni",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2015,
+   "to": 2016,
+   "trophies": []
+  },
+  {
+   "name": "Marinos Ouzounidis",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2016,
+   "to": 2021,
+   "trophies": []
+  },
+  {
+   "name": "László Bölöni",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2010,
+   "to": 2012,
+   "trophies": []
+  },
+  {
+   "name": "Huub Stevens",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2013,
+   "to": 2013,
+   "trophies": []
+  },
+  {
+   "name": "Igor Tudor",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2015,
+   "to": 2015,
+   "trophies": []
+  },
+  {
+   "name": "Abel Ferreira",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2019,
+   "to": 2020,
+   "trophies": []
+  },
+  {
+   "name": "Traianos Dellas",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2013,
+   "to": 2019,
+   "trophies": []
+  },
+  {
+   "name": "Gus Poyet",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2015,
+   "to": 2015,
+   "trophies": []
+  },
+  {
+   "name": "Massimo Carrera",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2019,
+   "to": 2020,
+   "trophies": []
+  },
+  {
+   "name": "Vladan Milojević",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2020,
+   "to": 2021,
+   "trophies": []
+  },
+  {
+   "name": "Carlos Carvalhal",
+   "club": "Asteras Tripolis",
+   "league": "GR",
+   "from": 2008,
+   "to": 2023,
+   "trophies": []
+  },
+  {
+   "name": "Sakis Tsiolis",
+   "club": "Aris",
+   "league": "GR",
+   "from": 2005,
+   "to": 2016,
+   "trophies": []
+  },
+  {
+   "name": "Héctor Cúper",
+   "club": "Aris",
+   "league": "GR",
+   "from": 2009,
+   "to": 2011,
+   "trophies": []
+  },
+  {
+   "name": "Akis Mantzios",
+   "club": "Aris",
+   "league": "GR",
+   "from": 2019,
+   "to": 2022,
+   "trophies": []
+  },
+  {
+   "name": "Alan Pardew",
+   "club": "Aris",
+   "league": "GR",
+   "from": 2022,
+   "to": 2022,
+   "trophies": []
+  },
+  {
+   "name": "Leonardo Jardim",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2012,
+   "to": 2012,
+   "trophies": []
+  },
+  {
+   "name": "Paulo Bento",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2016,
+   "to": 2016,
+   "trophies": []
+  },
+  {
+   "name": "Carlos Corberán",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2022,
+   "to": 2022,
+   "trophies": []
+  },
+  {
+   "name": "Ronnie Whelan",
+   "club": "Panionios",
+   "league": "GR",
+   "from": 1997,
+   "to": 1997,
+   "trophies": [
+    [
+     1997,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Stelios Manolas",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2015,
+   "to": 2016,
+   "trophies": [
+    [
+     2015,
+     "FA"
+    ]
+   ]
+  },
+  {
+   "name": "Nikos Alefantos",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 1994,
+   "to": 1997,
+   "trophies": []
+  },
+  {
+   "name": "Vasilis Daniil",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 1997,
+   "to": 1999,
+   "trophies": []
+  },
+  {
+   "name": "Ioannis Kyrastas",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 1999,
+   "to": 2001,
+   "trophies": []
+  },
+  {
+   "name": "Sergio Markarián",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2002,
+   "to": 2004,
+   "trophies": []
+  },
+  {
+   "name": "Georgios Paraschos",
+   "club": "PAOK",
+   "league": "GR",
+   "from": 2004,
+   "to": 2012,
+   "trophies": []
+  },
+  {
+   "name": "Ewald Lienen",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2010,
+   "to": 2013,
+   "trophies": []
+  },
+  {
+   "name": "Temur Ketsbaia",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2016,
+   "to": 2016,
+   "trophies": []
+  },
+  {
+   "name": "José Morais",
+   "club": "AEK Athens",
+   "league": "GR",
+   "from": 2016,
+   "to": 2017,
+   "trophies": []
+  },
+  {
+   "name": "Diego Martínez",
+   "club": "Olympiacos",
+   "league": "GR",
+   "from": 2023,
+   "to": 2023,
+   "trophies": []
+  },
+  {
+   "name": "Rui Vitória",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2024,
+   "to": 2025,
+   "trophies": []
+  },
+  {
+   "name": "Rafael Benítez",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 2025,
+   "to": 2025,
+   "trophies": []
+  }
+ ]
+}
