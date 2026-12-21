@@ -344,7 +344,9 @@ export function aiBuildTeam(s: { r: number }, cfg: CupConfig, level: Level, id: 
   return { id, name, cards, formation, rating, user: false };
 }
 
-export function newCup(cfg: CupConfig, unlocked: string[] = []): CupState {
+export function newCup(cfg: CupConfig, unlockedIn: string[] = []): CupState {
+  // The Daily Cup must be identical for everyone, so it ignores personal unlocks.
+  const unlocked = cfg.daily ? [] : unlockedIn;
   const s: CupState = {
     v: 1, r: cfg.seed >>> 0, cfg, phase: "draft", userId: "you", slotIdx: 0, pack: [], rerolls: startingRerolls(cfg),
     team: [], teams: {}, bracket: [], round: 0, results: [], boostOffer: [], userBoostsUsed: [], unlocked,
