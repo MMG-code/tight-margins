@@ -55,7 +55,7 @@ import {
   type TeamSize,
 } from "./game";
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
-import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
+import { ALL_LEAGUES, CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
 import { LeagueBadge } from "./Crest";
 import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
@@ -268,7 +268,7 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
             leagues: game.leagues,
             packs: game.packs,
             spanStart,
-            budget: Math.max(5, Math.round((eraBudget(spanStart, game.leagues, formationOf(game)) * tierMult) / 5) * 5),
+            budget: tierBudget(eraBudget(spanStart, game.leagues, formationOf(game)), tierMult),
           }),
         );
       }}
@@ -285,6 +285,13 @@ const TIERS = [
 const PACK_TONES = ["#b3540a", "#c8102e", "#1d4e89", "#14613c", "#5b3a8e"];
 const CARD_TONES = ["#c8102e", "#b97d04", "#14613c", "#1d4e89", "#5b3a8e"];
 const nf = (n: number) => n.toLocaleString("en-GB");
+/** Tier budget from the era price level. Lower-league pools price in
+ *  hundreds of thousands, so round to £1m there instead of flooring
+ *  every budget at £5m in £5m steps (League One/Two alone). */
+export const tierBudget = (eraPrice: number, mult: number) => {
+  const raw = eraPrice * mult;
+  return raw < 20 ? Math.max(3, Math.round(raw)) : Math.max(5, Math.round(raw / 5) * 5);
+};
 
 const STEP_NAMES = ["Opponent", "Play style", "Team size", "Leagues & eras", "Span", "Budget"];
 
@@ -322,8 +329,7 @@ function Setup(props: {
   const chosenStart =
     era === "video" && videoOk ? 2016 : era === "choose" && starts.includes(startYear) ? startYear : null;
   const previewSpan = chosenStart ?? starts[Math.floor(starts.length / 2)] ?? null;
-  const budgetFor = (span: number, mult: number) =>
-    Math.max(5, Math.round((eraBudget(span, leagues, formation) * mult) / 5) * 5);
+  const budgetFor = (span: number, mult: number) => tierBudget(eraBudget(span, leagues, formation), mult);
   const previewBudget = previewSpan ? budgetFor(previewSpan, tier.mult) : null;
 
   // Era-pack player-season counts for the current leagues (one pass, memoised).
@@ -385,7 +391,7 @@ function Setup(props: {
     cpu ? `${name1.trim() || "Player 1"} v the CPU` : `${name1.trim() || "Player 1"} v ${name2.trim() || "Player 2"}`,
     mode === "classic" ? "Classic" : "One a season",
     `${teamSize}-a-side`,
-    `${leagues.length === 5 ? "All 5 leagues" : leagues.length ? leagues.join(" + ") : "No league"} · ${packs.length === 5 ? "all eras" : `${packs.length} era${packs.length === 1 ? "" : "s"}`}`,
+    `${leagues.length === ALL_LEAGUES.length ? `All ${ALL_LEAGUES.length} leagues` : leagues.length ? leagues.join(" + ") : "No league"} · ${packs.length === 5 ? "all eras" : `${packs.length} era${packs.length === 1 ? "" : "s"}`}`,
     era === "random" ? "Random span" : era === "video" ? "Video era 2016/17" : chosenStart ? `${seasonLabel(chosenStart)} start` : "Choose",
     previewBudget ? `${tier.label} ${money(previewBudget)}` : tier.label,
   ];
