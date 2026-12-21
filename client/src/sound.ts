@@ -1,8 +1,137 @@
-// Sound contract. The Achievements agent owns this file and replaces the stub
-// with a WebAudio synth (no audio files). Must never throw and must stay
-// silent until the first user gesture.
+// Sound: a tiny WebAudio synth, no audio files. Never throws, stays silent
+// until the first play() after a user gesture (the context is created lazily).
 export type SoundName = "tap" | "flip" | "sign" | "goal" | "whistle" | "win" | "lose" | "unlock" | "error";
-export function play(_name: SoundName): void {}
-export function isMuted(): boolean { return false; }
-export function setMuted(_m: boolean): void {}
-export function subscribeMute(_fn: (muted: boolean) => void): () => void { return () => {}; }
+
+const KEY = "tm-muted-v1";
+let muted = false;
+let loaded = false;
+const listeners = new Set<(m: boolean) => void>();
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let noiseBuf: AudioBuffer | null = null;
+
+function store(): Storage | null {
+  try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; }
+}
+function loadMute(): void {
+  if (loaded) return;
+  loaded = true;
+  try { muted = store()?.getItem(KEY) === "1"; } catch { /* keep default */ }
+}
+
+export function isMuted(): boolean { loadMute(); return muted; }
+export function setMuted(m: boolean): void {
+  try {
+    loadMute();
+    muted = !!m;
+    try { store()?.setItem(KEY, muted ? "1" : "0"); } catch { /* ignore */ }
+    if (master && ctx) master.gain.value = muted ? 0 : 0.5;
+    for (const fn of [...listeners]) { try { fn(muted); } catch { /* ignore */ } }
+  } catch { /* never throw */ }
+}
+export function subscribeMute(fn: (muted: boolean) => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
+function ensure(): AudioContext | null {
+  try {
+    if (ctx) { if (ctx.state === "suspended") void ctx.resume().catch(() => {}); return ctx; }
+    const AC = (typeof window !== "undefined" ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined);
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.5;
+    master.connect(ctx.destination);
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    return ctx;
+  } catch { ctx = null; master = null; return null; }
+}
+
+function noise(c: AudioContext): AudioBuffer {
+  if (noiseBuf) return noiseBuf;
+  const len = c.sampleRate; // one second, looped or sliced
+  const b = c.createBuffer(1, len, c.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  noiseBuf = b;
+  return b;
+}
+
+interface ToneOpts { t?: number; dur: number; f0: number; f1?: number; type?: OscillatorType; vol?: number; attack?: number }
+function tone(c: AudioContext, o: ToneOpts): void {
+  const t = c.currentTime + (o.t ?? 0);
+  const osc = c.createOscillator();
+  const g = c.createGain();
+  osc.type = o.type ?? "sine";
+  osc.frequency.setValueAtTime(o.f0, t);
+  if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
+  const vol = o.vol ?? 0.3, atk = o.attack ?? 0.008;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + atk);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  osc.connect(g); g.connect(master!);
+  osc.start(t); osc.stop(t + o.dur + 0.02);
+}
+
+interface HissOpts { t?: number; dur: number; f0: number; f1?: number; q?: number; vol: number; swell?: number }
+function hiss(c: AudioContext, o: HissOpts): void {
+  const t = c.currentTime + (o.t ?? 0);
+  const src = c.createBufferSource();
+  src.buffer = noise(c);
+  src.loop = true;
+  const f = c.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = o.q ?? 0.8;
+  f.frequency.setValueAtTime(o.f0, t);
+  if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
+  const g = c.createGain();
+  const sw = o.swell ?? 0.01;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(o.vol, t + sw);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  src.connect(f); f.connect(g); g.connect(master!);
+  src.start(t); src.stop(t + o.dur + 0.02);
+}
+
+const notes = (arr: number[], step: number, dur: number, type: OscillatorType, vol: number, c: AudioContext) =>
+  arr.forEach((f, i) => tone(c, { t: i * step, dur, f0: f, type, vol }));
+
+const VOICES: Record<SoundName, (c: AudioContext) => void> = {
+  tap: (c) => tone(c, { dur: 0.05, f0: 520, f1: 380, type: "triangle", vol: 0.18 }),
+  flip: (c) => { hiss(c, { dur: 0.09, f0: 3000, f1: 1200, q: 1.2, vol: 0.16, swell: 0.01 }); tone(c, { t: 0.03, dur: 0.06, f0: 300, f1: 200, type: "triangle", vol: 0.1 }); },
+  sign: (c) => { tone(c, { dur: 0.09, f0: 660, type: "square", vol: 0.12 }); tone(c, { t: 0.09, dur: 0.18, f0: 990, type: "square", vol: 0.12 }); },
+  goal: (c) => {
+    hiss(c, { dur: 1.6, f0: 500, f1: 1800, q: 0.5, vol: 0.5, swell: 0.55 });
+    hiss(c, { t: 0.1, dur: 1.4, f0: 900, f1: 2400, q: 0.7, vol: 0.2, swell: 0.5 });
+    tone(c, { dur: 0.9, f0: 330, f1: 660, type: "triangle", vol: 0.16, attack: 0.1 });
+  },
+  whistle: (c) => {
+    tone(c, { dur: 0.35, f0: 2900, type: "sine", vol: 0.16 });
+    tone(c, { t: 0.02, dur: 0.33, f0: 3050, type: "sine", vol: 0.1 });
+    hiss(c, { dur: 0.35, f0: 3000, q: 4, vol: 0.05 });
+  },
+  win: (c) => {
+    notes([523, 659, 784, 1047], 0.13, 0.22, "square", 0.12, c);
+    tone(c, { t: 0.55, dur: 0.7, f0: 1047, type: "triangle", vol: 0.2 });
+    tone(c, { t: 0.55, dur: 0.7, f0: 784, type: "triangle", vol: 0.14 });
+    hiss(c, { t: 0.4, dur: 1.0, f0: 800, f1: 2000, vol: 0.12, swell: 0.3 });
+  },
+  lose: (c) => notes([392, 330, 262, 196], 0.17, 0.3, "triangle", 0.18, c),
+  unlock: (c) => { tone(c, { dur: 0.25, f0: 1175, type: "sine", vol: 0.16 }); tone(c, { t: 0.09, dur: 0.4, f0: 1568, type: "sine", vol: 0.16 }); tone(c, { t: 0.18, dur: 0.5, f0: 2093, type: "sine", vol: 0.09 }); },
+  error: (c) => { tone(c, { dur: 0.12, f0: 180, type: "sawtooth", vol: 0.14 }); tone(c, { t: 0.13, dur: 0.18, f0: 140, type: "sawtooth", vol: 0.14 }); },
+};
+
+let lastAt = 0;
+export function play(name: SoundName): void {
+  try {
+    loadMute();
+    if (muted) return;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (name === "tap" && now - lastAt < 40) return; // cheap guard against rapid retriggers
+    lastAt = now;
+    const c = ensure();
+    if (!c || !master) return;
+    VOICES[name]?.(c);
+  } catch { /* sound must never break the game */ }
+}
