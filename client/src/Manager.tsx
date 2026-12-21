@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import * as M from "./career";
 import { ClubBadge, ClubTag } from "./Badge";
+import { ClubFacts, LeagueBadge } from "./Crest";
 import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import { CupsTab } from "./Cups";
 import { awardMany, evaluateCareer } from "./achievements";
@@ -102,7 +103,11 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
                 The Long Haul · {M.seasonLabel(career.season)} · {leagueName}
               </p>
               <h1 className="headline text-4xl sm:text-5xl">{career.userClub}</h1>
-              <p className="mt-0.5 text-sm opacity-90">{career.managerName} in the dugout</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-sm opacity-90">
+                <LeagueBadge league={league} size={16} />
+                <span>{career.managerName} in the dugout</span>
+              </p>
+              <ClubFacts club={career.userClub} />
             </div>
           </div>
           <button type="button" className="btn-hard btn-ghost shrink-0 px-3 py-2 text-sm" onClick={props.onBack}>
@@ -157,8 +162,9 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
           <p className="mt-2">The board have made their decision, or your club has dropped out of the playable leagues. Three clubs are on the phone:</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {M.jobOffers(career).map((name) => (
-              <button key={name} type="button" className="btn-hard btn-navy px-4 py-2"
+              <button key={name} type="button" className="btn-hard btn-navy inline-flex items-center gap-2 px-4 py-2"
                 onClick={() => act((c) => { M.takeJob(c, name); return `You take charge of ${name}.`; })}>
+                <ClubBadge club={name} size={18} />
                 Take over {name} ({M.LEAGUE_NAMES[(career.clubs[name]?.league ?? "CH") as LeagueId]})
               </button>
             ))}
@@ -192,9 +198,16 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
           </h2>
           {nextFixture && career.phase !== "review" && (
             <div className="ticket mt-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <p className="headline text-2xl">{nextFixture.home} <span className="text-[var(--accent)]">v</span> {nextFixture.away}</p>
-              <p className="text-sm font-bold text-[var(--dim)]">
-                {nextFixture.home === career.userClub ? "Home" : "Away"} · {nextFixture.cup ?? leagueName}
+              <p className="headline flex min-w-0 flex-wrap items-center gap-2 text-2xl">
+                <ClubBadge club={nextFixture.home} size={28} />
+                <span className="truncate">{nextFixture.home}</span>
+                <span className="text-[var(--accent)]">v</span>
+                <ClubBadge club={nextFixture.away} size={28} />
+                <span className="truncate">{nextFixture.away}</span>
+              </p>
+              <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--dim)]">
+                {!nextFixture.cup && <LeagueBadge league={league} size={15} />}
+                <span>{nextFixture.home === career.userClub ? "Home" : "Away"} · {nextFixture.cup ?? leagueName}</span>
               </p>
             </div>
           )}
@@ -566,8 +579,9 @@ function CareerSetup(props: {
         <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="League">
           {M.ALL_LEAGUES.map((l) => (
             <button key={l} type="button" aria-pressed={league === l}
-              className={`chip px-3 py-1.5 ${league === l ? "seg-on" : ""}`}
+              className={`chip inline-flex items-center gap-1.5 px-3 py-1.5 ${league === l ? "seg-on" : ""}`}
               onClick={() => setLeague(l)}>
+              <LeagueBadge league={l} size={16} />
               {M.LEAGUE_NAMES[l]}
             </button>
           ))}
@@ -579,7 +593,10 @@ function CareerSetup(props: {
               aria-label={`Take over ${club} in ${M.seasonLabel(season)}`}
               onClick={() => props.onStart(M.newCareer(name.trim() || "The Gaffer", club, season))}>
               <ClubBadge club={club} size={32} />
-              <span className="min-w-0 text-[15px] font-bold leading-tight">{club}</span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-bold leading-tight sm:text-[15px]">{club}</span>
+                <ClubFacts club={club} compact />
+              </span>
             </button>
           ))}
         </div>
@@ -995,12 +1012,13 @@ function TableTab(props: { career: Career }) {
   return (
     <section className="panel mt-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="headline text-3xl">League table</h2>
+        <h2 className="headline flex items-center gap-2 text-3xl"><LeagueBadge league={league} size={28} />League table</h2>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {M.ALL_LEAGUES.filter((l) => c.fixtures[l]?.length).map((l) => (
             <button key={l} type="button" aria-pressed={league === l}
-              className={`chip shrink-0 px-3 py-1.5 text-sm ${league === l ? "seg-on" : ""}`}
+              className={`chip inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm ${league === l ? "seg-on" : ""}`}
               onClick={() => setLeague(l)}>
+              <LeagueBadge league={l} size={15} />
               {M.LEAGUE_NAMES[l]}
             </button>
           ))}

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as M from "./career";
 import { ClubBadge, clubStyle } from "./Badge";
+import { LeagueBadge } from "./Crest";
 import { crowdEnabled, play, setCrowd, setCrowdEnabled, startCrowd, stopCrowd } from "./sound";
 import { ART } from "./art";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
@@ -132,7 +133,7 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
   return (
     <div className="ms-bug">
       <p className="ms-bug-comp">
-        {lm.cup ? lm.cup.label : `${M.LEAGUE_NAMES[props.league]} · Matchweek ${props.week + 1}`}
+        {lm.cup ? lm.cup.label : <><LeagueBadge league={props.league} size={14} />{M.LEAGUE_NAMES[props.league]} · Matchweek {props.week + 1}</>}
       </p>
       <div className="ms-bug-row">
         {side(lm.home, lm.userHome, false)}

@@ -60,7 +60,7 @@ export const LEAGUES_META = LEAGUES_DATA.meta;
 export interface MPlayer {
   id: string; name: string; pos: Pos; dob: string; nat: string;
   club: string; // club name, or "MARKET" (foreign/free), or "OUT"
-  marketClub?: string;
+  marketClub?: string; lastClub?: string;
   rating: number; potential: number; value: number; wage: number; // £m, £k/week
   form: number; morale: number; fitness: number; injured: number; // weeks out
   contract: number; // years left
@@ -443,6 +443,7 @@ export function serializeCareer(c: Career): string {
   for (const p of Object.values(c.players)) {
     const extra: Record<string, unknown> = {};
     if (p.marketClub) extra.marketClub = p.marketClub;
+    if (p.lastClub) extra.lastClub = p.lastClub;
     if (p.injured) extra.injured = p.injured;
     if (p.loanFrom) extra.loanFrom = p.loanFrom;
     if (p.loanTo) extra.loanTo = p.loanTo;
@@ -477,6 +478,7 @@ export function deserializeCareer(state: string): Career {
       morale, fitness, contract,
       injured: (extra?.injured as number) ?? 0,
       marketClub: extra?.marketClub as string | undefined,
+      lastClub: extra?.lastClub as string | undefined,
       loanFrom: extra?.loanFrom as string | undefined,
       loanTo: extra?.loanTo as string | undefined,
       generated: !!extra?.generated, youth: !!extra?.youth,
@@ -703,12 +705,11 @@ function develop(c: Career): void {
     p.value = valueFor(p.rating, age, p.potential, c.season);
     if (p.wantaway) p.morale = clamp(p.morale - 1.5, 5, 99);
     // Frozen out: good players who never play sour on the club.
-    if (c.week > 10 && p.seasonApps < c.week * 0.18 && age <= 30 && p.rating >= 68) {
+    if (p.club === c.userClub && c.week > 10 && p.seasonApps < c.week * 0.18 && age <= 30 && p.rating >= 68) {
       p.morale = clamp(p.morale - 2.2, 5, 99);
       if (p.morale < 38 && !p.wantaway && Math.random() < 0.3) {
         p.wantaway = true;
-        if (p.club === c.userClub)
-          pushInbox(c, `${p.name} is fed up with not playing and wants a move. Play him, loan him, or sell him.`);
+        pushInbox(c, `${p.name} is fed up with not playing and wants a move. Play him, loan him, or sell him.`);
       }
     }
   }
@@ -1170,6 +1171,144 @@ export function simTo(c: Career, targetWeek: number): void {
 // of the deal, and can still refuse.
 const leagueRank = (l: LeagueId | "OUT") => l === "OUT" ? 3.8 : LEAGUE_TIER[l];
 let bidSeq = 5000;
+const POS_CAP: Record<Pos, number> = { G: 3, D: 11, M: 11, F: 8 };
+const POS_MIN: Record<Pos, number> = { G: 2, D: 6, M: 6, F: 3 };
+const POS_STARTERS: Record<Pos, number> = { G: 1, D: 4, M: 4, F: 2 };
+
+const FOREIGN_POWER: Record<string, number> = {
+  "Real Madrid": 5.4, Barcelona: 5.35, "Bayern Munich": 5.25, Juventus: 5.25, Inter: 5.15,
+  Milan: 5.15, PSG: 5.05, "Atlético Madrid": 4.95, Dortmund: 4.9, "AC Milan": 5.15,
+  "Man Utd": 5.35, Arsenal: 5.25, Liverpool: 5.2, Chelsea: 5.15, "Man City": 5.05,
+};
+function marketPower(name: string | undefined): number {
+  if (!name || name === "Free agent" || name === "abroad") return 3.5;
+  return FOREIGN_POWER[name] ?? 4.15;
+}
+function playerLeague(c: Career, p: MPlayer): LeagueId | "OUT" {
+  if (p.club === "MARKET" || !c.clubs[p.club]) return "OUT";
+  return (c.clubs[p.club]?.league ?? "OUT") as LeagueId | "OUT";
+}
+function playerPower(c: Career, p: MPlayer): number {
+  if (p.club === "MARKET" || !c.clubs[p.club]) {
+    if (p.marketClub === "Free agent" && p.lastClub) return Math.max(marketPower(p.lastClub), c.clubs[p.lastClub] ? clubPower(c, p.lastClub) : 3.5);
+    return marketPower(p.marketClub);
+  }
+  if (c.clubs[p.club]?.league === "OUT") return Math.max(marketPower(p.club), clubPower(c, p.club));
+  return clubPower(c, p.club);
+}
+function clubPower(c: Career, clubName: string): number {
+  const club = c.clubs[clubName];
+  if (!club || club.league === "OUT") return marketPower(clubName);
+  const table = tableOf(c, club.league);
+  const rank = Math.max(1, table.findIndex((x) => x.name === clubName) + 1);
+  const size = Math.max(1, table.length);
+  const elite = FOREIGN_POWER[clubName] ?? 0;
+  const strength = clubStrength(c, clubName);
+  const blended = LEAGUE_TIER[club.league] * 0.72 + (strength - 58) * 0.045
+    + 0.25 * (1 - (rank - 1) / size) + (CLUB_PRESTIGE[clubName] ?? 0) * 0.08;
+  return Math.max(elite, blended);
+}
+function posCount(c: Career, club: string, pos: Pos): number {
+  return squadOf(c, club).filter((p) => p.pos === pos).length;
+}
+function isStarter(c: Career, p: MPlayer): boolean {
+  if (!c.clubs[p.club]) return false;
+  const ranked = squadOf(c, p.club).filter((x) => x.pos === p.pos)
+    .sort((a, b) => b.rating - a.rating);
+  return ranked.slice(0, POS_STARTERS[p.pos]).some((x) => x.id === p.id);
+}
+function askingFee(c: Career, p: MPlayer, buyerLeague: LeagueId | "OUT"): number {
+  const age = ageOf(p, c.season);
+  let v = Math.max(0.05, p.value);
+  if (age <= 22 && p.potential >= p.rating + 5) v *= 1.18;
+  else if (age <= 25 && p.potential > p.rating) v *= 1.08;
+  if (age >= 33) v *= 0.55;
+  else if (age >= 31) v *= 0.72;
+  else if (age >= 29) v *= 0.88;
+  if (p.contract <= 1) v *= 0.62;
+  if (p.listed || p.wantaway) v *= 0.82;
+  const gap = leagueRank(playerLeague(c, p)) - leagueRank(buyerLeague);
+  if (gap > 0.4 && age < 31 && !p.listed && !p.wantaway)
+    v *= 1.22 + gap * 0.16;
+  if (p.rating >= 84 && age <= 31 && !p.listed) v *= 1.18;
+  return round2(Math.max(0.05, v));
+}
+function sellerAllows(c: Career, p: MPlayer, buyerName: string, fee: number): boolean {
+  const buyer = c.clubs[buyerName];
+  const buyLeague = (buyer?.league ?? "OUT") as LeagueId | "OUT";
+  const age = ageOf(p, c.season);
+  const sellPower = playerPower(c, p);
+  const buyPower = buyer ? clubPower(c, buyer.name) : marketPower(buyerName);
+  if (p.club === "MARKET") {
+    if (p.marketClub === "Free agent") {
+      if (sellPower >= 5.2 && buyPower < 4.9 && age < 34) return false;
+      if (sellPower - buyPower >= 1.0 && age < 33) return false;
+      if (p.rating >= 70 && age <= 31 && buyPower < 4.75) return false;
+      if (p.rating >= 76 && age <= 32 && buyPower < 5.0) return false;
+      if (p.rating >= 64 && age <= 31 && buyPower < 3.45) return false;
+      return true;
+    }
+    if (sellPower >= 4.6 && buyPower + 0.85 < sellPower && age < 32 && p.rating >= 68 && !p.listed && !p.wantaway)
+      return false;
+    if (sellPower - buyPower >= 1.2 && age < 32 && !p.listed && !p.wantaway) return false;
+    if (sellPower >= 5.05 && buyPower < 4.35 && age < 32 && !p.listed && !p.wantaway) return false;
+    if (sellPower >= 5.2 && buyPower < 4.9 && age < 34) return false;
+    return true;
+  }
+  if (!c.clubs[p.club] || c.clubs[p.club]?.league === "OUT") {
+    if (sellPower - buyPower >= 0.8 && age < 32 && !p.listed && !p.wantaway) return false;
+    return buyPower + 0.3 >= sellPower || age >= 32 || !!p.listed || !!p.wantaway;
+  }
+  const seller = c.clubs[p.club] as MClub;
+  const gap = sellPower - buyPower;
+  const ask = askingFee(c, p, buyLeague);
+  const starter = isStarter(c, p);
+  const unhappy = !!(p.listed || p.wantaway) && !(age < 33 && (p.rating >= 70 || sellPower >= 5.2));
+  const ageing = age >= 32;
+  const have = posCount(c, seller.name, p.pos);
+  if (p.pos === "G" && have <= POS_MIN.G && !p.listed) return false;
+  if (starter && have <= POS_MIN[p.pos] && !unhappy) return false;
+  const legend = p.rating >= 80 && age <= 32 && sellPower >= 4.6 && starter;
+  if (legend && gap > 0.75) return false;
+  if (legend && gap > 0.3 && fee < ask * 1.35) return false;
+  if (sellPower >= 4.4 && gap >= 1.0 && age < 31 && !unhappy && p.rating >= 68) return false;
+  if (gap >= 1.2 && age < 32 && !unhappy) return false;
+  if (p.rating >= 74 && age < 31 && gap >= 1.15 && !p.listed && !p.wantaway) return false;
+  if (sellPower >= 5.05 && buyPower < 4.35 && age < 32 && !unhappy) return false;
+  if (sellPower >= 5.2 && buyPower < 4.9 && age < 34) return false;
+  if (p.contract <= 1 && sellPower >= 4.5 && gap >= 0.9 && age < 32 && !unhappy && p.rating >= 72) return false;
+  if (starter && !ageing && !unhappy && (p.rating >= 70 || sellPower >= 4.5)) {
+    if (gap >= 1.05) return false;
+    if (gap >= 0.65 && fee < ask * 1.12) return false;
+  }
+  if (!unhappy && !ageing && fee < ask * 0.7) return false;
+  return true;
+}
+function buyerCanAdd(c: Career, club: MClub, pos: Pos): boolean {
+  return posCount(c, club.name, pos) < POS_CAP[pos];
+}
+function playerAcceptsMove(c: Career, p: MPlayer, buyer: MClub): boolean {
+  const age = ageOf(p, c.season);
+  const from = playerPower(c, p);
+  const to = clubPower(c, buyer.name);
+  const settled = !(p.listed || p.wantaway) || (age < 33 && (p.rating >= 70 || from >= 5.2));
+  if (p.rating >= 74 && age <= 31 && to + 0.85 < from && settled) return false;
+  if (p.rating >= 80 && age <= 32 && to + 0.4 < from && Math.random() < 0.85) return false;
+  if (from >= 4.7 && to + 1.05 < from && age <= 31 && settled) return false;
+  if (from >= 5.2 && to < 4.9 && age < 34) return false;
+  return true;
+}
+function needyPos(c: Career, club: MClub): Pos {
+  const squad = squadOf(c, club.name);
+  const counts: Record<Pos, number> = { G: 0, D: 0, M: 0, F: 0 };
+  for (const p of squad) counts[p.pos]++;
+  const short = (["G", "D", "M", "F"] as Pos[])
+    .filter((pos) => counts[pos] < POS_MIN[pos] && counts[pos] < POS_CAP[pos]);
+  if (short.length) return short[irnd(0, short.length - 1)] as Pos;
+  const weakest = [...squad].sort((a, b) => a.rating - b.rating)[0];
+  const pos = weakest?.pos ?? "M";
+  return counts[pos] < POS_CAP[pos] ? pos : (["D", "M", "F", "G"] as Pos[]).find((x) => counts[x] < POS_CAP[x]) ?? "M";
+}
 
 export function placeBid(c: Career, playerId: string, fee: number, wage: number, years: number): string {
   const p = c.players[playerId];
@@ -1253,17 +1392,20 @@ function resolveBids(c: Career): void {
       continue;
     }
     if (bid.kind === "transfer") {
-      const ratio = bid.fee / Math.max(0.05, p.value);
+      const buyerLeague = buyer.league as LeagueId;
+      const ask = askingFee(c, p, buyerLeague);
+      const ratio = bid.fee / Math.max(0.05, ask);
       const acceptP = clamp(0.1 + (ratio - 0.8) * 0.95 + (p.wantaway ? 0.3 : 0) + (p.listed ? 0.3 : 0)
         + (p.contract <= 1 ? 0.18 : 0), 0.02, 0.97);
       const seller = p.club === "MARKET" ? (p.marketClub ?? "His club") : p.club;
-      if (Math.random() > acceptP) {
-        if (ratio >= 0.62 && Math.random() < 0.75) {
-          const counterFee = round2(Math.max(bid.fee * 1.12, p.value * rnd(1.05, 1.3)));
+      const allowed = sellerAllows(c, p, c.userClub, bid.fee);
+      if (!allowed || Math.random() > acceptP) {
+        if (allowed && ratio >= 0.62 && Math.random() < 0.75) {
+          const counterFee = round2(Math.max(bid.fee * 1.12, ask * rnd(1.05, 1.3)));
           pushInbox(c, `${seller} counter on ${p.name}: they want ${money(counterFee)} (you bid ${money(bid.fee)}). Accept the counter and terms are agreed next week, or walk away.`,
             undefined, { bidId: bid.id, playerId: p.id, fee: counterFee, wage: bid.wage, years: bid.years });
         } else {
-          pushInbox(c, `${seller} reject ${money(bid.fee)} for ${p.name}. They value him nearer ${money(p.value * 1.2)}.`);
+          pushInbox(c, `${seller} reject ${money(bid.fee)} for ${p.name}. They value him nearer ${money(ask)}.`);
         }
         continue;
       }
@@ -1313,8 +1455,22 @@ export function aiListPlayers(c: Career): void {
     if (club.league === "OUT" || club.name === c.userClub) continue;
     const squad = squadOf(c, club.name).sort((a, b) => a.rating - b.rating);
     const fringe = squad.slice(0, 9);
+    for (const pos of ["G", "D", "M", "F"] as Pos[]) {
+      const group = squad.filter((p) => p.pos === pos).sort((a, b) => a.rating - b.rating);
+      while (group.length > POS_CAP[pos]) {
+        const extra = group.shift();
+        if (!extra || isStarter(c, extra)) break;
+        extra.listed = true;
+        extra.listReason = "Surplus to requirements";
+      }
+    }
     for (const p of fringe) {
-      const chance = p.contract <= 1 ? 0.4 : p.wantaway ? 0.6 : 0.16;
+      const age = ageOf(p, c.season);
+      const starter = isStarter(c, p);
+      const have = posCount(c, club.name, p.pos);
+      if (starter && !p.wantaway && age < 32 && (p.contract > 1 || p.rating >= 72)) continue;
+      if (have <= POS_MIN[p.pos] && !p.wantaway && p.contract > 1) continue;
+      const chance = p.contract <= 1 ? 0.4 : p.wantaway ? 0.6 : age >= 32 ? 0.28 : 0.16;
       if (Math.random() < chance) {
         p.listed = true;
         p.listReason = p.contract <= 1 ? "Contract running down"
@@ -1336,12 +1492,18 @@ export function listPlayer(c: Career, playerId: string): string {
     `${p.name} is on the transfer list. No takers yet.`;
 }
 function makeOffer(c: Career, p: MPlayer): void {
-  const foreign = Math.random() < 0.35;
+  const age = ageOf(p, c.season);
+  const sellerPower = clubPower(c, c.userClub);
+  const dropOk = !!(p.listed || p.wantaway || p.contract <= 1 || age >= 32);
+  const foreign = Math.random() < 0.35 && (p.rating >= 78 || dropOk);
   const suitors = Object.values(c.clubs).filter((x) => x.league !== "OUT" && x.name !== c.userClub
-    && x.balance > p.value * 0.7);
+    && x.balance > p.value * 0.7 && buyerCanAdd(c, x, p.pos)
+    && (dropOk || clubPower(c, x.name) + 1.05 >= sellerPower));
   const from = foreign || !suitors.length ? ["Real Madrid","Barcelona","Bayern Munich","PSG","Juventus","Inter","Dortmund","Atlético Madrid"][irnd(0, 7)] as string
     : (suitors[irnd(0, suitors.length - 1)] as MClub).name;
-  const fee = round2(p.value * rnd(0.85, 1.45));
+  const buyerLeague = (c.clubs[from]?.league ?? "OUT") as LeagueId | "OUT";
+  const ask = askingFee(c, p, buyerLeague);
+  const fee = round2(ask * (p.listed || p.wantaway ? rnd(0.82, 1.12) : rnd(0.95, 1.4)));
   pushInbox(c, `${from} offer ${money(fee)} for ${p.name} (valued ${money(p.value)}).`,
     { playerId: p.id, from, fee });
 }
@@ -1389,43 +1551,87 @@ export function recallLoan(c: Career, playerId: string): string {
   return `${p.name} recalled from his loan.`;
 }
 
+function releaseSurplusKeepers(c: Career): void {
+  for (const club of Object.values(c.clubs)) {
+    if (club.league === "OUT" || club.name === c.userClub) continue;
+    const keepers = squadOf(c, club.name).filter((p) => p.pos === "G")
+      .sort((a, b) => b.rating - a.rating);
+    for (const extra of keepers.slice(3)) {
+      extra.lastClub = extra.club;
+      extra.marketClub = "Free agent";
+      extra.club = "MARKET";
+      extra.contract = 0;
+      extra.listed = false;
+    }
+  }
+  invalidateSquads();
+}
+
 function aiTransfers(c: Career, label: string): void {
+  invalidateSquads();
+  releaseSurplusKeepers(c);
   const deals: string[] = [];
   const clubs = shuffle(Object.values(c.clubs).filter((x) => x.league !== "OUT" && x.name !== c.userClub));
   for (const club of clubs) {
-    if (Math.random() > 0.55) continue;
-    const squad = squadOf(c, club.name);
-    const weakest = [...squad].sort((a, b) => a.rating - b.rating)[0];
-    const targetPos = weakest?.pos ?? "M";
-    const pool = Object.values(c.players).filter((p) =>
-      p.pos === targetPos && p.club !== club.name && p.club !== c.userClub && !p.loanTo
-      && p.value < club.balance * 0.75 && p.rating > (weakest?.rating ?? 55) + 1
-      && (p.club === "MARKET" || (c.clubs[p.club] && Math.random() < 0.6)));
+    if (Math.random() > 0.58) continue;
+    if (!buyerCanAdd(c, club, "G") && !buyerCanAdd(c, club, "D") && !buyerCanAdd(c, club, "M") && !buyerCanAdd(c, club, "F"))
+      continue;
+    const targetPos = needyPos(c, club);
+    if (!buyerCanAdd(c, club, targetPos)) continue;
+    const incumbents = squadOf(c, club.name).filter((p) => p.pos === targetPos)
+      .sort((a, b) => b.rating - a.rating);
+    const bar = incumbents[Math.min(POS_STARTERS[targetPos] - 1, Math.max(0, incumbents.length - 1))]?.rating ?? 55;
+    const buyPower = clubPower(c, club.name);
+    const pool = Object.values(c.players).filter((p) => {
+      if (p.pos !== targetPos || p.club === club.name || p.club === c.userClub || p.loanTo) return false;
+      if (p.rating < bar - 1 && !(p.listed || p.wantaway || ageOf(p, c.season) <= 21)) return false;
+      const ask = askingFee(c, p, club.league);
+      if (ask > club.balance * 0.78) return false;
+      if (p.club === "MARKET" || !c.clubs[p.club] || c.clubs[p.club]?.league === "OUT")
+        return p.rating >= 58 && sellerAllows(c, p, club.name, ask) && playerAcceptsMove(c, p, club);
+      const sellPower = playerPower(c, p);
+      const age = ageOf(p, c.season);
+      const settled = !(p.listed || p.wantaway) || (age < 33 && (p.rating >= 70 || sellPower >= 5.2));
+      if (sellPower >= buyPower + 0.85 && age < 32 && settled) return false;
+      if (sellPower >= 5.05 && buyPower < 4.35 && age < 32 && settled) return false;
+      if (sellPower >= 5.2 && buyPower < 4.9 && age < 34) return false;
+      if (Math.random() > 0.62) return false;
+      return sellerAllows(c, p, club.name, ask) && playerAcceptsMove(c, p, club);
+    });
     if (!pool.length) continue;
-    const target = pool.sort((a, b) => b.rating - a.rating)[irnd(0, Math.min(4, pool.length - 1))] as MPlayer;
-    const fee = round2(target.value * rnd(0.9, 1.3));
-    if (fee > club.balance) continue;
+    const ranked = pool.sort((a, b) => {
+      const bargain = (x: MPlayer) => (x.listed || x.wantaway || ageOf(x, c.season) >= 32 ? 4 : 0)
+        + (ageOf(x, c.season) <= 22 && x.potential >= x.rating + 6 ? 3 : 0);
+      return (b.rating + bargain(b) + (clubPower(c, b.club === "MARKET" ? "" : b.club) <= buyPower + 0.3 ? 1 : 0))
+        - (a.rating + bargain(a) + (clubPower(c, a.club === "MARKET" ? "" : a.club) <= buyPower + 0.3 ? 1 : 0));
+    });
+    const target = ranked[irnd(0, Math.min(4, ranked.length - 1))] as MPlayer;
+    const ask = askingFee(c, target, club.league);
+    const fee = round2(ask * (target.listed || target.wantaway || ageOf(target, c.season) >= 32 ? rnd(0.78, 1.05) : rnd(0.96, 1.28)));
+    if (fee > club.balance || !sellerAllows(c, target, club.name, fee) || !playerAcceptsMove(c, target, club)) continue;
     const from = target.club === "MARKET" ? (target.marketClub ?? "abroad") : target.club;
     if (c.clubs[target.club]) (c.clubs[target.club] as MClub).balance = round2((c.clubs[target.club] as MClub).balance + fee);
     club.balance = round2(club.balance - fee);
-    target.club = club.name; target.marketClub = undefined;
+    target.club = club.name; target.marketClub = undefined; target.lastClub = undefined;
     target.wage = wageFor(target.rating, club.league, c.season);
     target.contract = irnd(3, 5); target.wantaway = false; target.listed = false;
     deals.push(`${club.name} sign ${target.name} from ${from} (${money(fee)})`);
-    if (deals.length >= 14) break;
+    invalidateSquads();
+    if (deals.length >= 16) break;
   }
-  // Foreign clubs poach from England; wantaway stars attract bids.
+  // Foreign giants bid for stars; fees stay in line with the asking curve.
   const poachable = Object.values(c.players).filter((p) =>
-    c.clubs[p.club] && p.rating >= 80 && Math.random() < 0.05);
+    c.clubs[p.club] && p.club !== c.userClub && p.rating >= 82 && Math.random() < 0.045);
   for (const p of poachable.slice(0, 3)) {
-    if (p.club === c.userClub) { makeOffer(c, p); continue; }
-    const fee = round2(p.value * rnd(1.0, 1.5));
-    (c.clubs[p.club] as MClub).balance = round2((c.clubs[p.club] as MClub).balance + fee);
-    deals.push(`${p.name} leaves ${p.club} for abroad (${money(fee)})`);
-    p.marketClub = ["Real Madrid","Barcelona","Bayern Munich","PSG","Juventus"][irnd(0, 4)];
+    const dest = ["Real Madrid","Barcelona","Bayern Munich","PSG","Juventus"][irnd(0, 4)] as string;
+    const fee = askingFee(c, p, "OUT");
+    if (!sellerAllows(c, p, dest, fee * 1.15) && !(p.listed || p.wantaway || ageOf(p, c.season) >= 32)) continue;
+    const paid = round2(fee * rnd(1.12, 1.45));
+    (c.clubs[p.club] as MClub).balance = round2((c.clubs[p.club] as MClub).balance + paid);
+    deals.push(`${p.name} leaves ${p.club} for ${dest} (${money(paid)})`);
+    p.marketClub = dest;
     p.club = "MARKET";
   }
-  // Offers for your best / listed / wantaway players.
   const yours = squadOf(c, c.userClub).filter((p) => p.listed || p.wantaway || p.rating >= 82);
   for (const p of shuffle(yours).slice(0, 2)) if (Math.random() < 0.7) makeOffer(c, p);
   invalidateSquads();
@@ -1625,12 +1831,12 @@ export function startNextSeason(c: Career): string {
     p.listed = false; p.listReason = undefined;
     if (c.clubs[p.club] && c.clubs[p.club]?.league !== "OUT") {
       // AI clubs renew most expiring deals rather than lose squads.
-      if (p.contract <= 1 && p.club !== c.userClub && Math.random() < 0.72)
+      if (p.contract <= 1 && p.club !== c.userClub && (p.rating >= 68 || isStarter(c, p) || Math.random() < 0.72))
         p.contract = irnd(2, 4);
       p.contract--;
       if (p.contract <= 0) {
         if (p.club === c.userClub) pushInbox(c, `${p.name}'s contract has expired and he has left on a free.`);
-        p.marketClub = "Free agent"; p.club = "MARKET"; p.contract = 0;
+        p.lastClub = p.club; p.marketClub = "Free agent"; p.club = "MARKET"; p.contract = 0;
       } else if (p.contract === 1 && p.club === c.userClub) {
         pushInbox(c, `${p.name} has one year left on his contract. Renew him or risk losing him for nothing.`);
       }

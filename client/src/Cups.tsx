@@ -6,6 +6,7 @@ import * as M from "./career";
 import type { Career } from "./career";
 import * as C from "./cups";
 import { ClubBadge, ClubTag } from "./Badge";
+import { LeagueBadge } from "./Crest";
 
 function TieCard(props: { tie: C.CupTie; mine: boolean }) {
   const { tie, mine } = props;
@@ -80,8 +81,9 @@ export function CupsTab(props: { career: Career; act: (fn: (c: Career) => string
               <span className="cup-v">v</span>
               <div className="cup-side"><ClubBadge club={next.tie.a} size={44} /><b>{next.tie.a}</b></div>
             </div>
-            <p className="mt-2 text-center text-sm font-semibold">
-              {next.tie.n ? "Neutral venue" : next.tie.h === c.userClub ? "At home" : "Away"} · {M.LEAGUE_NAMES[(c.clubs[outlook?.opponent ?? ""]?.league ?? "CH") as M.LeagueId]}
+            <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm font-semibold">
+              <LeagueBadge league={(c.clubs[outlook?.opponent ?? ""]?.league ?? "CH") as string} size={15} />
+              <span>{next.tie.n ? "Neutral venue" : next.tie.h === c.userClub ? "At home" : "Away"} · {M.LEAGUE_NAMES[(c.clubs[outlook?.opponent ?? ""]?.league ?? "CH") as M.LeagueId]}</span>
             </p>
             {outlook && (
               <>

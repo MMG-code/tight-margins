@@ -491,6 +491,75 @@ button.ticket:active {
 .rating-sub { display: block; margin: 2px 0 4px; font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
 .club-tile { min-height: 54px; }
 
+/* Real crests sit on a small light plate so navy and black badges
+   stay readable on the obsidian broadcast background. */
+.crest-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.96), rgba(232, 238, 248, 0.88) 70%, rgba(255, 255, 255, 0.55) 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  line-height: 0;
+}
+.club-crest {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.league-badge-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  padding: 1px;
+}
+.league-badge {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+.league-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.club-facts {
+  margin: 2px 0 0;
+  max-width: 42rem;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--dim);
+}
+.club-facts.compact {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+}
+.club-facts-more {
+  display: block;
+  color: var(--text);
+  font-weight: 700;
+}
+
 .tactics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tactics-grid .chip { width: 100%; justify-content: center; padding-left: 4px; padding-right: 4px; font-size: 13px; }
 

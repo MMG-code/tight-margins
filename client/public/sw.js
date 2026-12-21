@@ -2,7 +2,7 @@
 // Runtime cache-first for same-origin GETs (hashed assets are immutable);
 // navigations fall back to the cached shell when the network is gone.
 // Bump VERSION to drop old caches on a breaking deploy.
-const VERSION = "tm-v5";
+const VERSION = "tm-v6";
 const CACHE = `tight-margins-${VERSION}`;
 
 self.addEventListener("install", (event) => {

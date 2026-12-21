@@ -3,6 +3,7 @@
 // projection. All maths lives in finance.ts.
 import "./finance.css";
 import { ClubBadge } from "./Badge";
+import { ClubFacts, LeagueBadge } from "./Crest";
 import { financeView, type FinanceView } from "./finance";
 import { money as gameMoney, seasonLabel, LEAGUE_NAMES } from "./career";
 import type { Career } from "./career";
@@ -103,7 +104,11 @@ export function FinanceTab(props: { career: Career }) {
           <ClubBadge club={c.userClub} size={44} />
           <div className="min-w-0 flex-1">
             <p className="headline text-2xl">{c.userClub}</p>
-            <p className="text-sm font-semibold text-[var(--dim)]">{LEAGUE_NAMES[v.league]} {seasonLabel(c.season)}</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-[var(--dim)]">
+              <LeagueBadge league={v.league} size={15} />
+              <span>{LEAGUE_NAMES[v.league]} {seasonLabel(c.season)}</span>
+            </p>
+            <ClubFacts club={c.userClub} />
           </div>
           <span className={`tag ${tagCls}`}>{label}</span>
         </div>
