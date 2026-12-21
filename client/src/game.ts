@@ -85,8 +85,9 @@ export const LEAGUE_LABEL: Record<League, string> = {
   PT: "Liga Portugal",
   TR: "Süper Lig",
   BE: "Belgian Pro League",
+  EK: "Polish Ekstraklasa",
 };
-export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE"];
+export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "EK"];
 
 export interface EraPack {
   id: string;
@@ -208,7 +209,7 @@ indexPlayers(DATA.players);
 // League live in a second file that loads on demand. DATA.players stays
 // core-only (the Long Haul reads it); duel and Draft Cup use allPlayers().
 export const CORE_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
-export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE"];
+export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "EK"];
 export const needsExtra = (leagues: readonly League[]) => leagues.some((l) => EXTRA_LEAGUES.includes(l));
 /** League-pack manifest: every league is an attachable pack (base or
  *  future add-on). All packs are enabled in this build — no paywall.
@@ -235,23 +236,41 @@ export function loadExtraLeagues(): Promise<void> {
   extraPromise ??= Promise.all([
     import("./data/players-extra.json"),
     import("./data/players-lower.json"),
-  ]).then(([extraMod, lowerMod]) => {
+    import("./data/players-extra3.json"),
+  ]).then(([extraMod, lowerMod, extra3Mod]) => {
     const extra = [
       ...(extraMod.default as unknown as { players: PlayerRec[] }).players,
       ...(lowerMod.default as unknown as { players: PlayerRec[] }).players,
+      ...(extra3Mod.default as unknown as { players: PlayerRec[] }).players,
     ];
     const merged: PlayerRec[] = DATA.players.slice();
     const at = new Map(merged.map((p, i) => [p.i, i]));
     for (const rec of extra) {
       const i = at.get(rec.i);
       if (i === undefined) {
+        at.set(rec.i, merged.length);
         merged.push(rec);
         PLAYERS.set(rec.i, rec);
       } else {
         // Same player in both files: build a new merged record and leave
         // the core object alone (the Long Haul holds references to it).
+        // Season rows union; values merge too — the existing record wins
+        // per year, the incoming chunk fills gaps (a player known from
+        // the big five may only have a modelled value for his Polish
+        // seasons, and dropping it left those pool rows priceless).
         const core = merged[i]!;
-        const both: PlayerRec = { ...core, s: { ...core.s, ...rec.s } };
+        const v = { ...rec.v, ...core.v };
+        const e = [...new Set([
+          ...(core.e ?? []),
+          ...(rec.e ?? []).filter((y) => core.v[String(y)] == null),
+        ])].sort((a, b) => a - b);
+        const both: PlayerRec = {
+          ...core,
+          s: { ...core.s, ...rec.s },
+          v,
+          ...(e.length ? { e } : {}),
+          lv: Math.max(core.lv, rec.lv),
+        };
         merged[i] = both;
         PLAYERS.set(rec.i, both);
       }

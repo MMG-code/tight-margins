@@ -236,6 +236,24 @@
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
    "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "EK",
+   "name": "Polish Ekstraklasa",
+   "country": "Poland",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra3.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 1874,
+   "playerSeasons": 6484,
+   "chunkBytes": 1044312,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
   }
  ]
 }

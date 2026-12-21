@@ -61,7 +61,7 @@ EXTRA_STATS = ["total_scoring_att", "saves", "total_tackle",
 SEASONS = list(range(1992, 2026))          # 1992/93 .. 2025/26
 EUR_GBP = 0.85
 MIN_APPS = 5
-LEAGUES = ["PL", "ES", "DE", "IT", "FR", "CH", "NL", "SC", "PT", "TR", "BE"]
+LEAGUES = ["PL", "ES", "DE", "IT", "FR", "CH", "NL", "SC", "PT", "TR", "BE", "EK"]
 CORE = LEAGUES[:5]
 EXTRA = LEAGUES[5:]
 
@@ -190,7 +190,7 @@ def clean_club(name):
 # real Transfermarkt values for 2004-2007 (the "backtest" line printed by the
 # build). Round 1 (old multipliers) left the model 1.4x-4.4x too high.
 LEAGUE_VALUE_MULT = {"PL": 0.71, "ES": 0.43, "DE": 0.41, "IT": 0.45, "FR": 0.30,
-                     "CH": 0.095, "NL": 0.156, "SC": 0.07, "PT": 0.134, "TR": 0.23, "BE": 0.137}
+                     "CH": 0.095, "NL": 0.156, "SC": 0.07, "PT": 0.134, "TR": 0.23, "BE": 0.137, "EK": 0.085}
 
 POS_BUCKET = {"Goalkeeper": "G", "Defender": "D", "Midfield": "M", "Attack": "F"}
 
@@ -340,7 +340,7 @@ def main():
     # also the only source for 2025/26 outside the PL (performances
     # apps are blank that season)
     COMP_LEAGUE = {"GB1": "PL", "ES1": "ES", "L1": "DE", "IT1": "IT", "FR1": "FR",
-                   "GB2": "CH", "NL1": "NL", "SC1": "SC", "PO1": "PT", "TR1": "TR", "BE1": "BE"}
+                   "GB2": "CH", "NL1": "NL", "SC1": "SC", "PO1": "PT", "TR1": "TR", "BE1": "BE", "PL1": "EK"}
     minutes, app2025 = {}, {}
     for a in rows("appearances"):
         if a["competition_id"] not in COMP_LEAGUE:

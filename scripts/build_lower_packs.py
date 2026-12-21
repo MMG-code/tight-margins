@@ -72,6 +72,10 @@ with open(os.path.join(ROOT, "players-lower.json"), "w", encoding="utf-8") as fh
 
 # ---- manifest: every league as an attachable pack, all enabled now
 core, extra = load("players.json"), load("players-extra.json")
+# Supplement chunks are optional so packs can land in any order:
+# players-extra2.json = Greek (PR #24), players-extra3.json = Polish.
+supplements = [load(n) for n in ("players-extra2.json", "players-extra3.json")
+               if os.path.exists(os.path.join(ROOT, n))]
 def counts(data):
     c, yrs, ids = collections.Counter(), collections.defaultdict(set), collections.defaultdict(set)
     for p in data["players"]:
@@ -87,12 +91,15 @@ meta = {
  "NL": ("Eredivisie","Netherlands",1,"addon"), "SC": ("Scottish Premiership","Scotland",1,"addon"),
  "PT": ("Liga Portugal","Portugal",1,"addon"), "TR": ("Süper Lig","Türkiye",1,"addon"),
  "BE": ("Belgian Pro League","Belgium",1,"addon"),
+ "GR": ("Greek Super League","Greece",1,"addon"),
+ "EK": ("Polish Ekstraklasa","Poland",1,"addon"),
 }
 chunk = {**{k: "players.json" for k in ("PL","ES","DE","IT","FR")},
          **{k: "players-extra.json" for k in ("CH","NL","SC","PT","TR","BE")},
-         "L1": "players-lower.json", "L2": "players-lower.json"}
+         "L1": "players-lower.json", "L2": "players-lower.json",
+         "GR": "players-extra2.json", "EK": "players-extra3.json"}
 packs = []
-for data in (core, extra, out):
+for data in (core, extra, out, *supplements):
     c, yrs, ids = counts(data)
     for lg, n in c.items():
         name, country, tier, kind = meta[lg]
