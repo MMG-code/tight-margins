@@ -965,7 +965,6 @@ export function advanceLiveMatch(c: Career, minutes = 15): string {
           text: `${lm.minute}' ${GOAL_LINES[irnd(0, GOAL_LINES.length - 1)]?.(scorer.name)} ${lm.home} ${lm.hg}-${lm.ag} ${lm.away}.` });
       }
     } else if (chanceRoll(xgUser)) {
-      userChances++;
       const p = pickScorer(userPlayers, lm.energy);
       if (p) lm.events.push({ minute: lm.minute, kind: "chance", side: "user",
         text: `${lm.minute}' ${CHANCE_LINES[irnd(0, CHANCE_LINES.length - 1)]?.(p.name)}` });
@@ -981,7 +980,6 @@ export function advanceLiveMatch(c: Career, minutes = 15): string {
           text: `${lm.minute}' ${GOAL_LINES[irnd(0, GOAL_LINES.length - 1)]?.(scorer.name)} ${lm.home} ${lm.hg}-${lm.ag} ${lm.away}.` });
       }
     } else if (chanceRoll(xgOpp)) {
-      oppChances++;
       const p = pickScorer(oppPlayers, lm.energy);
       if (p) lm.events.push({ minute: lm.minute, kind: "chance", side: "opp",
         text: `${lm.minute}' ${CHANCE_LINES[irnd(0, CHANCE_LINES.length - 1)]?.(p.name)}` });
@@ -1012,13 +1010,22 @@ export function advanceLiveMatch(c: Career, minutes = 15): string {
         text: `Half-time: ${lm.home} ${lm.hg}-${lm.ag} ${lm.away}.` });
   }
   if (lm.minute >= 90) return finishLiveMatch(c);
-  const tired = lm.userXI.filter((id) => (lm.energy[id] ?? 80) < 62)
-    .map((id) => c.players[id]?.name).filter(Boolean);
-  const mood = userChances > oppChances + 1 ? "You're on top — keep the pressure on."
-    : oppChances > userChances + 1 ? "You're being pushed back. Fresh legs or a shape change?"
-    : "Evenly poised.";
-  lm.events.push({ minute: lm.minute, kind: "info",
-    text: `${lm.minute}' ${mood}${tired.length ? ` Running low: ${tired.join(", ")}.` : ""}` });
+  // A mood line for each phase. Stepping minute by minute adds one only at the quarter hours,
+  // so the feed does not fill with the same remark.
+  if (minutes >= 5 || lm.minute % 15 === 0) {
+    const since = lm.minute - 15;
+    for (const e of lm.events) {
+      if (e.kind !== "chance" || e.minute <= since) continue;
+      if (e.side === "user") userChances++; else oppChances++;
+    }
+    const tired = lm.userXI.filter((id) => (lm.energy[id] ?? 80) < 62)
+      .map((id) => c.players[id]?.name).filter(Boolean);
+    const mood = userChances > oppChances + 1 ? "You're on top — keep the pressure on."
+      : oppChances > userChances + 1 ? "You're being pushed back. Fresh legs or a shape change?"
+      : "Evenly poised.";
+    lm.events.push({ minute: lm.minute, kind: "info",
+      text: `${lm.minute}' ${mood}${tired.length ? ` Running low: ${tired.join(", ")}.` : ""}` });
+  }
   return `${lm.minute}' ${lm.home} ${lm.hg}-${lm.ag} ${lm.away}`;
 }
 

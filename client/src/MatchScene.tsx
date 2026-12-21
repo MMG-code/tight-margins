@@ -6,6 +6,8 @@ import { ClubBadge, clubStyle } from "./Badge";
 import { crowdEnabled, play, setCrowd, setCrowdEnabled, startCrowd, stopCrowd } from "./sound";
 import { ART } from "./art";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
+import { START, ballAt, balanceOf, hashStr, nextPlay, place, rng, shapeOf, shotTarget } from "./matchmotion";
+import type { PlayState, Script, Side, Spot } from "./matchmotion";
 import "./match.css";
 
 type Act = (fn: (c: Career) => string | void) => void;
@@ -61,12 +63,12 @@ export interface SceneEv { key: number; kind: "goal" | "roar"; side: "home" | "a
 export function StadiumScene(props: {
   home: string; away: string; attendance: number; volume: number;
   ev: SceneEv | null; quiet: boolean; ribbon?: { text: string; sub?: string; tone: "good" | "bad" | "neutral" } | null;
-  art?: string;
+  art?: string; compact?: boolean;
 }) {
   const art = props.art ?? ART.hero;
   const pulse = props.ev ? ` ev-${props.ev.kind}-${props.ev.side}` : "";
   return (
-    <div className={`ms-stage${pulse}${props.quiet && !props.ev ? " quiet" : ""}`}>
+    <div className={`ms-stage${pulse}${props.quiet && !props.ev ? " quiet" : ""}${props.compact ? " compact" : ""}`}>
       <div className="ms-photo" role="img" aria-label={`${props.home} ground, ${fmtNum(props.attendance)} in attendance`}>
         <img src={art} alt="" className="ms-photo-img" />
         <div className="ms-photo-scrim" />
@@ -113,11 +115,13 @@ function Digit(props: { n: number }) {
 
 export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: number; userClub: string; ft: boolean }) {
   const { lm } = props;
-  const side = (club: string, mine: boolean, align: "left" | "right") => (
-    <div className={`flex min-w-0 flex-1 flex-col items-center gap-1 text-center ${align === "left" ? "" : ""}`}>
-      <ClubBadge club={club} size={44} className="drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]" />
-      <p className="headline w-full truncate text-lg leading-5 text-[#fffdf4]">{club}</p>
-      {mine && <span className="tag bg-[var(--mustard)] text-[var(--on-gold)]">You</span>}
+  const side = (club: string, mine: boolean, right: boolean) => (
+    <div className={`ms-bug-side${right ? " right" : ""}`}>
+      <ClubBadge club={club} size={30} />
+      <div className="min-w-0">
+        <p className="ms-bug-name">{club}</p>
+        {mine && <span className="ms-bug-you">You</span>}
+      </div>
     </div>
   );
   const pips = [0, 1, 2, 3, 4, 5].map((i) => {
@@ -126,24 +130,22 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
     return <span key={i} className={`ms-pip ${done ? "on" : cur ? "cur" : ""}`} />;
   });
   return (
-    <div className="masthead p-3 text-center">
-      <p className="text-xs font-bold uppercase tracking-widest opacity-80">
+    <div className="ms-bug">
+      <p className="ms-bug-comp">
         {lm.cup ? lm.cup.label : `${M.LEAGUE_NAMES[props.league]} · Matchweek ${props.week + 1}`}
       </p>
-      <div className="mt-2 flex items-start gap-1">
-        {side(lm.home, lm.userHome, "left")}
-        <div className="flex shrink-0 flex-col items-center px-1 pt-1" style={{ minWidth: 112 }}>
-          <p className="flex items-center gap-2" aria-label={`Score ${lm.hg} ${lm.ag}`}>
-            <Digit n={lm.hg} /><span className="ms-score opacity-60">–</span><Digit n={lm.ag} />
-          </p>
-          <p className="ms-minute mt-1 inline-block rounded-full bg-[var(--gold)] px-2 font-condensed text-lg font-extrabold leading-6 text-[var(--on-gold)]">
-            {Math.min(90, lm.minute)}&prime;
-          </p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-[var(--mustard)]">{phaseLabel(lm.minute, props.ft)}</p>
-        </div>
-        {side(lm.away, !lm.userHome, "right")}
+      <div className="ms-bug-row">
+        {side(lm.home, lm.userHome, false)}
+        <p className="ms-bug-score" aria-label={`Score ${lm.hg} ${lm.ag}`}>
+          <Digit n={lm.hg} /><span className="ms-score dash">–</span><Digit n={lm.ag} />
+        </p>
+        {side(lm.away, !lm.userHome, true)}
       </div>
-      <div className="mt-2 flex gap-1" aria-hidden>{pips}</div>
+      <div className="ms-bug-clock">
+        <span className="ms-minute ms-clock">{Math.min(90, lm.minute)}&prime;</span>
+        <span className="ms-bug-phase">{phaseLabel(lm.minute, props.ft)}</span>
+        <span className="ms-bug-pips" aria-hidden>{pips}</span>
+      </div>
     </div>
   );
 }
@@ -214,44 +216,116 @@ export function EventFeed(props: { events: LiveEvent[] }) {
 
 type SwapState = "selected" | "target" | "dim" | null;
 
-function slotCoords(slots: Pos[], formation: string): { x: number; y: number }[] {
-  const idx = (p: Pos) => slots.map((s, i) => (s === p ? i : -1)).filter((i) => i >= 0);
-  const out: { x: number; y: number }[] = new Array(slots.length);
-  const line = (ids: number[], y: number) => ids.forEach((id, i) => { out[id] = { x: ((i + 1) / (ids.length + 1)) * 100, y }; });
-  line(idx("G"), 88);
-  line(idx("D"), 68);
-  const mids = idx("M");
-  if (formation === "4-2-3-1" && mids.length === 5) { line(mids.slice(0, 2), 50); line(mids.slice(2), 34); }
-  else line(mids, 44);
-  line(idx("F"), formation === "4-2-3-1" ? 15 : 17);
-  return out;
-}
+export interface PitchBanner { text: string; sub?: string; tone: "good" | "bad" | "neutral" }
 
-function ballSpot(lm: LiveMatch): { x: number; y: number } {
-  if (lm.minute === 0) return { x: 50, y: 50 };
-  const last = lm.events[lm.events.length - 1];
-  const jitter = 30 + ((lm.minute * 37 + lm.hg * 11) % 41);
-  if (last && last.minute >= lm.minute - 1 && (last.kind === "goal" || last.kind === "chance"))
-    return { x: jitter, y: last.side === "user" ? (last.kind === "goal" ? 6 : 13) : (last.kind === "goal" ? 95 : 87) };
-  let bal = 0;
-  for (const e of lm.events) if (e.minute > lm.minute - 16 && e.kind === "chance") bal += e.side === "user" ? 1 : -1;
-  return { x: jitter, y: Math.max(26, Math.min(74, 50 - bal * 10)) };
-}
+/** How long the viewer lingers on a shot or a goal, in ms. */
+const SHOT_MS = 1500, GOAL_MS = 2800, RESTART_MS = 1700, TICK_MS = 700;
 
-export function PitchView(props: {
-  career: Career; lm: LiveMatch; xi: MPlayer[]; selectedId: string | null; selectedOnPitch: boolean;
-  canSub: boolean; onTap: (p: MPlayer, onPitch: boolean) => void;
+function MatchPitch(props: {
+  career: Career; lm: LiveMatch; xi: MPlayer[]; opp: MPlayer[]; selectedId: string | null; selectedOnPitch: boolean;
+  canSub: boolean; onTap: (p: MPlayer, onPitch: boolean) => void; live: boolean; banner: PitchBanner | null;
 }) {
   const { career: c, lm } = props;
   const st = clubStyle(c.userClub);
-  const coords = useMemo(() => slotCoords(M.formationSlots(c.formation), c.formation), [c.formation]);
-  const ball = ballSpot(lm);
-  const last = [...lm.events].reverse().find((e) => e.kind !== "info");
-  const hlId = last && last.side === "user" && last.minute >= lm.minute - 1 && last.kind !== "sub"
-    ? props.xi.find((p) => last.text.includes(p.name))?.id : undefined;
+  const oppClub = lm.userHome ? lm.away : lm.home;
+  const ost = clubStyle(oppClub);
+  const userSlots = useMemo(() => M.formationSlots(c.formation), [c.formation]);
+  const oppSlots = useMemo(() => props.opp.map((p) => p.pos), [props.opp]);
+  const userShape = useMemo(() => shapeOf(userSlots), [userSlots]);
+  const oppShape = useMemo(() => shapeOf(oppSlots), [oppSlots]);
+  const seed = useMemo(() => hashStr(`${lm.home}|${lm.away}`), [lm.home, lm.away]);
+
+  const [tick, setTick] = useState(0);
+  const [play, setPlay] = useState<PlayState>(START);
+  const [script, setScript] = useState<Script | null>(null);
+  const rRef = useRef(rng(seed));
+  const ballRef = useRef<Spot>({ x: 50, y: 50 });
+  const posRef = useRef<{ user: Spot[]; opp: Spot[] }>({ user: [], opp: [] });
+  const live = useRef(props.live);
+  const frozen = useRef(false);
+  const ctx = useRef({ lm, c, userSlots, oppSlots });
+  live.current = props.live;
+  frozen.current = !!props.selectedId;
+  ctx.current = { lm, c, userSlots, oppSlots };
+
+  // The ticker: everyone drifts a little; when the clock is running the ball moves on too.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (frozen.current || document.hidden) return;
+      setTick((t) => t + 1);
+      if (!live.current) return;
+      setPlay((prev) => {
+        const x = ctx.current;
+        const bal = balanceOf(x.lm.events, x.lm.minute);
+        return nextPlay(prev, {
+          r: rRef.current, balance: bal, userSlots: x.userSlots, oppSlots: x.oppSlots,
+          userPos: posRef.current.user, oppPos: posRef.current.opp,
+          attackBias: x.c.mentality === "attacking" ? 0.05 : x.c.mentality === "defensive" ? -0.05 : 0,
+        });
+      });
+    }, TICK_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // New chances and goals from the engine become short bursts of action on the pitch.
+  const seen = useRef(lm.events.length);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); }, []);
+  useEffect(() => {
+    const fresh = lm.events.slice(seen.current);
+    seen.current = lm.events.length;
+    const goal = [...fresh].reverse().find((e) => e.kind === "goal");
+    const shot = goal ?? [...fresh].reverse().find((e) => e.kind === "chance");
+    if (!shot) return;
+    const side: Side = shot.side === "opp" ? "opp" : "user";
+    const r = rRef.current;
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    if (goal) {
+      setScript({ kind: "goal", side, target: shotTarget(side, true, r), until: 0 });
+      timers.current.push(window.setTimeout(() => setScript({ kind: "restart", until: 0 }), GOAL_MS));
+      timers.current.push(window.setTimeout(() => {
+        setScript(null);
+        setPlay((p) => ({ poss: side === "user" ? "opp" : "user", carrier: Math.max(0, (side === "user" ? ctx.current.oppSlots : ctx.current.userSlots).findIndex((s) => s === "M")), moves: p.moves + 1, from: { x: 50, y: 50 } }));
+      }, GOAL_MS + RESTART_MS));
+    } else {
+      setScript({ kind: "shot", side, target: shotTarget(side, false, r), until: 0 });
+      timers.current.push(window.setTimeout(() => setScript(null), SHOT_MS));
+    }
+  }, [lm.events.length]);
+
+  // ---- placement for this render
+  const bal = balanceOf(lm.events, lm.minute);
+  const restart = script?.kind === "restart";
+  const anchor: Spot = script && script.kind !== "restart" ? script.target : restart ? { x: 50, y: 50 } : ballRef.current;
+  const calm = !props.live && !script;
+  const keeperTo = script && script.kind !== "restart" ? script.target.x : undefined;
+  const userPos = place({ side: "user", shape: userShape, ball: anchor, push: restart ? 0 : bal, tick, seed, calm,
+    keeperTo: script && script.kind !== "restart" && script.side === "opp" ? keeperTo : undefined });
+  const oppPos = place({ side: "opp", shape: oppShape, ball: anchor, push: restart ? 0 : -bal, tick, seed, calm,
+    keeperTo: script && script.kind !== "restart" && script.side === "user" ? keeperTo : undefined });
+  posRef.current = { user: userPos, opp: oppPos };
+  const carrierPos = (play.poss === "user" ? userPos : oppPos)[play.carrier];
+  const ball: Spot = script && script.kind !== "restart" ? script.target
+    : restart || (lm.minute === 0 && play.moves === 0) ? { x: 50, y: 50 } : ballAt(carrierPos, play.poss);
+  const prevBall = useRef<Spot>(ball);
+  const trail = prevBall.current;
+  if (Math.hypot(prevBall.current.x - ball.x, prevBall.current.y - ball.y) > 0.5) prevBall.current = ball;
+  ballRef.current = ball;
+
+  const carrierPlayer = !script && !restart && lm.minute > 0 ? (play.poss === "user" ? props.xi : props.opp)[play.carrier] : undefined;
+  const hurt = (id: string) => lm.injuredIds.includes(id);
+  const goalSide = script?.kind === "goal" ? script.side : null;
+  const hlId = (() => {
+    const last = [...lm.events].reverse().find((e) => e.kind === "goal" || e.kind === "chance");
+    if (!goalSide || !last) return undefined;
+    return (goalSide === "user" ? props.xi : props.opp).find((p) => last.text.includes(p.name))?.id;
+  })();
   const stripes = Array.from({ length: 10 }, (_, i) => i);
+  const inBoxTop = ball.y < 22, inBoxBottom = ball.y > 78;
+
   return (
-    <div className="ms-pitch" role="group" aria-label="Your XI">
+    <div className={`ms-pitch${goalSide ? ` goal-${goalSide}` : ""}${script?.kind === "shot" ? ` shot-${script.side}` : ""}`} role="group" aria-label="The match">
       <svg viewBox="0 0 100 118" preserveAspectRatio="none" aria-hidden>
         {stripes.map((i) => <rect key={i} x="0" y={i * 11.8} width="100" height="11.8" fill={i % 2 ? "#1e7a46" : "#17653a"} />)}
         <g fill="none" stroke="#fff" strokeWidth="0.6" opacity="0.85">
@@ -263,14 +337,30 @@ export function PitchView(props: {
         </g>
         <rect x="42" y="0.5" width="16" height="2.5" fill="#fff" opacity="0.9" />
         <rect x="42" y="115" width="16" height="2.5" fill="#fff" opacity="0.9" />
+        {(inBoxTop || inBoxBottom) && <rect x="24" y={inBoxTop ? 3 : 96} width="52" height="19" fill="rgba(255,255,255,.07)" />}
+        <line key={play.moves + (script ? 1000 : 0)} className="ms-trail" x1={trail.x} y1={trail.y * 1.18} x2={ball.x} y2={ball.y * 1.18}
+          stroke="#fff" strokeWidth="0.9" strokeLinecap="round" strokeDasharray="1.6 1.4" />
       </svg>
+      <span className={`ms-net top${goalSide === "user" ? " on" : ""}`} aria-hidden />
+      <span className={`ms-net bottom${goalSide === "opp" ? " on" : ""}`} aria-hidden />
       <span className="ms-pitch-lbl">{c.formation}</span>
+
+      {props.opp.map((p, i) => {
+        const pos = oppPos[i] ?? { x: 50, y: 30 };
+        const on = play.poss === "opp" && play.carrier === i && !script;
+        return (
+          <span key={p.id} aria-hidden
+            className={`ms-opp${p.pos === "G" ? " gk" : ""}${on ? " ball" : ""}${hlId === p.id ? " hl" : ""}${hurt(p.id) ? " down" : ""}`}
+            style={{ left: `${pos.x}%`, top: `${pos.y}%`, "--pri": ost.primary, "--sec": ost.secondary, "--txt": ost.text } as React.CSSProperties} />
+        );
+      })}
+
       {props.xi.map((p, i) => {
-        const pos = coords[i] ?? { x: 50, y: 50 };
+        const pos = userPos[i] ?? { x: 50, y: 70 };
         const e = lm.energy[p.id] ?? p.fitness;
         const state: SwapState = !props.selectedId ? null : p.id === props.selectedId ? "selected" : !props.selectedOnPitch ? "target" : "dim";
-        const hurt = lm.injuredIds.includes(p.id);
-        const cls = `ms-pl ${state === "selected" ? "sel" : state === "target" ? "tgt" : state === "dim" ? "dim" : ""} ${hlId === p.id ? "hl" : ""}`;
+        const on = play.poss === "user" && play.carrier === i && !script;
+        const cls = `ms-pl ${state === "selected" ? "sel" : state === "target" ? "tgt" : state === "dim" ? "dim" : ""} ${hlId === p.id ? "hl" : ""} ${on ? "ball" : ""}`;
         return (
           <button key={p.id} type="button" disabled={!props.canSub} className={cls}
             style={{ left: `${pos.x}%`, top: `${pos.y}%` } as React.CSSProperties}
@@ -281,14 +371,42 @@ export function PitchView(props: {
               style={{ "--pri": st.primary, "--sec": st.secondary, "--txt": st.text } as React.CSSProperties}>
               {Math.round(p.rating)}
               <span className={`ms-posb ${p.pos}`}>{POS_LABEL[p.pos]}</span>
-              {hurt && <span className="ms-hurt" aria-label="injured">+</span>}
+              {hurt(p.id) && <span className="ms-hurt" aria-label="injured">+</span>}
             </span>
             <span className="ms-name">{surname(p.name)}</span>
             <span className="ms-en"><i style={{ width: `${Math.round(e)}%`, background: e >= 82 ? "#4fb97f" : e >= 70 ? "#f2b705" : "#e0405a" }} /></span>
           </button>
         );
       })}
-      <span className="ms-ball" style={{ left: `${ball.x}%`, top: `${ball.y}%` }} />
+
+      <span className={`ms-ball${script ? " fast" : ""}`} style={{ left: `${ball.x}%`, top: `${ball.y}%` }} />
+      {carrierPlayer && (
+        <span className={`ms-carrier ${play.poss}${ball.y < 14 ? " below" : ""}`} style={{ left: `${ball.x}%`, top: `${ball.y}%` }}>
+          {surname(carrierPlayer.name)}
+        </span>
+      )}
+      {props.banner && (
+        <div key={props.banner.text + (props.banner.sub ?? "")} className={`ms-banner ${props.banner.tone}`} role="status">
+          <b>{props.banner.text}</b>{props.banner.sub && <small>{props.banner.sub}</small>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Who is on top: the engine's own chances and goals over the last quarter hour. */
+function MomentumBar(props: { lm: LiveMatch }) {
+  const b = balanceOf(props.lm.events, props.lm.minute);
+  const label = props.lm.minute === 0 ? "Not started" : b > 0.34 ? "You are on top" : b < -0.34 ? "They are pressing" : "Evenly poised";
+  return (
+    <div className="ms-mom" aria-label={`Momentum: ${label}`}>
+      <span className="ms-mom-end">You</span>
+      <span className="ms-mom-bar" aria-hidden>
+        <i className="ms-mom-you" style={{ width: `${50 + b * 50}%` }} />
+        <i className="ms-mom-mid" />
+      </span>
+      <span className="ms-mom-end">Them</span>
+      <span className="ms-mom-lbl">{label}</span>
     </div>
   );
 }
@@ -366,15 +484,29 @@ const Ico = {
   auto: <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><path d="M3 9a6 6 0 0 1 10.5-4M15 9a6 6 0 0 1-10.5 4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M14 1.5v4h-4M4 16.5v-4h4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>,
   tactics: <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" strokeWidth="2" /><circle cx="6" cy="5" r="2" fill="currentColor" /><circle cx="12" cy="9" r="2" fill="currentColor" /><circle cx="8" cy="13" r="2" fill="currentColor" /></svg>,
   sim: <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><path d="M2 3l8 6-8 6zM9 3l8 6-8 6z" fill="currentColor" /></svg>,
+  step: <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><path d="M3 2l9 7-9 7z" fill="currentColor" /><path d="M14 2v14" stroke="currentColor" strokeWidth="2.4" /></svg>,
 };
+
+export type Pace = 1 | 15;
+export type Speed = 1 | 2 | 4;
+const PACE_KEY = "tm-pace-v1";
+export function loadPace(): { pace: Pace; speed: Speed } {
+  try {
+    const j = JSON.parse(localStorage.getItem(PACE_KEY) ?? "{}") as { pace?: number; speed?: number };
+    return { pace: j.pace === 1 ? 1 : 15, speed: j.speed === 2 || j.speed === 4 ? j.speed : 1 };
+  } catch { return { pace: 15, speed: 1 }; }
+}
+function savePace(pace: Pace, speed: Speed) { try { localStorage.setItem(PACE_KEY, JSON.stringify({ pace, speed })); } catch { /* private mode */ } }
 
 function Dock(props: {
   c: Career; lm: LiveMatch; act: Act; busy: boolean; auto: boolean; setAuto: (b: boolean) => void;
+  pace: Pace; speed: Speed; setPace: (p: Pace) => void; setSpeed: (s: Speed) => void;
   go: (mins: number) => void; sim: () => void; swap: React.ReactNode;
 }) {
-  const { c, lm, act, busy } = props;
+  const { c, lm, act, busy, pace } = props;
   const [open, setOpen] = useState(false);
-  const playLabel = lm.minute === 0 ? "Kick off" : lm.minute === 45 ? "Second half" : lm.minute >= 89 ? "Full-time whistle" : "Play next 15′";
+  const label15 = lm.minute === 0 ? "Kick off" : lm.minute === 45 ? "Second half" : lm.minute >= 89 ? "Full-time whistle" : "Play next 15′";
+  const label1 = props.auto ? "Pause" : lm.minute === 0 ? "Kick off" : lm.minute === 45 ? "Second half" : lm.minute >= 89 ? "Full-time whistle" : "Play";
   return (
     <div className="ms-dock">
       {open && (
@@ -398,15 +530,42 @@ function Dock(props: {
         </div>
       )}
       {props.swap}
+      <div className="ms-pace" role="group" aria-label="Match pace">
+        <button type="button" aria-pressed={pace === 15} className={`ms-seg-btn ${pace === 15 ? "on" : ""}`} onClick={() => props.setPace(15)}>By 15′</button>
+        <button type="button" aria-pressed={pace === 1} className={`ms-seg-btn ${pace === 1 ? "on" : ""}`} onClick={() => props.setPace(1)}>By minute</button>
+        {pace === 1 && (
+          <span className="ms-speed" role="group" aria-label="Speed">
+            {([1, 2, 4] as Speed[]).map((s) => (
+              <button key={s} type="button" aria-pressed={props.speed === s} aria-label={`Speed ${s}x`}
+                className={`ms-seg-btn ${props.speed === s ? "on" : ""}`} onClick={() => props.setSpeed(s)}>{s}×</button>
+            ))}
+          </span>
+        )}
+      </div>
       <div className="flex gap-1.5 pb-safe">
-        <button type="button" disabled={busy} className="btn-hard btn-kickoff ms-dbtn play" onClick={() => props.go(15)}>
-          {Ico.play}<span>{playLabel}</span>
-        </button>
-        <button type="button" aria-pressed={props.auto} disabled={busy}
-          className={`btn-hard ms-dbtn ${props.auto ? "btn-navy" : "btn-ghost"}`}
-          onClick={() => props.setAuto(!props.auto)}>
-          {props.auto ? Ico.pause : Ico.auto}<span>{props.auto ? "Pause" : "Auto"}</span>
-        </button>
+        {pace === 15 ? (
+          <>
+            <button type="button" disabled={busy} className="btn-hard btn-kickoff ms-dbtn play" onClick={() => props.go(15)}>
+              {Ico.play}<span>{label15}</span>
+            </button>
+            <button type="button" aria-pressed={props.auto} disabled={busy}
+              className={`btn-hard ms-dbtn ${props.auto ? "btn-navy" : "btn-ghost"}`}
+              onClick={() => props.setAuto(!props.auto)}>
+              {props.auto ? Ico.pause : Ico.auto}<span>{props.auto ? "Pause" : "Auto"}</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" disabled={busy} aria-pressed={props.auto}
+              className={`btn-hard ${props.auto ? "btn-navy" : "btn-kickoff"} ms-dbtn play`}
+              onClick={() => { if (props.auto) props.setAuto(false); else { if (lm.minute === 0) play("kickoff"); props.setAuto(true); } }}>
+              {props.auto ? Ico.pause : Ico.play}<span>{label1}</span>
+            </button>
+            <button type="button" disabled={busy || props.auto} aria-label="Next minute" className="btn-hard btn-ghost ms-dbtn" onClick={() => props.go(1)}>
+              {Ico.step}<span>+1′</span>
+            </button>
+          </>
+        )}
         <button type="button" aria-pressed={open} aria-label="Tactics"
           className={`btn-hard ms-dbtn ${open ? "btn-navy" : "btn-ghost"}`} onClick={() => setOpen(!open)}>
           {Ico.tactics}<span>Tactics</span>
@@ -428,12 +587,19 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   const [auto, setAuto] = useState(false);
   const [ft, setFt] = useState(false);
   const [ev, setEv] = useState<SceneEv | null>(null);
+  const [{ pace, speed }, setPaceState] = useState(loadPace);
+  const [pulse, setPulse] = useState(false);
   const actRef = useRef(act);
   actRef.current = act;
   const evKey = useRef(0);
   const evTimer = useRef<number | null>(null);
   const ftTimer = useRef<number | null>(null);
+  const pulseTimer = useRef<number | null>(null);
   const seen = useRef<{ hg: number; ag: number; inj: number } | null>(null);
+  const paceRef = useRef(pace), speedRef = useRef(speed);
+  paceRef.current = pace; speedRef.current = speed;
+  const setPace = (p: Pace) => { setPaceState({ pace: p, speed }); savePace(p, speed); };
+  const setSpeed = (s: Speed) => { setPaceState({ pace, speed: s }); savePace(pace, s); };
 
   const fire = (e: Omit<SceneEv, "key">, ms = 3600) => {
     if (evTimer.current) window.clearTimeout(evTimer.current);
@@ -443,6 +609,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   useEffect(() => () => {
     if (evTimer.current) window.clearTimeout(evTimer.current);
     if (ftTimer.current) window.clearTimeout(ftTimer.current);
+    if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
   }, []);
 
   // Crowd murmur under the match. It follows the noise level and is silenced by the mute switch.
@@ -473,15 +640,32 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hg, ag, inj]);
 
-  // Auto-play: 15 minutes every few seconds, pausing at half-time.
+  // Open at the top, with the scoreboard and pitch in view.
+  useEffect(() => { window.scrollTo({ top: 0 }); }, []);
+
+  // Picking a player for a substitution stops the clock.
+  useEffect(() => { if (selectedId) setAuto(false); }, [selectedId]);
+
+  // Auto-play. By 15: a quarter hour every few seconds. By minute: one minute per beat, held a little
+  // longer after a chance and longer again after a goal. Both stop at half-time.
   const goRef = useRef<(m: number) => void>(() => {});
   useEffect(() => {
     if (!auto) return;
-    const t = window.setInterval(() => {
-      goRef.current(15);
-      if (c.liveMatch?.minute === 45) setAuto(false);
-    }, 2800);
-    return () => window.clearInterval(t);
+    let dead = false;
+    let t = 0;
+    const loop = () => {
+      if (dead) return;
+      goRef.current(paceRef.current);
+      const l = c.liveMatch;
+      if (!l) return;
+      if (l.minute === 45) { setAuto(false); return; }
+      const last = l.events[l.events.length - 1];
+      const hot = paceRef.current === 1 && last && last.minute === l.minute ? (last.kind === "goal" ? 3000 : last.kind === "chance" ? 900 : 0) : 0;
+      const beat = paceRef.current === 15 ? 2800 : 1200 / speedRef.current;
+      t = window.setTimeout(loop, beat + hot / (speedRef.current === 4 ? 2 : 1));
+    };
+    t = window.setTimeout(loop, paceRef.current === 15 ? 2800 : 200);
+    return () => { dead = true; window.clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto]);
 
@@ -495,6 +679,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
 
   if (!lm) return null;
   const xi = lm.userXI.map((id) => c.players[id]).filter(Boolean) as MPlayer[];
+  const oppXI = lm.oppXI.map((id) => c.players[id]).filter(Boolean) as MPlayer[];
   const bench = lm.userBench.map((id) => c.players[id]).filter(Boolean) as MPlayer[];
   const home = lm.home;
   const league = lm.league;
@@ -523,23 +708,24 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   const go = (mins: number) => {
     if (ft) return;
     if (lm.minute === 0) play("kickoff");
+    if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
+    setPulse(true);
+    pulseTimer.current = window.setTimeout(() => setPulse(false), mins === 1 ? 2200 : 3000);
     if (lm.minute >= 89) { finish(); return; }
     if (lm.minute + mins >= 90) {
       act((cc) => M.advanceLiveMatch(cc, 89 - (cc.liveMatch?.minute ?? 0)));
-      beat();
+      finish();
     } else act((cc) => M.advanceLiveMatch(cc, mins));
   };
   const finish = () => { setAuto(false); setFt(true); play("fulltime"); fire({ kind: "roar", side: "all" }, 2600);
     ftTimer.current = window.setTimeout(() => actRef.current((cc) => M.advanceLiveMatch(cc, 1)), 1800); };
-  const beat = finish;
   goRef.current = go;
   const sim = () => { setAuto(false); play("fulltime"); act((cc) => M.advanceLiveMatch(cc, 90)); };
 
-  let ribbon: { text: string; sub?: string; tone: "good" | "bad" | "neutral" } | null = null;
-  if (ft) ribbon = { text: "Full time", sub: `${lm.home} ${lm.hg}–${lm.ag} ${lm.away}`, tone: "neutral" };
-  else if (ev?.kind === "goal") ribbon = ev.user ? { text: "Goal!", sub: ev.scorer, tone: "good" } : { text: "They score", sub: ev.scorer, tone: "bad" };
-  else if (lm.minute === 0) ribbon = { text: "Teams out", sub: "Kick-off when you are ready", tone: "neutral" };
-  else if (lm.minute === 45 && !ev) ribbon = { text: "Half-time", tone: "neutral" };
+  let banner: PitchBanner | null = null;
+  if (ft) banner = { text: "Full time", sub: `${lm.home} ${lm.hg}–${lm.ag} ${lm.away}`, tone: "neutral" };
+  else if (ev?.kind === "goal") banner = ev.user ? { text: "Goal!", sub: ev.scorer, tone: "good" } : { text: "They score", sub: ev.scorer, tone: "bad" };
+  else if (lm.minute === 0) banner = { text: "Teams out", sub: "Kick-off when you are ready", tone: "neutral" };
 
   const swap = selected ? (
     <div className="ms-swap" role="status">
@@ -552,33 +738,39 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   ) : null;
 
   return (
-    <section className="mt-4 space-y-3" aria-label="Live match">
+    <section className="ms-live" aria-label="Live match">
       <ScoreBoard lm={lm} league={league} week={c.week} userClub={c.userClub} ft={ft} />
-      <div className="ms-card">
-        <StadiumScene home={lm.home} away={lm.away} attendance={attendance} volume={volume} ev={ev} quiet={quiet} ribbon={ribbon} />
+      <div className="space-y-3 pt-3">
+        {lm.minute === 45 && !ft && <HalfTimePanel c={c} lm={lm} />}
+        <div ref={pitchRef}>
+          <MatchPitch career={c} lm={lm} xi={xi} opp={oppXI} selectedId={selectedId} selectedOnPitch={selectedOnPitch}
+            canSub={canSub} onTap={tap} live={pulse || auto} banner={banner} />
+          <MomentumBar lm={lm} />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <span className="pill">{c.formation}</span>
+          <span className="pill">{c.mentality}</span>
+          <span className="pill">{c.pressing} press</span>
+          <span className="pill">{subsLeft}/{lm.maxSubs} subs</span>
+        </div>
+        {pinned && <EventPin e={pinned} />}
+        <div ref={benchRef}>
+          <h3 className="headline text-xl">Bench</h3>
+          <p className="mb-1.5 text-sm text-[var(--dim)]">
+            {canSub ? "Tap a player on the pitch, then a bench player to swap." : "No substitutions left."}
+          </p>
+          <BenchRow bench={bench} lm={lm} selectedId={selectedId} selectedOnPitch={selectedOnPitch} canSub={canSub} onTap={tap} />
+        </div>
+        <div className="ms-card">
+          <StadiumScene home={lm.home} away={lm.away} attendance={attendance} volume={volume} ev={ev} quiet={quiet} compact />
+        </div>
+        <div>
+          <h3 className="headline text-xl">Match feed</h3>
+          <div className="mt-1.5"><EventFeed events={events.slice(1)} /></div>
+        </div>
       </div>
-      {pinned && <EventPin e={pinned} />}
-      {lm.minute === 45 && !ft && <HalfTimePanel c={c} lm={lm} />}
-
-      <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-        <span className="pill">{c.formation}</span>
-        <span className="pill">{c.mentality}</span>
-        <span className="pill">{c.pressing} press</span>
-        <span className="pill">{subsLeft}/{lm.maxSubs} subs</span>
-      </div>
-      <div ref={pitchRef}><PitchView career={c} lm={lm} xi={xi} selectedId={selectedId} selectedOnPitch={selectedOnPitch} canSub={canSub} onTap={tap} /></div>
-      <div ref={benchRef}>
-        <h3 className="headline text-xl">Bench</h3>
-        <p className="mb-1.5 text-sm text-[var(--dim)]">
-          {canSub ? "Tap a player on the pitch, then a bench player to swap." : "No substitutions left."}
-        </p>
-        <BenchRow bench={bench} lm={lm} selectedId={selectedId} selectedOnPitch={selectedOnPitch} canSub={canSub} onTap={tap} />
-      </div>
-      <div>
-        <h3 className="headline text-xl">Match feed</h3>
-        <div className="mt-1.5"><EventFeed events={events.slice(1)} /></div>
-      </div>
-      <Dock c={c} lm={lm} act={act} busy={ft} auto={auto} setAuto={setAuto} go={go} sim={sim} swap={swap} />
+      <Dock c={c} lm={lm} act={act} busy={ft} auto={auto} setAuto={setAuto} pace={pace} speed={speed}
+        setPace={setPace} setSpeed={setSpeed} go={go} sim={sim} swap={swap} />
     </section>
   );
 }
