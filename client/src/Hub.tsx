@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import * as M from "./career";
 import * as H from "./hub";
+import * as X from "./complexity";
 import type { Career, MPlayer } from "./career";
 
 const POS_LABEL: Record<string, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
@@ -44,7 +45,7 @@ export function HubTab(props: {
 }) {
   const { career: c, act } = props;
   // Fresh news + a possible conversation each week; both idempotent.
-  useEffect(() => { act((cc) => { H.generateNews(cc); H.maybeDiscourse(cc); }); },
+  useEffect(() => { act((cc) => { H.generateNews(cc); H.maybeDiscourse(cc); X.boardAction(cc); X.newsCycle(cc); X.maybePress(cc); X.judgePromises(cc); }); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [c.season, c.week]);
   const hub = H.squadHub(c);
@@ -52,6 +53,10 @@ export function HubTab(props: {
   const focus = state.trainingFocus ?? "balanced";
   const pending = (state.discourse ?? []).filter((d) => !d.resolved);
   const news = state.newsFeed ?? [];
+  const board = X.boardProfile(c);
+  const cx = X.cxOf(c);
+  const press = (cx.press ?? []).filter((p) => !p.resolved);
+  const promises = (cx.promises ?? []).filter((p) => p.kept === undefined);
 
   return (
     <div className="mt-4 space-y-4">
@@ -112,6 +117,48 @@ export function HubTab(props: {
                     onClick={() => act((cc) => H.resolveDiscourse(cc, d.id, i))}>
                     <strong>{ch.label}</strong>
                     <span className="block text-xs font-semibold text-[var(--dim)]">{ch.effect}</span>
+                  </button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+
+      <section className="panel p-4 sm:p-5">
+        <h3 className="headline text-2xl">The boardroom</h3>
+        <p className="mt-1 text-sm"><strong>{board.label}.</strong> {board.blurb}</p>
+        <p className="mt-1 text-sm font-semibold text-[var(--dim)]">{X.boardSummary(c)}</p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <Meter label="Board patience" value={board.patience} max={14} note="Poor weeks tolerated before pressure bites." />
+          <Meter label="Ambition" value={board.ambition} note="How hard expectation pushes." />
+          <Meter label="Spending appetite" value={board.spending} note="Fees and wages they will stomach." />
+          <Meter label="Interference" value={board.interference} note="How often they meddle in your job." />
+        </div>
+        {promises.length > 0 && (
+          <div className="mt-3">
+            <h4 className="text-sm font-black uppercase tracking-wide">Promises on the record</h4>
+            <ul className="mt-1 text-sm">{promises.map((p) => (
+              <li key={p.id} className="py-0.5">{p.text} <span className="text-[var(--dim)]">Judged week {p.dueWeek + 1}.</span></li>
+            ))}</ul>
+          </div>
+        )}
+      </section>
+
+      {press.length > 0 && (
+        <section className="panel p-4 sm:p-5">
+          <h3 className="headline text-2xl">Press conference</h3>
+          {press.map((p) => (
+            <article key={p.id} className="ticket mt-3 px-4 py-3">
+              <p className="text-xs font-black uppercase tracking-wide text-[var(--dim)]">{p.context}</p>
+              <h4 className="headline mt-0.5 text-xl">“{p.question}”</h4>
+              <div className="mt-3 flex flex-col gap-2">
+                {p.answers.map((a, i) => (
+                  <button key={a.label} type="button" className="btn-hard btn-ghost px-3 py-2 text-left text-sm"
+                    onClick={() => act((cc) => X.answerPress(cc, p.id, i))}>
+                    <strong>{a.label}</strong>
+                    <span className="block text-xs font-semibold text-[var(--dim)]">{a.effect}</span>
                   </button>
                 ))}
               </div>
