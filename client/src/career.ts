@@ -6,6 +6,8 @@
 import { DATA, PLAYERS, ageAt, money as gameMoney, seasonLabel as gameSeasonLabel, valueAt, type PlayerRec } from "./game";
 import champData from "./data/championship.json";
 import leaguesData from "./data/leagues.json";
+import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
+import type { CupSeasonResult, CupsState } from "./cups";
 
 export const money = (m: number): string => gameMoney(m);
 export const seasonLabel = (start: number): string => gameSeasonLabel(start);
@@ -74,7 +76,7 @@ export interface MClub {
   formation: Formation;
 }
 export interface Fixture { home: string; away: string; hg?: number; ag?: number;
-  scorers?: string[]; }
+  scorers?: string[]; cup?: string; }
 export interface InboxItem { id: number; season: number; week: number; text: string;
   offer?: { playerId: string; from: string; fee: number };
   counter?: { bidId: number; playerId: string; fee: number; wage: number; years: number }; }
@@ -104,6 +106,7 @@ export interface LiveMatch {
   events: LiveEvent[];
   scorers: { playerId: string; club: string; minute: number; assistId?: string }[];
   injuredIds: string[]; oppSubsDone: number;
+  cup?: { id: string; round: number; tie: number; label: string };
 }
 export interface Career {
   version: 1; season: number; startSeason: number; week: number;
@@ -114,7 +117,7 @@ export interface Career {
   xi: string[]; subs: string[]; formation: Formation;
   inbox: InboxItem[]; news: string[];
   youthChoice: Prospect[] | null; loansOut: number;
-  history: { season: number; club: string; league: LeagueId; pos: number; pts: number }[];
+  history: { season: number; club: string; league: LeagueId; pos: number; pts: number; cups?: CupSeasonResult[] }[];
   clock: number;
   pendingBids: PendingBid[];
   seasonsPlayed: number; trophies: string[];
@@ -123,6 +126,7 @@ export interface Career {
   liveMatch: LiveMatch | null;
   lastMatchEvents: LiveEvent[];
   pendingMoves?: Record<string, string>;
+  cups?: CupsState;
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -392,6 +396,7 @@ export function newCareer(managerName: string, userClub: string, season: number)
   invalidateSquads();
   aiListPlayers(career);
   autoPick(career);
+  startSeasonCups(career);
   return career;
 }
 
@@ -504,6 +509,7 @@ export function normalizeCareer(c: Career): Career {
   c.liveMatch = c.liveMatch ?? null;
   c.lastMatchEvents = c.lastMatchEvents ?? [];
   for (const league of ALL_LEAGUES) c.fixtures[league] = c.fixtures[league] ?? [];
+  ensureCups(c);
   return c;
 }
 
@@ -794,6 +800,8 @@ export function playWeek(c: Career): string {
   if (c.liveMatch) return "Finish the live match first.";
   if (c.phase === "preseason" || c.phase === "january") c.phase = "season";
   if (c.phase !== "season") return "";
+  const cupLine = cupSlot(c);
+  if (cupLine !== null) return cupLine;
   repairXI(c);
   c.clock++;
   resolveBids(c);
@@ -808,6 +816,8 @@ export function playWeek(c: Career): string {
 // position, age and how hard you press; tired players make mistakes,
 // pick up injuries and get overrun late on.
 export const userFixture = (c: Career): Fixture | undefined => {
+  const cupFx = userCupFixture(c);
+  if (cupFx) return cupFx;
   const league = c.clubs[c.userClub]?.league;
   if (!league || league === "OUT") return undefined;
   return c.fixtures[league][c.week]
@@ -818,6 +828,8 @@ export function startLiveMatch(c: Career): string {
   if (c.liveMatch) return "You're already in a match.";
   if (c.phase === "preseason" || c.phase === "january") c.phase = "season";
   if (c.phase !== "season") return "No match to play right now.";
+  const cupStart = startCupLive(c);
+  if (cupStart) return cupStart;
   const f = userFixture(c);
   if (!f) return "No fixture for your club this week — quick-sim the week instead.";
   repairXI(c);
@@ -1085,6 +1097,7 @@ export function setTactics(c: Career, mentality?: Mentality, pressing?: Pressing
 function finishLiveMatch(c: Career): string {
   const lm = c.liveMatch;
   if (!lm) return "";
+  if (lm.cup) return finishCupLive(c);
   lm.events.push({ minute: 90, kind: "info",
     text: `Full time: ${lm.home} ${lm.hg}-${lm.ag} ${lm.away}.` });
   const f = c.fixtures[lm.league][c.week]
@@ -1137,7 +1150,7 @@ function finishLiveMatch(c: Career): string {
 
 export function simTo(c: Career, targetWeek: number): void {
   let guard = 0;
-  while (c.week < targetWeek && c.phase !== "review" && c.phase !== "sacked" && guard++ < 60) {
+  while (c.week < targetWeek && c.phase !== "review" && c.phase !== "sacked" && guard++ < 140) {
     if (c.phase === "january") c.phase = "season";
     if (c.phase === "preseason") c.phase = "season";
     playWeek(c);
@@ -1504,6 +1517,7 @@ function endSeason(c: Career): void {
   const userPos = userTable.findIndex((x) => x.name === c.userClub) + 1;
   c.history.push({ season: c.season, club: c.userClub, league: userLeague, pos: userPos, pts: c.clubs[c.userClub]?.pts ?? 0 });
   c.seasonsPlayed++;
+  closeSeasonCups(c);
   if (userPos === 1) c.trophies.push(`${LEAGUE_NAMES[userLeague]} ${seasonLabel(c.season)}`);
   const moves: Record<string, string> = {};
   const summary: string[] = [];
@@ -1699,6 +1713,7 @@ export function startNextSeason(c: Career): string {
   invalidateSquads();
   aiListPlayers(c);
   aiTransfers(c, "Summer window");
+  startSeasonCups(c);
   pushInbox(c, `${seasonLabel(c.season)}: ${entrants} new faces enter the game at their real clubs, ${retired} retire. Board expectation: ${uc?.expectation}. Balance ${money(uc?.balance ?? 0)}.`);
   autoPick(c);
   return `Season ${seasonLabel(c.season)} is ready.`;
