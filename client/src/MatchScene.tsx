@@ -1,9 +1,10 @@
-// Live match screen for The Long Haul: stadium crowd, scoreboard, pitch,
-// feed and the sticky dock. Flat inline SVG, no gradients.
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+// Live match screen for The Long Haul: cinematic stadium art, scoreboard, pitch,
+// feed and the sticky dock.
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as M from "./career";
 import { ClubBadge, clubStyle } from "./Badge";
 import { play, setCrowd, startCrowd, stopCrowd } from "./sound";
+import { ART } from "./art";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
 import "./match.css";
 
@@ -46,121 +47,19 @@ export function lastGoalMinute(lm: LiveMatch): number {
 
 export interface SceneEv { key: number; kind: "goal" | "roar"; side: "home" | "away" | "all"; user?: boolean; scorer?: string }
 
-const SKIN = ["#f1c9a5", "#d9a066", "#8d5a3b", "#5a3a28"];
-const ROW_DX = [0, 9, 4, 13, 7, 2];
-const SEGS: { x: number; w: number; team: "home" | "away" }[] = [
-  { x: 0, w: 152, team: "home" }, { x: 150, w: 152, team: "home" }, { x: 300, w: 90, team: "away" },
-];
-
-function Tile(props: { id: string; pal: string[]; raised: boolean }) {
-  const xs = [3.5, 10, 16.5, 23.5];
-  const { pal, raised } = props;
-  return (
-    <pattern id={props.id} width="30" height="15" patternUnits="userSpaceOnUse">
-      {xs.map((x, i) => {
-        const body = pal[i % pal.length] as string;
-        const hy = raised ? 3.2 : 4.4, by = raised ? 5.6 : 6.6;
-        return (
-          <g key={x}>
-            {raised && <rect x={x - 4.8} y={0} width={1.6} height={7} fill={body} />}
-            {raised && <rect x={x + 3.2} y={0} width={1.6} height={7} fill={body} />}
-            <rect x={x - 3.3} y={by} width={6.6} height={15 - by} rx={2.6} fill={body} />
-            <circle cx={x} cy={hy} r={2.4} fill={SKIN[(i + (raised ? 1 : 0)) % SKIN.length]} />
-          </g>
-        );
-      })}
-      {raised && <rect x={3} y={0.2} width={7.2} height={1.8} fill={pal[1]} />}
-    </pattern>
-  );
-}
-
 export function StadiumScene(props: {
   home: string; away: string; attendance: number; volume: number;
   ev: SceneEv | null; quiet: boolean; ribbon?: { text: string; sub?: string; tone: "good" | "bad" | "neutral" } | null;
+  art?: string;
 }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const hs = clubStyle(props.home);
-  let as = clubStyle(props.away);
-  if (as.primary.toLowerCase() === hs.primary.toLowerCase()) as = { ...as, primary: as.secondary, secondary: as.primary };
-  const pal = (s: { primary: string; secondary: string; text: string }) => [s.primary, s.secondary, s.primary, s.text];
-  const ev = props.ev;
-  const cls = `ms-svg${ev ? ` ev-${ev.kind}-${ev.side}` : ""}${props.quiet && !ev ? " quiet" : ""}`;
-  const ids = { hb: `${uid}hb`, ha: `${uid}ha`, ab: `${uid}ab`, aa: `${uid}aa` };
-  const flags: { x: number; y: number; team: "home" | "away"; c: string; d: number }[] = [
-    { x: 34, y: 60, team: "home", c: hs.primary, d: 0 }, { x: 92, y: 74, team: "home", c: hs.secondary, d: 0.6 },
-    { x: 178, y: 58, team: "home", c: hs.secondary, d: 1.1 }, { x: 250, y: 72, team: "home", c: hs.primary, d: 0.3 },
-    { x: 322, y: 62, team: "away", c: as.primary, d: 0.8 }, { x: 366, y: 76, team: "away", c: as.secondary, d: 0.2 },
-  ];
+  const art = props.art ?? ART.hero;
+  const pulse = props.ev ? ` ev-${props.ev.kind}-${props.ev.side}` : "";
   return (
-    <div className="ms-stage">
-      <svg key={ev?.key ?? 0} className={cls} viewBox="0 0 390 164" role="img"
-        aria-label={`${props.home} ground, ${fmtNum(props.attendance)} in attendance`}>
-        <defs>
-          <Tile id={ids.hb} pal={pal(hs)} raised={false} />
-          <Tile id={ids.ha} pal={pal(hs)} raised />
-          <Tile id={ids.ab} pal={pal(as)} raised={false} />
-          <Tile id={ids.aa} pal={pal(as)} raised />
-        </defs>
-        <rect width="390" height="164" fill="#1f3358" />
-        <rect y="0" width="390" height="16" fill="#243d68" />
-        {/* floodlights */}
-        {[22, 368].map((x) => (
-          <g key={x}>
-            <rect x={x - 2} y={30} width={4} height={96} fill="#11141a" />
-            <rect x={x - 15} y={8} width={30} height={24} rx={2} fill="#11141a" />
-            {[0, 1, 2].map((i) => [0, 1].map((j) => (
-              <rect key={`${i}${j}`} x={x - 12 + i * 8.5} y={11 + j * 10} width={7} height={8} fill="#fff3b0" />
-            )))}
-          </g>
-        ))}
-        {/* roof + stand */}
-        <rect x="0" y="38" width="390" height="9" fill="#11141a" />
-        <rect x="0" y="47" width="390" height="3" fill={hs.primary} />
-        <rect x="0" y="50" width="390" height="97" fill="#707782" />
-        {[0, 1, 2, 3, 4, 5].map((k) => {
-          const y = 53 + k * 15, dx = ROW_DX[k] as number;
-          return (
-            <g key={k} transform={`translate(${dx} ${y})`}>
-              {SEGS.map((s, ci) => {
-                const home = s.team === "home";
-                const d = ((home ? ci : 2.4) * 0.22 + (5 - k) * 0.07).toFixed(2);
-                return (
-                  <g key={ci} className={`ms-seg ${home ? "seg-home" : "seg-away"}`} style={{ "--d": `${d}s` } as React.CSSProperties}>
-                    <rect x={s.x - dx} width={s.w} height={15} fill={`url(#${home ? ids.hb : ids.ab})`} />
-                    <rect className="arms" x={s.x - dx} width={s.w} height={15} fill={`url(#${home ? ids.ha : ids.aa})`} />
-                    <rect className="ms-dim" x={s.x - dx} width={s.w} height={15} fill="#11141a" />
-                  </g>
-                );
-              })}
-              <rect x={-dx} y={13} width={390} height={2} fill="#4d535c" />
-            </g>
-          );
-        })}
-        <rect x="298" y="50" width="3" height="97" fill="#11141a" />
-        {/* flags and camera flashes */}
-        {flags.map((f, i) => (
-          <g key={i} className={`flag-${f.team}`} transform={`translate(${f.x} ${f.y})`}>
-            <g className="ms-flag-in" style={{ animationDelay: `${-f.d * 2}s` }}>
-              <rect x={0} y={-14} width={1.8} height={22} fill="#11141a" />
-              <rect x={1.8} y={-14} width={15} height={10} fill={f.c} stroke="#11141a" strokeWidth={0.8} />
-            </g>
-          </g>
-        ))}
-        {[[60, 66], [130, 96], [210, 80], [275, 112], [340, 94]].map(([x, y], i) => (
-          <rect key={i} className="ms-flash" style={{ "--d": `${i * 0.11}s` } as React.CSSProperties}
-            x={x} y={y} width={3} height={3} fill="#fff" />
-        ))}
-        {/* hoardings and touchline */}
-        {Array.from({ length: 8 }, (_, i) => (
-          <g key={i}>
-            <rect x={i * 49} y={147} width={49} height={12} fill={[hs.primary, INK, hs.secondary, INK][i % 4]} />
-            <rect x={i * 49 + 8} y={151} width={22} height={2} fill="#fffdf4" opacity={0.8} />
-            <rect x={i * 49 + 8} y={154.5} width={13} height={1.6} fill="#fffdf4" opacity={0.5} />
-          </g>
-        ))}
-        <rect y="159" width="390" height="5" fill="#1e7a46" />
-        <rect y="162" width="390" height="2" fill="#17653a" />
-      </svg>
+    <div className={`ms-stage${pulse}${props.quiet && !props.ev ? " quiet" : ""}`}>
+      <div className="ms-photo" role="img" aria-label={`${props.home} ground, ${fmtNum(props.attendance)} in attendance`}>
+        <img src={art} alt="" className="ms-photo-img" />
+        <div className="ms-photo-scrim" />
+      </div>
       {props.ribbon && (
         <div key={props.ribbon.text} className={`ms-ribbon ${props.ribbon.tone}`}>
           {props.ribbon.text}
@@ -683,6 +582,7 @@ export function FixtureHeader(props: { career: Career }) {
   return (
     <div className="ms-card mb-3">
       <StadiumScene home={f.home} away={f.away} attendance={att} volume={40} ev={null} quiet={false}
+        art={ART.longhaul}
         ribbon={{ text: userHome ? "At home" : "Away day", sub: `${f.home} v ${f.away}`, tone: "neutral" }} />
     </div>
   );

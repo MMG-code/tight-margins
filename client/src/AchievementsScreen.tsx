@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, MODE_LABELS, unlockedAt, unlockedIds } from "./achievemen
 import type { AchievementMode } from "./achievements";
 import { BOOSTS } from "./draftcup";
 import { Medal } from "./AchievementToaster";
+import { ART } from "./art";
 import "./achievements.css";
 
 const ORDER: AchievementMode[] = ["duel", "cup", "career", "global"];
@@ -22,6 +23,11 @@ export function AchievementsScreen(props: { onBack: () => void }) {
       <div className="ach-head">
         <button type="button" className="ach-back" onClick={props.onBack}>Back</button>
         <h1 className="ach-title">Achievements</h1>
+      </div>
+      <div className="ach-hero">
+        <img src={ART.achievements} alt="" />
+        <div className="ach-hero-scrim" />
+        <p className="ach-hero-kicker">Trophy cabinet</p>
       </div>
       <div className="panel ach-prog">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>

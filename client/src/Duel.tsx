@@ -57,7 +57,7 @@ import {
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
 import { CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
-import { Ball, BootArt, FormationDiagram, ScreenSkeleton } from "./Art";
+import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
 import { play } from "./sound";
 import { awardMany, evaluateDuel } from "./achievements";

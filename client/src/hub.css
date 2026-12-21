@@ -93,7 +93,8 @@
 }
 .hb-red { --c: #ff3d57; } .hb-green { --c: #19c37d; } .hb-navy { --c: #3d7cff; } .hb-mustard, .hb-gold { --c: #f0b429; }
 .hb-card-photo {
-  position: absolute; inset: 0; background-size: cover; background-position: center;
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
   transform: scale(1.02); transition: transform 0.35s ease;
 }
 .hb-card:hover .hb-card-photo, .hb-card:focus-visible .hb-card-photo { transform: scale(1.05); }
@@ -107,8 +108,7 @@
 .hb-card-body {
   position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end;
   min-height: 210px; padding: 16px;
-  background: linear-gradient(180deg, rgba(5,8,14,.05) 20%, rgba(5,8,14,.82) 100%);
-  backdrop-filter: blur(2px);
+  background: linear-gradient(180deg, rgba(5,8,14,.04) 0%, rgba(5,8,14,.12) 36%, rgba(5,8,14,.72) 68%, rgba(5,8,14,.92) 100%);
 }
 .hb-card-top { display: flex; align-items: center; gap: 8px; }
 .hb-no {
@@ -121,8 +121,8 @@
   border-radius: 999px; padding: 0 7px; line-height: 18px; background: rgba(5,8,14,.45); white-space: nowrap;
 }
 .hb-pill-new { background: rgba(240, 180, 41, 0.9); color: #1a1204; border-color: transparent; }
-.hb-card-title { display: block; margin-top: 8px; font-size: 34px; font-weight: 800; line-height: 0.92; }
-.hb-card-text { display: block; margin-top: 6px; font-size: 13px; line-height: 1.35; color: #d5deee; max-width: 36rem; }
+.hb-card-title { display: block; margin-top: 8px; font-size: 34px; font-weight: 800; line-height: 0.92; text-shadow: 0 2px 16px rgba(0,0,0,.7); }
+.hb-card-text { display: block; margin-top: 6px; font-size: 13px; line-height: 1.35; color: #eef3fb; max-width: 36rem; text-shadow: 0 1px 10px rgba(0,0,0,.65); }
 .hb-card-go {
   display: inline-flex; align-items: center; margin-top: 10px; width: fit-content;
   padding: 4px 10px; border-radius: 999px; background: var(--c); color: #081018;

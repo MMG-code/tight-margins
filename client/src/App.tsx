@@ -295,7 +295,7 @@ function ModeCard(props: {
       onPointerEnter={props.onWarm}
       onTouchStart={props.onWarm}
     >
-      <span className="hb-card-photo" style={{ backgroundImage: `url(${props.art})` }} aria-hidden />
+      <img className="hb-card-photo" src={props.art} alt="" aria-hidden />
       <span className="hb-card-sheen" aria-hidden />
       <span className="hb-card-body">
         <span className="hb-card-top">
