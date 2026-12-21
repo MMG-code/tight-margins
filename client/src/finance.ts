@@ -10,6 +10,9 @@
 //    prize money (merit by final position), parachute after relegation.
 //  - Costs: player wages, running costs, overdraft interest.
 // Figures are estimates, not real accounts.
+import {
+  advanceWeek as clubWeek, attendanceFor, commercialFactor, gateFactor, normalizeClub, noteResult, settleBonuses, startProject, type ClubState, type ProjectKind,
+} from "./club";
 import type { Career, LeagueId, MClub } from "./career";
 import { ALL_LEAGUES, money, pushInbox, squadOf, tableOf } from "./career";
 
@@ -79,6 +82,34 @@ export function finOf(c: Career): FinanceState {
   const f = c.fin as FinanceState | undefined;
   if (f && f.v === 1 && f.club === c.userClub) return f;
   return initFinance(c);
+}
+
+/** The user's stadium, matchday and sponsor state. Created or repaired on first use. */
+export function clubOf(c: Career): ClubState {
+  const club = c.clubs[c.userClub] as MClub;
+  const league = lgOf(club);
+  const f = finOf(c);
+  const m = sizeMult(f.stat[club.name] ?? 0, league);
+  const cap = Math.round(LEAGUE_FIN[league].cap * Math.pow(m, 0.8) / 100) * 100;
+  const s = normalizeClub(c.club, c.userClub, league, cap, c.startSeason);
+  c.club = s;
+  return s;
+}
+
+/** Start a stadium project and take its cost from the club balance. Returns a message for the player. */
+export function buildProject(c: Career, kind: ProjectKind): string {
+  const club = c.clubs[c.userClub];
+  if (!club) return "";
+  const s = clubOf(c);
+  const f = finOf(c);
+  const rev = Math.max(0.5, projectedRevenue(c, false));
+  if (f.embargo) return "The board have frozen spending until the debt is cleared.";
+  const r = startProject(s, kind, rev);
+  if (!r.ok) return r.msg;
+  if (club.balance - r.cost < -f.overdraft) { s.stadium.project = undefined; return "The bank won't fund that. The balance would go past the overdraft limit."; }
+  club.balance = r2(fin(club.balance - r.cost));
+  f.running += 0; // the build is a capital cost, not a running cost
+  return `${r.msg} It costs ${money(r.cost)}.`;
 }
 
 /** Season-start setup for every club. Called from newCareer and startNextSeason. */
@@ -193,12 +224,27 @@ export function weeklyFinance(c: Career): void {
     const posFrac = 1 - ((ctx.pos.get(club.name) ?? n / 2) - 1) / Math.max(1, n - 1);
     const w = weeklyParts(c, f, club, ctx.homes.has(club.name), club.p < 4 ? 0.5 : posFrac);
     const isUser = club.name === c.userClub;
+    let upkeep = 0;
+    if (isUser) {
+      const cs = clubOf(c);
+      w.gate *= gateFactor(cs, club.p < 4 ? 0.5 : posFrac);
+      w.commercial *= commercialFactor(cs);
+      const ev = clubWeek(cs, Math.max(0.5, projectedRevenue(c, false)), rounds(c, lgOf(club)));
+      upkeep = ev.upkeep;
+      if (ev.done) pushInbox(c, ev.done);
+      for (const d of ev.expired) pushInbox(c, `${d.brand} ${d.slot === "kit" ? "kit" : d.slot === "stadium" ? "naming" : "shirt"} deal has ended. A new one was agreed at fair value. Check the Sponsors screen for better offers.`);
+      const fx = (c.fixtures[lgOf(club)]?.[round] ?? []).find((x) => x.home === club.name || x.away === club.name);
+      if (fx && fx.hg != null && fx.ag != null) {
+        const mine = fx.home === club.name ? fx.hg : fx.ag, theirs = fx.home === club.name ? fx.ag : fx.hg;
+        noteResult(cs, mine > theirs, mine === theirs, mine, theirs);
+      }
+    }
     const interest = club.balance < 0 ? -club.balance * 0.07 / rounds(c, lgOf(club)) : 0;
-    const net = w.gate + w.broadcast + w.commercial + w.parachute - w.wages - w.running - interest;
+    const net = w.gate + w.broadcast + w.commercial + w.parachute - w.wages - w.running - interest - upkeep;
     club.balance = r2(fin(club.balance + net));
     if (isUser) {
       f.gates += w.gate; f.broadcast += w.broadcast; f.commercial += w.commercial; f.parachuteIn += w.parachute;
-      f.wages += w.wages; f.running += w.running; f.interest += interest;
+      f.wages += w.wages; f.running += w.running + upkeep; f.interest += interest;
       f.weeks.push({ w: c.week, bal: club.balance });
       if (f.weeks.length > 60) f.weeks.shift();
     }
@@ -354,6 +400,18 @@ export function settleSeasonMoney(c: Career, league: LeagueId, club: MClub, i: n
     return;
   }
   f.prize += prize;
+  {
+    // Sponsor bonuses for a high finish, paid with the prize money.
+    const cs = clubOf(c);
+    const b = settleBonuses(cs, i + 1, 0, f.commercial);
+    if (b.total > 0) {
+      club.balance = r2(fin(club.balance + b.total));
+      f.commercial += b.total;
+      pushInbox(c, `Sponsor bonuses paid: ${b.lines.join(", ")}.`);
+    }
+    const homeGames = Math.max(1, Math.round(rounds(c, league) / 2));
+    cs.history = [...cs.history, { season: c.season, gates: r2(f.gates), avgAtt: attendanceFor(cs, 1 - i / Math.max(1, n - 1)).attendance, sold: homeGames }].slice(-8);
+  }
   const S: FinSeason = {
     season: c.season, club: club.name, league, pos: i + 1,
     gates: r2(f.gates), broadcast: r2(f.broadcast), commercial: r2(f.commercial), prize: r2(f.prize),
@@ -403,15 +461,16 @@ export function financeView(c: Career): FinanceView {
   const t = tableOf(c, league);
   const posFrac = club.p < 4 ? 0.5 : 1 - Math.max(0, t.findIndex((x) => x.name === club.name)) / Math.max(1, t.length - 1);
   const m = sizeMult(f.stat[club.name] ?? 0, league);
-  const cap = Math.round(LEAGUE_FIN[league].cap * Math.pow(m, 0.8) / 100) * 100;
-  const att = Math.round(cap * clamp(0.80 + 0.17 * posFrac, 0.5, 1));
+  const cs = clubOf(c);
+  const cap = cs.stadium.capacity;
+  const att = attendanceFor(cs, posFrac).attendance;
   const status = club.balance < -f.overdraft * 1.5 ? "insolvent" : club.balance < -f.overdraft || f.embargo ? "danger"
     : club.balance < 0 || bill > f.wageBudget * 1.05 ? "tight" : "healthy";
   return {
     league, rounds: rounds(c, league), week: c.week, balance: club.balance, proj, bill,
     wageBudget: f.wageBudget, wageIncome: bill / Math.max(0.1, proj.revenue), wageTarget: LEAGUE_FIN[league].wageRatio,
     transferBudget: f.transferBudget, transferLeft: transferRemaining(c), overdraft: f.overdraft, embargo: f.embargo,
-    attendance: att, capacity: cap, gatePerMatch: gatePerMatch(c, f, club, posFrac), parachute: f.para[club.name]?.[0] ?? 0,
+    attendance: att, capacity: cap, gatePerMatch: gatePerMatch(c, f, club, posFrac) * gateFactor(cs, posFrac), parachute: f.para[club.name]?.[0] ?? 0,
     ledger: { gates: f.gates, broadcast: f.broadcast, commercial: f.commercial, prize: f.prize, parachute: f.parachuteIn,
       wages: f.wages, running: f.running, interest: f.interest },
     weeks: f.weeks, past: f.past, confidence: club.confidence, status, insolvencies: f.insolvencies,

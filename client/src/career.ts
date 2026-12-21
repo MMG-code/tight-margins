@@ -130,6 +130,7 @@ export interface Career {
   pendingMoves?: Record<string, string>;
   cups?: CupsState;
   fin?: FinanceState; // club finances (finance.ts), created lazily
+  club?: import("./club").ClubState; // stadium, matchday and sponsors (club.ts), created lazily
   hub?: HubState; // squad hub/news/discourse (hub.ts), created lazily
 }
 
