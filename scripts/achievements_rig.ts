@@ -12,6 +12,7 @@ let pass = 0, fail = 0;
 const fails: string[] = [];
 function t(name: string, ok: boolean) { if (ok) pass++; else { fail++; if (fails.length < 40) fails.push(name); } }
 
+import type * as CT from "./../client/src/draftcup";
 async function main() {
   const C = await import("../client/src/draftcup");
   const A = await import("../client/src/achievements");
@@ -32,12 +33,12 @@ async function main() {
 
   // ---- (a) 100 real cups
   const ERAS = ERA_PACKS.map((p) => p.id);
-  const forms = Object.keys(C.FORMATIONS) as C.FormationId[];
+  const forms = Object.keys(C.FORMATIONS) as CT.FormationId[];
   const seen = new Set<string>();
   for (let g = 0; g < 100; g++) {
-    const level = ((g % 5) + 1) as C.Level;
+    const level = ((g % 5) + 1) as CT.Level;
     const draftEras = g % 3 === 0 ? ERAS : g % 3 === 1 ? [ERAS[g % ERAS.length]!] : [ERAS[g % ERAS.length]!, ERAS[(g + 2) % ERAS.length]!];
-    const cfg: C.CupConfig = { seed: 9000 + g * 31, cupEra: g % 4 === 0 ? "all" : ERAS[g % ERAS.length]!, draftEras, level, size: g % 2 ? 16 : 8, formation: forms[g % forms.length]! };
+    const cfg: CT.CupConfig = { seed: 9000 + g * 31, cupEra: g % 4 === 0 ? "all" : ERAS[g % ERAS.length]!, draftEras, level, size: g % 2 ? 16 : 8, formation: forms[g % forms.length]! };
     const s = C.newCup(cfg);
     C.autoDraft(s, 70 + (g % 4) * 5, g % 3);
     let guard = 0;
