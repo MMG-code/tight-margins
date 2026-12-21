@@ -85,8 +85,9 @@ export const LEAGUE_LABEL: Record<League, string> = {
   PT: "Liga Portugal",
   TR: "Süper Lig",
   BE: "Belgian Pro League",
+  GR: "Greek Super League",
 };
-export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE"];
+export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR"];
 
 export interface EraPack {
   id: string;
@@ -208,7 +209,7 @@ indexPlayers(DATA.players);
 // League live in a second file that loads on demand. DATA.players stays
 // core-only (the Long Haul reads it); duel and Draft Cup use allPlayers().
 export const CORE_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
-export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE"];
+export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR"];
 export const needsExtra = (leagues: readonly League[]) => leagues.some((l) => EXTRA_LEAGUES.includes(l));
 /** League-pack manifest: every league is an attachable pack (base or
  *  future add-on). All packs are enabled in this build — no paywall.
@@ -235,10 +236,12 @@ export function loadExtraLeagues(): Promise<void> {
   extraPromise ??= Promise.all([
     import("./data/players-extra.json"),
     import("./data/players-lower.json"),
-  ]).then(([extraMod, lowerMod]) => {
+    import("./data/players-extra2.json"),
+  ]).then(([extraMod, lowerMod, extra2Mod]) => {
     const extra = [
       ...(extraMod.default as unknown as { players: PlayerRec[] }).players,
       ...(lowerMod.default as unknown as { players: PlayerRec[] }).players,
+      ...(extra2Mod.default as unknown as { players: PlayerRec[] }).players,
     ];
     const merged: PlayerRec[] = DATA.players.slice();
     const at = new Map(merged.map((p, i) => [p.i, i]));

@@ -236,6 +236,24 @@
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
    "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "GR",
+   "name": "Greek Super League",
+   "country": "Greece",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-extra2.json",
+   "seasons": [
+    1992,
+    2025
+   ],
+   "players": 2069,
+   "playerSeasons": 5607,
+   "chunkBytes": 970234,
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
   }
  ]
 }

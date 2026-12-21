@@ -218,7 +218,7 @@ function playGame(mode: G.Mode, teamSize: G.TeamSize, gameIdx: number): GameResu
   const strategies: [Strategy, Strategy] =
     Math.floor(gameIdx / PAIRS.length) % 2 === 0 ? pair : [pair[1], pair[0]];
   const leagueSets = (process.env.RIG_EXTRA
-    ? [["CH"], ["NL"], ["SC"], ["PT"], ["TR"], ["BE"], ["PL", "CH"], ["ES", "PT", "NL"], ["CH", "SC", "BE", "TR"], [...G.ALL_LEAGUES]]
+    ? [["CH"], ["NL"], ["SC"], ["PT"], ["TR"], ["BE"], ["GR"], ["PL", "CH"], ["ES", "PT", "NL"], ["CH", "SC", "BE", "TR"], ["GR", "SC", "BE"], [...G.ALL_LEAGUES]]
     : [
       ["PL"], ["ES"], ["DE"], ["IT"], ["FR"],
       ["PL", "ES", "DE", "IT", "FR"], ["PL", "ES"], ["DE", "IT", "FR"],
