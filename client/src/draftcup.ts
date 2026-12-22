@@ -5,7 +5,7 @@
 // Everything runs off one seeded RNG stored in the state, so a run can be
 // saved, resumed, replayed and tested headlessly.
 
-import { DATA, CORE_LEAGUES, ALL_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, poolVersion, valueAt, ageAt, ERA_PACKS } from "./game";
+import { CLUB_LEAGUES, DATA, CORE_LEAGUES, ALL_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, poolVersion, valueAt, ageAt, ERA_PACKS } from "./game";
 
 export type Pos = "G" | "D" | "M" | "F";
 export type Level = 1 | 2 | 3 | 4 | 5;
@@ -175,7 +175,15 @@ export function extraCards(): Card[] {
   const out: Card[] = [];
   for (const p of allPlayers()) {
     if (!p.n) continue;
-    for (const [seasonStr, row] of Object.entries(p.s)) {
+    // Team-pack rows live beside the real-league rows (game.ts mergeTeamPack).
+    const rows: [string, (typeof p.s)[string]][] = [
+      ...Object.entries(p.s),
+      ...(p.clubRows
+        ? Object.entries(p.clubRows).flatMap(([packId, packRows]) =>
+            packRows ? Object.entries(packRows).filter(([y]) => p.s[y]?.[10] !== packId) : [])
+        : []),
+    ];
+    for (const [seasonStr, row] of rows) {
       if (!EXTRA_LEAGUES.includes(row[10] as never)) continue;
       const season = Number(seasonStr);
       const pos = row[0] as Pos;
@@ -190,7 +198,8 @@ export function extraCards(): Card[] {
       const blend = 0.58 * frac(ref.val, val) + 0.3 * frac(ref.prod, prod) + 0.12 * frac(ref.apps, apps);
       const rating = Math.round(curve(frac(ref.blend, blend)));
       out.push({
-        id: `${p.i}:${season}`, pid: p.i, name: p.n, pos, season, club: row[1] as string,
+        id: CLUB_LEAGUES.includes(row[10] as never) ? `${p.i}:${season}:${row[10]}` : `${p.i}:${season}`,
+        pid: p.i, name: p.n, pos, season, club: row[1] as string,
         league: row[10] as string, nat: p.c, age: ageAt(p, season), rating, tier: tierOf(rating),
       });
     }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ALL_LEAGUES, CORE_LEAGUES, EXTRA_LEAGUES, LEAGUE_LABEL, extraReady, loadExtraLeagues, type League } from "./game";
+import { ALL_LEAGUES, CLUB_LEAGUES, TEAM_PACKS, CORE_LEAGUES, EXTRA_LEAGUES, LEAGUE_LABEL, extraReady, loadExtraLeagues, type League } from "./game";
 import { LeagueBadge } from "./Crest";
 import { MIN_DEPTH, poolDepth, usesExtraLeagues, type Pos } from "./draftcup";
 import { LeagueBanner } from "./LeagueImagery";
@@ -66,10 +66,12 @@ export function LeaguePicker(props: {
   return (
     <div>
       <LeagueBanner league={focused} />
-      <p className="dc-cap" style={{ margin: "0 0 6px" }}>Big five</p>
+      <p className="dc-cap" style={{ margin: "0 0 6px" }}>Team packs · select by team</p>
+      <div className="dc-grid2">{TEAM_PACKS.map((pack) => chip(pack.id))}</div>
+      <p className="dc-cap" style={{ margin: "10px 0 6px" }}>Big five</p>
       <div className="dc-grid2">{CORE_LEAGUES.map(chip)}</div>
       <p className="dc-cap" style={{ margin: "10px 0 6px" }}>More leagues · England lower divisions + Europe</p>
-      <div className="dc-grid2">{EXTRA_LEAGUES.map(chip)}</div>
+      <div className="dc-grid2">{EXTRA_LEAGUES.filter((l) => !CLUB_LEAGUES.includes(l)).map(chip)}</div>
       <div className="dc-row" style={{ marginTop: 8 }}>
         <button type="button" className="chip dc-chip" onClick={() => props.onChange([...CORE_LEAGUES])}>Big five only</button>
         <button type="button" className="chip dc-chip" onClick={() => props.onChange([...ALL_LEAGUES])}>All {ALL_LEAGUES.length}</button>
