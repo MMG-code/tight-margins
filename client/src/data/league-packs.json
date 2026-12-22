@@ -19,7 +19,7 @@
    "playerSeasons": 14783,
    "chunkBytes": 8032247,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "ES",
@@ -37,7 +37,7 @@
    "playerSeasons": 11091,
    "chunkBytes": 8032247,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "DE",
@@ -55,7 +55,7 @@
    "playerSeasons": 9184,
    "chunkBytes": 8032247,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "IT",
@@ -73,7 +73,7 @@
    "playerSeasons": 10818,
    "chunkBytes": 8032247,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "FR",
@@ -91,7 +91,7 @@
    "playerSeasons": 9532,
    "chunkBytes": 8032247,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "CH",
@@ -109,7 +109,7 @@
    "playerSeasons": 10746,
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "L1",
@@ -127,7 +127,7 @@
    "playerSeasons": 9568,
    "chunkBytes": 1871206,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "L2",
@@ -145,7 +145,7 @@
    "playerSeasons": 7803,
    "chunkBytes": 1871206,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "NL",
@@ -163,7 +163,7 @@
    "playerSeasons": 8089,
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "SC",
@@ -181,7 +181,7 @@
    "playerSeasons": 5810,
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "PT",
@@ -199,12 +199,12 @@
    "playerSeasons": 7674,
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "TR",
-   "name": "Süper Lig",
-   "country": "Türkiye",
+   "name": "S\u00fcper Lig",
+   "country": "T\u00fcrkiye",
    "tier": 1,
    "kind": "addon",
    "enabledByDefault": true,
@@ -217,7 +217,7 @@
    "playerSeasons": 8666,
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "BE",
@@ -235,25 +235,58 @@
    "playerSeasons": 7479,
    "chunkBytes": 7847324,
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md"
   },
   {
-   "id": "GR",
-   "name": "Greek Super League",
-   "country": "Greece",
    "tier": 1,
    "kind": "addon",
    "enabledByDefault": true,
-   "chunk": "players-extra2.json",
    "seasons": [
     1992,
     2025
    ],
+   "source": "Existing repo datasets; see DATA-PLAN.md",
+   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md",
+   "id": "GR",
+   "name": "Greek Super League",
+   "country": "Greece",
+   "chunk": "players-extra2.json",
    "players": 2069,
    "playerSeasons": 5607,
-   "chunkBytes": 970234,
+   "chunkBytes": 970234
+  },
+  {
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "seasons": [
+    1992,
+    2025
+   ],
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+"licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md",
+   "id": "EK",
+   "name": "Polish Ekstraklasa",
+   "country": "Poland",
+   "chunk": "players-extra3.json",
+   "players": 1874,
+   "playerSeasons": 6484,
+   "chunkBytes": 1044312
+  },
+  {
+   "id": "MLS",
+   "name": "Major League Soccer",
+   "country": "USA",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-mls.json",
+   "seasons": [1996, 2025],
+   "players": 2214,
+   "playerSeasons": 8153,
+   "chunkBytes": 1264113,
+   "source": "salimt MLS1 performances/profiles/values + dcaribou CC0 valuations; see docs/MLS-PACK.md",
+   "licence": "salimt no licence file - unresolved, see docs/LEAGUE-PACKS.md"
   },
   {
    "id": "LU",
@@ -263,10 +296,7 @@
    "kind": "addon",
    "enabledByDefault": true,
    "chunk": "leeds-supplement.json",
-   "seasons": [
-    1995,
-    2025
-   ],
+   "seasons": [1995, 2025],
    "players": 384,
    "playerSeasons": 851,
    "chunkBytes": 201000,

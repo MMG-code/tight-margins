@@ -17,6 +17,8 @@ export const LEAGUE_NAME: Record<string, string> = {
   TR: "Süper Lig",
   BE: "Belgian Pro League",
   GR: "Greek Super League",
+  EK: "Polish Ekstraklasa",
+  MLS: "Major League Soccer",
   LU: "Leeds United",
 };
 export const LEAGUE_SHORT: Record<string, string> = {
@@ -29,6 +31,8 @@ export const LEAGUE_SHORT: Record<string, string> = {
   TR: "Turkey",
   BE: "Belgium",
   GR: "Greece",
+  EK: "Poland",
+  MLS: "USA",
   LU: "Leeds",
 };
 export const LEAGUE_TONES: Record<string, string> = {
@@ -46,5 +50,7 @@ export const LEAGUE_TONES: Record<string, string> = {
   TR: "#a31621",
   BE: "#2d2d2d",
   GR: "#0d5e8a",
+  EK: "#c8102e",
+  MLS: "#1b2a6b",
   LU: "#1d428a",
 };

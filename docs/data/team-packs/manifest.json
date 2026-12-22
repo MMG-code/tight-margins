@@ -47,15 +47,52 @@
     2025
    ],
    "status": "built"
+  },
+  "chelsea": {
+   "club": "Chelsea",
+   "file": "chelsea-supplement.json",
+   "playerSeasons": 841,
+   "uniquePlayers": 283,
+   "inGamePoolPlayers": 276,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  },
+  "manchester-city": {
+   "club": "Manchester City",
+   "file": "manchester-city-supplement.json",
+   "playerSeasons": 740,
+   "uniquePlayers": 265,
+   "inGamePoolPlayers": 263,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  },
+  "tottenham-hotspur": {
+   "club": "Tottenham Hotspur",
+   "file": "tottenham-hotspur-supplement.json",
+   "playerSeasons": 837,
+   "uniquePlayers": 257,
+   "inGamePoolPlayers": 255,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
   }
  },
  "queue": [
-  "chelsea",
-  "manchester-city",
-  "tottenham-hotspur",
   "newcastle-united",
   "aston-villa",
   "everton",
-  "west-ham-united"
+  "west-ham-united",
+  "leicester-city",
+  "southampton",
+  "crystal-palace",
+  "fulham"
  ]
 }

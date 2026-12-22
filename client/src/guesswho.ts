@@ -77,6 +77,14 @@ export const seasonLabel = (n: number) => `${n}/${String((n + 1) % 100).padStart
 const yearsLabel = (a: number, b: number) => (a === b ? `${a}-${String((a + 1) % 100).padStart(2, "0")}` : `${a}-${String((b + 1) % 100).padStart(2, "0")}`);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const num = (v: unknown): number => (typeof v === "number" && isFinite(v) ? v : 0);
+// Clue wording: deterministic variants keyed by player+kind, so the same
+// player always reads the same way (daily fairness) without consuming the
+// round RNG stream that picks clubs. Presentation only; facts unchanged.
+const wording = <T,>(p: PlayerRec, kind: string, options: readonly T[]): T =>
+  options[seedFromString(`${p.i}:${kind}`) % options.length] as T;
+const article = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
+const listOf = (items: string[]) =>
+  items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
 // ------------------------------------------------------------------ fame and pools
 const fameCache = new WeakMap<PlayerRec, number>();
@@ -208,6 +216,7 @@ function statClue(p: PlayerRec, season: number, r: Row): Clue | null {
   } else {
     tail = `${plural(g, "goal")} and ${plural(a, "assist")} in ${plural(apps, "game")}`;
   }
+  // Copy contract (guesswho_rig): stat clues start "In YYYY/YY at Club: ".
   return { kind: "stat", label: "One season", text: `In ${seasonLabel(season)} at ${r[1]}: ${tail}.`, clubs: [r[1]] };
 }
 
@@ -239,14 +248,37 @@ function ladderClues(c: Ctx): Clue[] {
     return true;
   };
 
-  const role = (): Clue | null => rows.length ? { kind: "role", label: "Role", text: `A ${POS_WORD[p.p] ?? "player"} who played in the ${eraText(rows)}.` } : null;
-  const nation = (): Clue | null => p.c ? { kind: "nation", label: "Nation", text: `Nationality: ${p.c}.` } : null;
-  const born = (): Clue | null => { const b = bornText(p.d); return b ? { kind: "born", label: "Born", text: `Born in the ${b}.` } : null; };
+  const role = (): Clue | null => rows.length ? {
+    kind: "role", label: "Role",
+    text: wording(p, "role", [
+      `A ${POS_WORD[p.p] ?? "player"} whose seasons in our data run through the ${eraText(rows)}.`,
+      `He played as a ${POS_WORD[p.p] ?? "player"} in the ${eraText(rows)}.`,
+      `A ${POS_WORD[p.p] ?? "player"} of the ${eraText(rows)}, with ${plural(rows.length, "season")} on record.`,
+    ]),
+  } : null;
+  const nation = (): Clue | null => p.c ? {
+    kind: "nation", label: "Nation",
+    text: wording(p, "nation", [
+      `He hails from ${p.c}.`,
+      `Nationality: ${p.c}. That narrows the map.`,
+      `His nationality is listed as ${p.c}.`,
+    ]),
+  } : null;
+  const born = (): Clue | null => {
+    const b = bornText(p.d);
+    return b ? {
+      kind: "born", label: "Born",
+      text: wording(p, "born", [`Born in the ${b}.`, `A child of the ${b}, born then and there.`, `His birth decade: the ${b}.`]),
+    } : null;
+  };
   const club = (): Clue | null => {
     const cl = pickClub(statRow ? [statRow[1][1]] : []);
     if (!cl) return null;
     shownClubs.push(cl);
-    return { kind: "club", label: "A club", text: `Played for ${cl}.`, clubs: [cl] };
+    return {
+      kind: "club", label: "A club", clubs: [cl],
+      text: wording(p, "club", [`He played for ${cl}.`, `One of his clubs: ${cl}.`, `He turned out for ${cl} along the way.`]),
+    };
   };
   const stat = (): Clue | null => {
     const first = statRow && statClue(p, statRow[0], statRow[1]);
@@ -256,23 +288,34 @@ function ladderClues(c: Ctx): Clue[] {
   const build = (): Clue | null => {
     const h = num(prof?.h), f = prof?.foot;
     const foot = f === "L" ? "left-footed" : f === "R" ? "right-footed" : f === "B" ? "two-footed" : "";
-    if (h >= 140 && h <= 220) return { kind: "build", label: "Build", text: `Stands ${Math.round(h)} cm tall${foot ? ` and is ${foot}` : ""}.` };
-    if (foot) return { kind: "build", label: "Build", text: `He is ${foot}.` };
+    if (h >= 140 && h <= 220) {
+      const inches = Math.round(h / 2.54);
+      const imperial = `${Math.floor(inches / 12)}ft ${inches % 12}in`;
+      return { kind: "build", label: "Build", text: `Stands ${Math.round(h)} cm (${imperial}) tall${foot ? ` and is ${foot}` : ""}.` };
+    }
+    if (foot) return { kind: "build", label: "Build", text: wording(p, "build", [`He is ${foot}.`, `Favours his ${foot === "two-footed" ? "both feet equally" : foot.replace("-footed", " foot")}.`]) };
     return null;
   };
   const detail = (): Clue | null => {
     const sp = prof?.sp;
-    return sp && sp.length < 30 ? { kind: "detail", label: "Role in detail", text: `Best known as a ${sp.toLowerCase()}.` } : null;
+    return sp && sp.length < 30 ? { kind: "detail", label: "Role in detail", text: `Best known as ${article(sp)} ${sp.toLowerCase()}.` } : null;
   };
   const citizen = (): Clue | null => {
     const cz = prof?.cz;
-    return cz && cz.length >= 2 ? { kind: "origin", label: "Citizenship", text: `Holds ${cz.slice(0, 3).join(" and ")} citizenship.` } : null;
+    return cz && cz.length >= 2 ? { kind: "origin", label: "Citizenship", text: `He holds ${listOf(cz.slice(0, 3))} citizenship.` } : null;
   };
   const peak = (): Clue | null => {
     let best = 0, year = "";
     for (const [y, v] of Object.entries(p.v)) if (typeof v === "number" && v > best) { best = v; year = y; }
     if (best < 0.5) return null;
-    return { kind: "peak", label: "Peak value", text: `At his best he was valued at about ${money(best)} (${year}).` };
+    return {
+      kind: "peak", label: "Peak value",
+      text: wording(p, "peak", [
+        `At his peak (${year}) the market valued him at about ${money(best)}.`,
+        `His highest valuation was roughly ${money(best)} (${year}).`,
+        `Peak value about ${money(best)} (${year}). Price tags tell stories.`,
+      ]),
+    };
   };
   const europe = (): Clue | null => {
     let best: [number, Row] | null = null;
@@ -280,35 +323,59 @@ function ladderClues(c: Ctx): Clue[] {
     if (!best) return null;
     const [s, r] = best;
     const g = num(r[22]);
-    return { kind: "europe", label: "In Europe", text: `In ${seasonLabel(s)} he played ${plural(num(r[21]), "European game")} for ${r[1]}${g > 0 ? ` and scored ${g}` : ""}.`, clubs: [r[1]] };
+    return {
+      kind: "europe", label: "In Europe", clubs: [r[1]],
+      text: wording(p, "europe", [
+        `In ${seasonLabel(s)} he played ${plural(num(r[21]), "European game")} for ${r[1]}${g > 0 ? ` and scored ${plural(g, "goal")}` : ""}.`,
+        `In ${seasonLabel(s)} he played ${plural(num(r[21]), "European game")} for ${r[1]}${g > 0 ? `, scoring ${plural(g, "goal")}` : ""}.`,
+      ]),
+    };
   };
   const origin = (): Clue | null => {
     const bc = prof?.bc, bp = prof?.bp;
-    if (bp && bc) return { kind: "origin", label: "Birthplace", text: `Born in ${bp}, ${bc}.` };
+    if (bp && bc) return { kind: "origin", label: "Birthplace", text: wording(p, "origin", [`Born in ${bp}, ${bc}.`, `He comes from ${bp} in ${bc}.`]) };
     if (bc) return { kind: "origin", label: "Birthplace", text: `Born in ${bc}.` };
-    if (bp) return { kind: "origin", label: "Birthplace", text: `Born in ${bp}.` };
+    if (bp) return { kind: "origin", label: "Birthplace", text: wording(p, "origin", [`Born in ${bp}.`, `He comes from ${bp}.`]) };
     return null;
   };
   const caps = (): Clue | null => {
     const n = num(prof?.caps), g = num(prof?.ig);
     if (n < 1) return null;
-    return { kind: "caps", label: "Country", text: `${plural(n, "cap")} for his country${g > 0 ? ` and ${plural(g, "goal")}` : ""}.` };
+    return {
+      kind: "caps", label: "Country",
+      text: wording(p, "caps", [
+        `${plural(n, "cap")} for his country${g > 0 ? ` and ${plural(g, "international goal")}` : ""}.`,
+        `${plural(n, "cap")} for his country${g > 0 ? `, with ${plural(g, "goal")} scored` : ""}.`,
+      ]),
+    };
   };
-  const shirt = (): Clue | null => num(prof?.shirt) > 0 ? { kind: "shirt", label: "Shirt", text: `He often wore number ${prof!.shirt}.` } : null;
+  const shirt = (): Clue | null => num(prof?.shirt) > 0 ? {
+    kind: "shirt", label: "Shirt",
+    text: wording(p, "shirt", [`He often wore the number ${prof!.shirt} shirt.`, `Look for number ${prof!.shirt} on his back.`]),
+  } : null;
   const other = (): Clue | null => {
     const avoid = [...shownClubs, ...(statRow ? [statRow[1][1]] : [])];
     const left = rowClubs.filter((x) => !avoid.includes(x));
     if (!left.length) return null;
     const cl = left[Math.floor(rand(rng) * left.length)]!;
     shownClubs.push(cl);
-    return { kind: "other", label: "Another club", text: `Also played for ${cl}.`, clubs: [cl] };
+    return {
+      kind: "other", label: "Another club", clubs: [cl],
+      text: wording(p, "other", [`He also played for ${cl}.`, `Another stop on the journey: ${cl}.`, `${cl} is on his CV too.`]),
+    };
   };
   const totals = (): Clue | null => {
     let apps = 0, goals = 0, assists = 0, cs = 0;
     for (const [, r] of rows) { apps += num(r[2]); goals += num(r[3]); assists += num(r[4]); cs += num(r[5]); }
     if (apps < 10) return null;
     const tail = p.p === "G" ? `${plural(apps, "game")} and ${plural(cs, "clean sheet")}` : `${plural(apps, "game")}, ${plural(goals, "goal")} and ${plural(assists, "assist")}`;
-    return { kind: "totals", label: "Career in the data", text: `Over every season we hold for him: ${tail}.` };
+    return {
+      kind: "totals", label: "Career in the data",
+      text: wording(p, "totals", [
+        `Across ${plural(rows.length, "season")} in our data: ${tail}.`,
+        `His recorded career totals: ${tail}.`,
+      ]),
+    };
   };
   const path = (): Clue | null => {
     if (stints.length < 2) return null;
@@ -316,13 +383,19 @@ function ladderClues(c: Ctx): Clue[] {
     const cut = stints.length - shown.length;
     return {
       kind: "path", label: "Clubs in order",
-      text: `${cut ? "Later clubs" : "Clubs"} in order: ${shown.map((s) => s.club).join(", ")}.`,
+      text: `${cut ? "His later clubs, in order" : "His clubs, in order"}: ${shown.map((s) => s.club).join(" \u2192 ")}.`,
       stints: shown,
     };
   };
   const initials = (): Clue => {
     const letters = norm(p.n).replace(/ /g, "").length;
-    return { kind: "initials", label: "Initials", text: `Initials ${initialsOf(p.n)} and ${letters} letters in his name.` };
+    return {
+      kind: "initials", label: "Initials",
+      text: wording(p, "initials", [
+        `Last clue: initials ${initialsOf(p.n)}, ${letters} letters in his name.`,
+        `Initials ${initialsOf(p.n)}, ${letters} letters in his name and no spaces.`,
+      ]),
+    };
   };
 
   const slots: (() => Clue | null)[][] = [
@@ -360,10 +433,10 @@ function careerClues(c: Ctx): Clue[] | null {
     hidden: n - cnt,
   }));
   const tail: Clue[] = [];
-  if (p.c) tail.push({ kind: "nation", label: "Nation", text: `Nationality: ${p.c}.` });
+  if (p.c) tail.push({ kind: "nation", label: "Nation", text: wording(p, "nation", [`He hails from ${p.c}.`, `Nationality: ${p.c}. That narrows the map.`]) });
   const b = bornText(p.d);
-  if (b && rows.length) tail.push({ kind: "born", label: "Born", text: `Born in the ${b}.` });
-  tail.push({ kind: "initials", label: "Initials", text: `Initials ${initialsOf(p.n)} and ${norm(p.n).replace(/ /g, "").length} letters in his name.` });
+  if (b && rows.length) tail.push({ kind: "born", label: "Born", text: wording(p, "born", [`Born in the ${b}.`, `His birth decade: the ${b}.`]) });
+  tail.push({ kind: "initials", label: "Initials", text: `Last clue: initials ${initialsOf(p.n)}, ${norm(p.n).replace(/ /g, "").length} letters in his name.` });
   const all = [...out, ...tail];
   // Leak check on any clue that shows club names or other text.
   for (const cl of all) {
