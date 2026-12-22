@@ -18,7 +18,7 @@ Inspired by EA FC, Sky Sports News, and a back-page football edition.
 - Full-bleed floodlit stadium hero using `client/public/art/hero-stadium.webp`, with a deep obsidian scrim so condensed uppercase type stays sharp.
 - Mode cards use bespoke artwork in `client/public/art/`: `mode-duel.webp`, `mode-draftcup.webp`, `mode-guesswho.webp`, `mode-longhaul.webp`, `mode-achievements.webp`. Reference them as `${import.meta.env.BASE_URL}art/<name>.webp`. Frame each card with `object-cover` and a balanced gradient scrim so the photograph stays visible while titles and PLAY pills stay sharp.
 - Long Haul office matchday banners, live-match stadium headers, Draft Cup finals, and the Achievements cabinet use the same studio WebP art behind dark glass, never yellow-floodlight cartoon SVGs.
-- Opening the game plays a short Breaking News montage (`IntroMontage.tsx`): three headline slams, then a slash-wipe into the hub. Once per session, skippable, and skipped when `prefers-reduced-motion` is set.
+- Opening the game plays the full-screen `intro-trailer.mp4` broadcast sting (`IntroMontage.tsx`), then fades into the hub. Once per session, skippable with Skip or Escape, with a Replay intro control on the hub.
 - Entering or leaving a mode uses a short 3D page-turn and diagonal broadcast wipe (`ModeTransition.tsx`).
 - Player cards are glossy collectible foils: metallic borders, holographic hover sheen, position pills, tabular stats, and a 3D flip reveal with a gold/emerald burst.
 - Live match uses a translucent obsidian broadcast HUD: pulsing minute pill, score plates, and lower-third event banners.
