@@ -214,16 +214,24 @@ function Hub(props: {
 
       <div className="hb-ticker" role="region" aria-label="Leagues">
         <div className="hb-ticker-track">
-          {[0, 1].flatMap((copy) => TICKER_LEAGUES.map((lg) => (
-            <span key={`${lg.code}-${copy}`} className="hb-ticker-item" aria-hidden={copy === 1}>
-              <img
-                className={`hb-ticker-logo${lg.plate ? " hb-ticker-logo-plate" : ""}`}
-                src={tickerLogoUrl(lg.file)}
-                alt={copy === 0 ? lg.name : ""}
-                draggable={false}
-              />
-            </span>
-          )))}
+          {[0, 1].map((copy) => (
+            <div key={copy} className="hb-ticker-set" aria-hidden={copy === 1}>
+              {TICKER_LEAGUES.map((lg) => (
+                <span key={lg.code} className="hb-ticker-item">
+                  <img
+                    className={`hb-ticker-logo${lg.plate ? " hb-ticker-logo-plate" : ""}`}
+                    src={tickerLogoUrl(lg.file)}
+                    alt={copy === 0 ? lg.name : ""}
+                    width={lg.w}
+                    height={24}
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 
