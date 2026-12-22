@@ -4,6 +4,7 @@ import raw from "./data/club-meta.json";
 import { midBadgeForClubName, midLeagueBadges } from "./data/club-badges-mid";
 import { badgeForTopLeagueClub, topLeagueBadges } from "./data/club-badges-top-leagues";
 import { smallLeagueBadgeForClubName, smallLeagueBadges } from "./data/club-badges-small-leagues";
+import { TEAM_PACKS, teamPackFor } from "./team-packs";
 
 export interface ClubMeta {
   slug: string;
@@ -124,6 +125,9 @@ for (const league of Object.values(data.leagues)) {
 /** Bundled league badge for PL, La Liga, Bundesliga or Serie A. */
 export function leagueFile(idOrName: string): string | null {
   if (!idOrName) return null;
+  // Team pack: the club badge is the league badge.
+  const pack = teamPackFor(idOrName) ?? TEAM_PACKS.find((t) => normClub(t.club) === normClub(idOrName));
+  if (pack) return asset("", pack.badge);
   const hit = data.leagues[idOrName]
     ?? leagueByName.get(idOrName.toLowerCase())
     ?? leagueByName.get(normClub(idOrName));

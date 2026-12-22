@@ -1,4 +1,4 @@
-# Leeds United section — wiring (data side)
+# Leeds United section — wiring (data side) + team-pack UI
 
 [Muse] 2026-12-21. Mason: dedicated Leeds section, select Leeds then
 select by year, as many Leeds players as possible from 1995 onwards;
@@ -24,6 +24,21 @@ when every formation position has enough Leeds players that year;
 span starts need seven consecutive viable years. Guess Who ids are
 in-pool only (348 of 384; rounds need a PlayerRec). Manager starts
 are 2000/01–2024/25 with the real league Leeds were in.
+
+## UI wiring (2026-12-22, muse/leeds-league-choice)
+
+Mason: "Where is the section for just Leeds… make sure it appears
+in leagues as a choice", then: Leeds-only in **all modes**,
+architected as an expandable **team-select system** (Leeds first,
+then Premier League teams, English first). See `docs/TEAM-SELECT.md`
+for the generic model; Leeds is team pack `LU`.
+
+- Duel: Match setup step 4 → Team packs → Leeds United only;
+  step 5 start-year scrubber (7-a-side starts 1995–2019,
+  11-a-side 1995–2013; mirror signings in a club pool).
+- Draft Cup: Leagues → Team packs → Leeds United only.
+- Guess Who: Leagues → Leeds United only · 1995 onwards.
+- Manager: New career → Select by team → Leeds United tile.
 
 ## Asks
 

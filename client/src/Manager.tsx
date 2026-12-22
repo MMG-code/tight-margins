@@ -13,6 +13,7 @@ import { FinanceTab } from "./Finance";
 import { HubTab } from "./Hub";
 import { FormGraph, FormPills, MovementArrow, SeasonTimeline, type FormResult } from "./DataVisuals";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
+import { TEAM_PACKS } from "./team-packs";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
 type Tab = "office" | "squad" | "hub" | "table" | "cups" | "transfers" | "finance" | "inbox";
@@ -575,6 +576,33 @@ function CareerSetup(props: {
               ))}
             </select>
           </label>
+        </div>
+        <h3 className="headline mt-5 text-2xl">Select by team</h3>
+        <p className="text-sm text-[var(--dim)]">
+          Team packs: take over the club directly in the start season above.
+        </p>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {TEAM_PACKS.map((pack) => {
+            const found = (Object.entries(clubs) as [LeagueId, string[]][])
+              .find(([, list]) => list.includes(pack.careerClub));
+            return (
+              <button key={pack.id} type="button" disabled={!found}
+                className="ticket club-tile flex items-center gap-2.5 px-3 py-2.5 text-left disabled:opacity-50"
+                aria-label={found
+                  ? `Take over ${pack.club} in ${M.seasonLabel(season)}`
+                  : `${pack.club} not in a playable league in ${M.seasonLabel(season)}`}
+                onClick={() => found && props.onStart(
+                  M.newCareer(name.trim() || "The Gaffer", pack.careerClub, season))}>
+                <LeagueBadge league={pack.id} size={32} />
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-bold leading-tight sm:text-[15px]">{pack.club}</span>
+                  <span className="block text-xs text-[var(--dim)]">
+                    {found ? `${M.LEAGUE_NAMES[found[0]]} · ${M.seasonLabel(season)}` : "Not playable this season"}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
         <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="League">
           {M.ALL_LEAGUES.map((l) => (

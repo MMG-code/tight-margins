@@ -7,7 +7,7 @@
 // the gap list grows beyond the documented set.
 import { readFileSync, existsSync } from "node:fs";
 import {
-  ALL_LEAGUES, ALL_PACK_IDS, CORE_LEAGUES, EXTRA_LEAGUES, FORMATIONS,
+  ALL_LEAGUES, ALL_PACK_IDS, CORE_LEAGUES, EXTRA_LEAGUES, FORMATIONS, TEAM_PACKS,
   LEAGUE_LABEL, LEAGUE_PACKS, eraBudget, loadExtraLeagues, validSpanStarts,
   type League,
 } from "../client/src/game";
@@ -29,10 +29,15 @@ ok(ALL_LEAGUES.every((l) => !!LEAGUE_LABEL[l]), "every league labelled");
 ok(LEAGUE_PACKS.every((p) => p.enabledByDefault), "every pack enabled by default");
 
 // Surfaces render from the shared lists (so a new league appears everywhere).
-ok(/CORE_LEAGUES\.map/.test(src("Duel.tsx")) && /EXTRA_LEAGUES\.map/.test(src("Duel.tsx")), "Duel setup maps core+extra");
-ok(/CORE_LEAGUES\.map/.test(src("LeaguePicker.tsx")) && /EXTRA_LEAGUES\.map/.test(src("LeaguePicker.tsx")), "Draft Cup picker maps core+extra");
-ok(/CORE_LEAGUES\.map/.test(src("GuessWho.tsx")) && /EXTRA_LEAGUES\.map/.test(src("GuessWho.tsx")), "Guess Who chips map core+extra");
+ok(/CORE_LEAGUES\.map/.test(src("Duel.tsx")) && /EXTRA_LEAGUES/.test(src("Duel.tsx")) && /TEAM_PACKS\.map/.test(src("Duel.tsx")), "Duel setup maps club+core+extra");
+ok(/CORE_LEAGUES\.map/.test(src("LeaguePicker.tsx")) && /EXTRA_LEAGUES/.test(src("LeaguePicker.tsx")) && /TEAM_PACKS\.map/.test(src("LeaguePicker.tsx")), "Draft Cup picker maps club+core+extra");
+ok(/CORE_LEAGUES\.map/.test(src("GuessWho.tsx")) && /EXTRA_LEAGUES/.test(src("GuessWho.tsx")) && /TEAM_PACKS\.map/.test(src("GuessWho.tsx")), "Guess Who chips map club+core+extra");
 ok(/M\.ALL_LEAGUES\.map/.test(src("Manager.tsx")), "Manager takeover maps career leagues");
+ok(/TEAM_PACKS\.map/.test(src("Manager.tsx")), "Manager select-by-team tiles map team packs");
+for (const pack of TEAM_PACKS) {
+  const found = Object.values(clubsForSeason(2015)).some((list) => (list as string[]).includes(pack.careerClub));
+  ok(found, `${pack.id} manager tile club ${pack.careerClub} playable in 2015`);
+}
 
 console.log("league | duel7 spans | duel11 spans | budget@mid | cup depth min | guess pool/cands | manager clubs@2015");
 const managerGaps: string[] = [];
@@ -56,10 +61,12 @@ for (const lg of ALL_LEAGUES) {
   console.log(`${lg} | ${s7.length} (${s7[0]}-${s7[s7.length - 1]}) | ${s11.length} | £${budget}m | ${cup.min} | ${pool.length}/${cands.length} | ${inManager ? clubs : "NOT OFFERED"}`);
 }
 
-// Known gaps: manager takeover lacks PT/TR/BE on main (Greek PR #24 and
+// Known gaps: manager takeover lacks PT/TR/BE/GR leagues. Team packs
+// (LU) are not manager leagues; their club tile starts a career in
+// whichever simulated league the club sits in that season. (Greek PR #24 and
 // Polish pack will extend ALL_LEAGUES; they must join manager too or
 // stay listed here). Fail if a new league silently misses manager.
-const KNOWN_MANAGER_GAPS = ["PT", "TR", "BE", "GR", "PL2"];
+const KNOWN_MANAGER_GAPS = ["PT", "TR", "BE", "GR", "PL2", "LU"];
 const unexpected = managerGaps.filter((l) => !KNOWN_MANAGER_GAPS.includes(l));
 ok(unexpected.length === 0, `unexpected manager gaps: ${unexpected.join(",")}`);
 console.log(`KNOWN GAP manager takeover not offered: ${managerGaps.join(", ") || "none"} (Claude engine + data chunk)`);

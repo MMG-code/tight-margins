@@ -254,6 +254,24 @@
    "chunkBytes": 970234,
    "source": "Existing repo datasets; see DATA-PLAN.md",
    "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "LU",
+   "name": "Leeds United",
+   "country": "England",
+   "tier": 0,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "leeds-supplement.json",
+   "seasons": [
+    1995,
+    2025
+   ],
+   "players": 384,
+   "playerSeasons": 851,
+   "chunkBytes": 201000,
+   "source": "Leeds supplement (PR #39): existing datasets + salimt + dcaribou CC0 + Wikipedia CC BY-SA fringe; see docs/LEEDS-DATA.md",
+   "licence": "Mixed; salimt licence unresolved — see docs/LEEDS-DATA.md"
   }
  ]
 }
