@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./intro.css";
 
 const KEY = "tm-intro-v3";
-const SRC = `${import.meta.env.BASE_URL}media/intro-trailer.mp4`;
+const SRC = `${import.meta.env.BASE_URL}media/intro-trailer-v6.mp4`;
 const FADE_MS = 420;
 
 export function introSeen(): boolean {
