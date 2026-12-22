@@ -9,7 +9,8 @@ import { ScreenSkeleton } from "./Art";
 import { ART } from "./art";
 import { IntroMontage, introSeen } from "./IntroMontage";
 import { ModeTransition } from "./ModeTransition";
-import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, seasonLabel } from "./lib";
+import { HEADLINE, seasonLabel } from "./lib";
+import { TICKER_LEAGUES, tickerLogoUrl } from "./leagueTicker";
 
 // Every heavy screen is its own chunk. The hub imports no engine and no dataset.
 const loaders = {
@@ -177,10 +178,6 @@ function Hub(props: {
   }, [matches.data, careers.data]);
 
   const warm = (k: keyof typeof loaders) => () => { void loaders[k](); };
-  const leagues = [
-    ...Object.keys(LEAGUE_NAME).slice(0, 5).map((lg) => LEAGUE_NAME[lg] ?? lg),
-    ...Object.keys(LEAGUE_SHORT).map((lg) => LEAGUE_SHORT[lg] ?? lg),
-  ];
 
   return (
     <div className={`hub ${props.introReady ? "hub-ready" : ""}`}>
@@ -215,9 +212,18 @@ function Hub(props: {
         </div>
       </section>
 
-      <div className="hb-ticker" aria-hidden>
+      <div className="hb-ticker" role="region" aria-label="Leagues">
         <div className="hb-ticker-track">
-          {[...leagues, ...leagues].map((name, i) => <span key={`${name}-${i}`}>{name}</span>)}
+          {[0, 1].flatMap((copy) => TICKER_LEAGUES.map((lg) => (
+            <span key={`${lg.code}-${copy}`} className="hb-ticker-item" aria-hidden={copy === 1}>
+              <img
+                className={`hb-ticker-logo${lg.plate ? " hb-ticker-logo-plate" : ""}`}
+                src={tickerLogoUrl(lg.file)}
+                alt={copy === 0 ? lg.name : ""}
+                draggable={false}
+              />
+            </span>
+          )))}
         </div>
       </div>
 
