@@ -1420,6 +1420,16 @@ function clueQuality(p: PlayerRec, season: number, keys: string[]): number {
   return quality / Math.sqrt(Math.max(1, keys.length) / 3);
 }
 
+/** Age the CPU is allowed to use: exact age, or the midpoint of a sealed band. */
+function visibleAge(p: PlayerRec, season: number, keys: string[]): number | null {
+  if (keys.includes("age")) return ageAt(p, season);
+  if (keys.includes("ageBand")) {
+    const lo = Math.floor(ageAt(p, season) / 3) * 3;
+    return lo + 1;
+  }
+  return null;
+}
+
 /** CPU judges only what a human sees: the clues and the price. */
 export function cpuPickIndex(s: GameState): number {
   const task = s.queue[0];
@@ -1443,7 +1453,9 @@ export function cpuPickIndex(s: GameState): number {
       const keys = [...(card.clueKeys ?? s.statKeys)];
       if (s.extraClue && s.extraClue.cardIdx === idx) keys.push(s.extraClue.key);
       const quality = clueQuality(p, season, keys);
-      score = (quality + 8) / Math.pow(Math.max(0.4, card.price), 0.62);
+      // Sealed one-a-season cards hide more, so price and runway matter more.
+      const priceExp = s.mode === "progressive" ? 0.70 : 0.62;
+      score = (quality + 8) / Math.pow(Math.max(0.4, card.price), priceExp);
       // Budget-aware: don't blow the kitty early with slots to fill.
       const side = s.sides[task.side] as Side;
       const slotsLeft = side.squad.filter((x) => !x).length;
@@ -1451,6 +1463,16 @@ export function cpuPickIndex(s: GameState): number {
       // Horizon-aware: late in the span, resale runway is short.
       const seasonsLeft = 7 - s.seasonIdx;
       if (seasonsLeft <= 2 && card.price > s.budget * 0.16) score *= 0.8;
+      // Early in the span a cheap card still has time to grow into its price.
+      if (seasonsLeft >= 4 && card.price < s.budget * 0.045) score *= 1.07;
+      // Age is only used when the card (or a bought clue) actually shows it.
+      const shownAge = visibleAge(p, season, keys);
+      if (shownAge != null) {
+        if (shownAge <= 22 && seasonsLeft >= 4) score *= s.mode === "progressive" ? 1.28 : 1.16;
+        else if (shownAge <= 25 && seasonsLeft >= 3) score *= s.mode === "progressive" ? 1.16 : 1.08;
+        else if (shownAge >= 32) score *= 0.76;
+        else if (shownAge >= 30 && seasonsLeft >= 3) score *= 0.86;
+      }
     }
     score *= 0.92 + Math.random() * 0.16; // a little human fallibility
     if (score > bestScore) {
@@ -1467,6 +1489,11 @@ export function cpuMaybeBuyClue(s: GameState): GameState {
   if (!task || s.extraClue) return s;
   const side = s.sides[task.side];
   if (!side || side.cash < s.budget * 0.08) return s;
+  // Sealed mode hides names, so the CPU more often pays to see an age band.
+  if (s.mode === "progressive") {
+    if (Math.random() > 0.62) return s;
+    return applyBuyClue(s, cpuPickIndex(s), Math.random() < 0.7 ? "identity" : "performance");
+  }
   if (Math.random() > 0.35) return s;
   return applyBuyClue(s, cpuPickIndex(s), Math.random() < 0.6 ? "performance" : "identity");
 }

@@ -726,20 +726,43 @@ function develop(c: Career): void {
 
 function weeklyFinances(c: Career): void { weeklyFinance(c); }
 
+function boardTarget(club: MClub, league: LeagueId): number {
+  const size = LEAGUE_SIZES[league];
+  return club.expectation === "Title challenge" || club.expectation === "Automatic promotion" ? 2
+    : club.expectation === "European places" || club.expectation === "Play-offs" ? Math.ceil(size * 0.3)
+    : club.expectation === "Mid-table" ? Math.floor(size * 0.55) : size - 3;
+}
+
 function boardCheck(c: Career): void {
   const club = c.clubs[c.userClub];
   if (!club || club.p < 8) return;
   const league = club.league as LeagueId;
   const pos = tableOf(c, league).findIndex((x) => x.name === club.name) + 1;
-  const size = LEAGUE_SIZES[league];
-  const target = club.expectation === "Title challenge" || club.expectation === "Automatic promotion" ? 2
-    : club.expectation === "European places" || club.expectation === "Play-offs" ? Math.ceil(size * 0.3)
-    : club.expectation === "Mid-table" ? Math.floor(size * 0.55) : size - 3;
-  const diff = target - pos;
-  club.confidence = clamp(Math.round(club.confidence + diff * 0.17 + (52 - club.confidence) * 0.02 + rnd(-1, 1)), 0, 100);
+  const diff = boardTarget(club, league) - pos;
+  club.confidence = clamp(Math.round(club.confidence + diff * 0.20 + (52 - club.confidence) * 0.02 + rnd(-1, 1)), 0, 100);
   if (club.confidence <= 18 && club.p >= 12)
     pushInbox(c, `The board are losing patience. Confidence is at ${club.confidence}%. Results must improve, and quickly.`);
-  if (club.confidence <= 0 && club.p >= 20) c.phase = "sacked";
+  if (club.confidence <= 6 && club.p >= 20) {
+    c.phase = "sacked";
+    pushInbox(c, `The board have sacked you. Confidence fell to ${club.confidence}% with the side ${pos}${pos === 1 ? "st" : pos === 2 ? "nd" : pos === 3 ? "rd" : "th"} and the brief was ${club.expectation.toLowerCase()}.`);
+  }
+}
+
+/** End-of-season reckoning: a relegated or badly missed brief ends the spell. */
+function boardSeasonReview(c: Career, userPos: number, userLeague: LeagueId): void {
+  const club = c.clubs[c.userClub];
+  if (!club || c.phase === "sacked") return;
+  const size = LEAGUE_SIZES[userLeague];
+  const relegated = userLeague === "PL" || userLeague === "CH" || userLeague === "L1" || userLeague === "L2"
+    ? userPos > size - (PROMOTION[userLeague]?.down ?? 3)
+    : userPos > size - 2;
+  const missed = userPos >= boardTarget(club, userLeague) + 5;
+  if ((relegated && club.confidence < 22) || (missed && club.confidence < 16) || club.confidence <= 8) {
+    c.phase = "sacked";
+    pushInbox(c, relegated
+      ? `Relegation ends your spell. The board dismiss you after a ${userPos}${userPos === 1 ? "st" : userPos === 2 ? "nd" : userPos === 3 ? "rd" : "th"}-place finish.`
+      : `The board have sacked you after a ${userPos}${userPos === 1 ? "st" : userPos === 2 ? "nd" : userPos === 3 ? "rd" : "th"}-place finish. The brief was ${club.expectation.toLowerCase()}.`);
+  }
 }
 
 /** Sim every fixture this week except, optionally, the user's live one. */
@@ -797,7 +820,8 @@ function postWeek(c: Career, lines: string[]): void {
   if (c.week === 20) { c.phase = "january"; januaryWindow(c); }
   boardCheck(c);
   const total = Math.max(...ALL_LEAGUES.map((l) => c.fixtures[l]?.length ?? 0));
-  if (c.week >= total && c.phase === "season") endSeason(c);
+  // A last-week sacking still has to close the season, or history never records.
+  if (c.week >= total && (c.phase === "season" || c.phase === "sacked" || c.phase === "january")) endSeason(c);
 }
 
 function repairXI(c: Career): void {
@@ -1784,8 +1808,9 @@ function endSeason(c: Career): void {
   }
   summary.push(`You finished ${userPos}${userPos === 1 ? "st" : userPos === 2 ? "nd" : userPos === 3 ? "rd" : "th"} in the ${LEAGUE_NAMES[userLeague]} with ${c.clubs[c.userClub]?.pts} points. Board expectation was ${c.clubs[c.userClub]?.expectation}.`);
   for (const line of summary) pushInbox(c, line);
-  c.phase = "review";
   c.pendingMoves = moves;
+  boardSeasonReview(c, userPos, userLeague);
+  if (c.phase !== "sacked") c.phase = "review";
 }
 
 export function startNextSeason(c: Career): string {
@@ -1974,7 +1999,9 @@ export function jobOffers(c: Career): string[] {
 }
 export function takeJob(c: Career, club: string): void {
   c.userClub = club;
-  c.phase = c.week === 0 ? "preseason" : "season";
+  const total = Math.max(...ALL_LEAGUES.map((l) => c.fixtures[l]?.length ?? 0));
+  const seasonDone = c.week >= total;
+  c.phase = c.week === 0 ? "preseason" : seasonDone ? "review" : "season";
   const mc = c.clubs[club];
   if (mc) mc.confidence = 65;
   c.staff = undefined; // the new club has its own backroom

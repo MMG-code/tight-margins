@@ -7,10 +7,10 @@ type Meta = typeof import("./game").DATA.meta;
 const LEAGUES = Object.keys(LEAGUE_TONES);
 
 const RIG_ROWS = [
-  { mode: "Classic · 7-a-side", cpu: "42.0", cheap: "42.7", genius: "100", margin: "£69.1m", locks: 0 },
-  { mode: "Classic · 11-a-side", cpu: "37.3", cheap: "44.7", genius: "100", margin: "£96.1m", locks: 0 },
-  { mode: "One a season · 7-a-side", cpu: "31.3", cheap: "50.7", genius: "97.3", margin: "£37.1m", locks: 0 },
-  { mode: "One a season · 11-a-side", cpu: "33.3", cheap: "48.7", genius: "100", margin: "£55.1m", locks: 0 },
+  { mode: "Classic · 7-a-side", cpu: "37.3", cheap: "43.3", genius: "100", margin: "£66.5m", locks: 0 },
+  { mode: "Classic · 11-a-side", cpu: "41.3", cheap: "41.3", genius: "100", margin: "£101.5m", locks: 0 },
+  { mode: "One a season · 7-a-side", cpu: "31.3", cheap: "50.7", genius: "95.3", margin: "£34.1m", locks: 0 },
+  { mode: "One a season · 11-a-side", cpu: "34.0", cheap: "43.3", genius: "99.3", margin: "£56.4m", locks: 0 },
 ];
 
 export function Rules({ onBack }: { onBack: () => void }) {
@@ -24,8 +24,9 @@ export function Rules({ onBack }: { onBack: () => void }) {
         <p>
           Adapted from GOAL's Front Three game ("We Invested £200M In Footballers Using
           ONLY Their Stats"), rebuilt for two players with eleven league data packs —
-          Premier League, La Liga, Bundesliga, Serie A and Ligue 1 — from{" "}
-          {seasonLabel(1992)} to {seasonLabel(2025)}. Toggle era packs
+          Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Championship,
+          Eredivisie, Scottish Premiership, Liga Portugal, Süper Lig and Belgian Pro
+          League — from {seasonLabel(1992)} to {seasonLabel(2025)}. Toggle era packs
           (1990–95, 1995–99, 2000–10, 2010–20, 2020–26) and league packs on the home
           screen; a game draws a seven-season span from what's switched on, and a
           mixed pool can deal you a sealed card from any league left on.
@@ -33,8 +34,8 @@ export function Rules({ onBack }: { onBack: () => void }) {
         <h3 className="headline text-3xl font-bold">Team size</h3>
         <p>
           <strong>Seven-a-side</strong> is the original: goalkeeper, two defenders, two
-          midfielders, two forwards. <strong>Eleven-a-side</strong> is the test version:
-          a full 4-4-2 — goalkeeper, four defenders, four midfielders, two forwards.
+          midfielders, two forwards. <strong>Eleven-a-side</strong> is a full 4-4-2:
+          goalkeeper, four defenders, four midfielders, two forwards.
           Budgets scale up for the bigger team.
         </p>
         <h3 className="headline text-3xl font-bold">Classic: whole team up front</h3>
@@ -109,8 +110,7 @@ export function Rules({ onBack }: { onBack: () => void }) {
         <h3 className="headline text-3xl font-bold">Honest small print</h3>
         <ul className="list-disc space-y-1 pl-6">
           <li>Budgets scale with the era, so 1992/93 money and 2019/20 money both bite. The video's £200m from 2016 is roughly our Splash tier.</li>
-          <li>Values from Oct 2004 are real Transfermarkt market values at 1 September, converted at €1 = £0.85. Before that, no market-value history exists anywhere, so prices marked <strong>est.</strong> are modelled guesstimates from that season's performance, age, and the transfer values of the day. Rough by design — it's a game.</li>
-          <li>Values before 2008 are modelled estimates, marked "est.". The model was fitted on real Transfermarkt values for 2004 to 2007 and checked on held-out seasons (typical error about a factor of 2.6, and it ranks players within a league and position about 0.65 correlated with the real market). It is weakest for the 1990s, where there is no real market data to test against.</li>
+          <li>Values from Oct 2004 are real Transfermarkt market values at 1 September, converted at €1 = £0.85. Before that, no market-value history exists anywhere, so prices marked <strong>est.</strong> are modelled guesstimates. The model was fitted on real Transfermarkt values for 2004 to 2007 and checked on held-out seasons. It is weakest for the 1990s, where there is no real market data to test against. Rough by design — it's a game.</li>
           <li>Europe clues (Champions League, Europa League, UEFA Cup, Conference League apps, goals and assists) appear only for players who have them.</li>
           <li>xG and xA clues exist from 2014/15 in all five leagues (Understat); shots, saves, tackles and big chances from 2006/07 in the Premier League pack. Earlier cards lean on goals, assists, clean sheets and appearances.</li>
           <li>Coverage outside England is thin in the early 90s — a few dozen recorded players per league in 1992/93 — so single-league Bundesliga, Serie A, Ligue 1 or La Liga spans start a little later than Premier League ones. Mixing leagues fills the gaps.</li>
@@ -236,12 +236,11 @@ export function DataLab({ onBack }: { onBack: () => void }) {
         Balance is tuned headlessly: <strong>scripts/test_rig.ts</strong> plays full
         games through the same pure engine the app uses, 300 games per mode
         (Classic and One a season, seven- and eleven-a-side), split across single-league
-        pools for all five leagues and the full five-league mix, era packs and budget tiers. Four strategies
+        pools for the five core leagues and mixed pools, era packs and budget tiers. Four strategies
         rotate through the fixtures: the shipped CPU, a random picker, a cheap-young
         value hunter, and a "genius" who can identify every card and see future
-        values — the exploit ceiling. Latest run, 21 Dec 2026, with the Bundesliga,
-        Serie A and Ligue 1 packs in the rotation alongside the Premier League and
-        La Liga (1,200 games, zero soft-locks, zero negative-cash games):
+        values — the exploit ceiling. Latest run, 21 Dec 2026, after the balance
+        pass on current main (1,200 games, zero soft-locks, zero negative-cash games):
       </p>
       <div className="panel mt-2 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -271,20 +270,23 @@ export function DataLab({ onBack }: { onBack: () => void }) {
       </div>
       <p className="mt-2 max-w-2xl text-sm text-[var(--dim)]">
         The genius still wins almost everything — he is literally reading the future —
-        but the fee and caps cut his Classic sales from ~16–26 a game to the capped
-        maximum and shrank his margins. The CPU now beats random comfortably and
-        holds its own against cheap-young instead of being farmed by it.
+        but the fee and caps keep his sales inside the window limits. The CPU beats
+        random comfortably. In Classic, cheap-and-young is competitive rather than
+        runaway. In One a season the sealed cards still reward a cheap young buy,
+        though the CPU now looks at visible age bands and prices runway more carefully.
+        Manager wages were eased and trophy bonuses lifted so a punt that actually
+        wins something can pay for itself; the genius still profits most.
       </p>
 
       <h3 className="headline mt-6 text-3xl font-bold">Built like an app</h3>
       <ul className="mt-2 list-disc space-y-1 pl-6">
         <li><strong>Pure engine:</strong> all rules live in one dependency-free module (game.ts) — the same code the test rig drives headlessly, ready to wrap in a native shell.</li>
-        <li><strong>Offline-first data:</strong> the full 1992–2026 five-league dataset ships in the bundle; no network needed mid-game.</li>
+        <li><strong>Offline-first data:</strong> the core 1992–2026 dataset ships in the bundle, with the extra league packs loaded on demand; no server is needed mid-game.</li>
         <li><strong>Saves & history:</strong> every game autosaves, resumes where you left it, and feeds the head-to-head record.</li>
         <li><strong>Mobile-first:</strong> touch-sized targets, pass-and-play privacy handoff, reduced-motion support, floodlight broadcast edition.</li>
       </ul>
 
-      <h3 className="headline mt-6 text-3xl font-bold">The Long Haul — manager mode, phase 3</h3>
+      <h3 className="headline mt-6 text-3xl font-bold">The Long Haul — manager mode</h3>
       <div className="mt-2 max-w-2xl space-y-3">
         <p>
           Built and playable from the home screen: take over a club in the Premier
@@ -308,10 +310,10 @@ export function DataLab({ onBack }: { onBack: () => void }) {
           <li><strong>Negotiations take time:</strong> bids carry a fee, wage offer and contract length and are answered a week later; clubs counter, players refuse, transfer-listed players are cheaper to prise away, free agents sign for wages only, and renewals work the same way.</li>
           <li><strong>The English ladder, linked 100%:</strong> Premier League bottom three down; Championship top two up plus 3rd–6th play-offs, bottom three down; League One top two up plus play-offs, bottom four down; League Two top three up plus 4th–7th play-offs, bottom two out of the league. Verified in the rig over consecutive seasons at 20/24/24/24 clubs with exact movement counts.</li>
           <li><strong>Live matchday:</strong> watch your match in 15-minute phases with a minute-by-minute feed, change mentality (sit deep / balanced / all-out attack) and pressing from the touchline, and make substitutions (three before 2020, five after). Energy drains by position, age and pressing; tired players concede chances and get injured, fresh legs against jaded defenders decide late games. Fitness, form and morale bend every player's effective rating, recover between matches at different rates for starters and rested men, and weekly training intensity trades recovery against development and injury risk. Mid-match saves resume exactly where you left them.</li>
-          <li><strong>Later phases:</strong> cup competitions, second tiers abroad, and scouting reports on transfer targets.</li>
-          <li><strong>Playthrough audit (Dec 2026):</strong> 360 random careers across all ten leagues, two seasons each, six manager styles (spender, wheeler-dealer, youth developer, high-presser, pragmatist, chaos), exercising every action — 480 bids, 216 counter-offers, 240 free-agent offers, 466 renewals, 765 loans, 720 youth picks, 1,440 swaps, 4,619 live matches with substitutions. Zero structural issues: tables always complete, pyramid always 20/24/24/24, no soft-locks, no negative balances. Tracked stars diverged believably: Ronaldo averaged 82 rated across 309 careers (Real Madrid most common, Man Utd second), Messi 81 at Barcelona in 233 of 318, Rooney 77.5, Mbappé anywhere from 48 to 89 depending on the career he landed in. Deliberately ruining Steven Gerrard — frozen out at Liverpool for three seasons, 24 runs — cost him 5.3 rating points and two-thirds of his value versus nurturing him (72.5 and £5.3m against 77.8 and £15.3m). Yes, you can ruin a great player.</li>
-          <li><strong>What the playthrough changed:</strong> money was ballooning (+£40–50m over two seasons for most styles) so weekly income and prize money were trimmed; mentality and pressing only affected live matches, so they now shape quick-sim results and leg drain too; transfer values are soft-capped (Mbappé averaged £167m); frozen-out players now lose morale and eventually demand a move. Duel modes were re-run 200 games per configuration (800 total): zero soft-locks, zero negative cash; cheap-and-young remains the strongest simple strategy and manager wages still run at a loss for everyone but the genius — both worth a future balance pass.</li>
-          <li><strong>Suggested next improvements:</strong> cup competitions for fixture congestion and rotation pressure; a proper wage bill / financial fair play pressure so the trimmed money still bites; board sackings are rare (12 in 360 careers) and could be firmer; scouting reports to make transfer targets less of a ratings list; and player-of-the-match / season awards to give form a face.</li>
+          <li><strong>Domestic cups:</strong> the FA Cup, League Cup and the six foreign cups run alongside the league. Cup weeks sit beside league fixtures, so rotation and tired legs matter. Second tiers abroad and scouting reports on transfer targets are still to come.</li>
+          <li><strong>Playthrough audit (Dec 2026, re-run after the balance pass):</strong> 360 random careers across all ten leagues, two seasons each, six manager styles (spender, wheeler-dealer, youth developer, high-presser, pragmatist, chaos), exercising every action — 474 bids, 172 counter-offers, 238 free-agent offers, 469 renewals, 758 loans, 720 youth picks, 1,438 swaps, 5,018 live matches with substitutions. Zero structural issues: tables always complete, pyramid always 20/24/24/24, no soft-locks. Boards now sack more readily: 155 sackings, against 39 on the same sweep before this pass. Sensible styles still finish with money in the bank (wheeler-dealer £9.7m to £23.8m, youth £15.0m to £24.9m, pragmatist £13.9m to £19.8m); the spender style still spends it down (£17.4m to £8.7m). Tracked stars still diverge: Ronaldo averaged 81.0 across 321 careers, Messi 81.1 at Barcelona in 245 of 326, Mbappé anywhere from 48 to 89. Deliberately ruining Steven Gerrard — frozen out at Liverpool for three seasons, 24 runs — still costs him rating and value versus nurturing him (67.1 and £1.9m against 72.8 and £5.8m).</li>
+          <li><strong>What the later balance pass changed:</strong> the CPU now uses visible age and age bands, and in One a season it pays more often for an identity clue. Manager wage floors came down and trophy bonuses went up, so a cheap manager who wins a cup can pay for himself. Boards react faster to a missed brief, and a relegation or a collapse can end the spell. Classic cheap-and-young is now competitive with the CPU rather than runaway; One a season still rewards buying cheap and young, because those values really do rise.</li>
+          <li><strong>Already live since that first audit:</strong> domestic cups, club finances with wage budgets, overdrafts, embargoes and administration, and achievements. Remaining ideas: scouting reports so transfer targets are less of a ratings list, and player-of-the-match or season awards to give form a face.</li>
         </ul>
       </div>
 
