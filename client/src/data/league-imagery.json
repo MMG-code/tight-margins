@@ -230,6 +230,25 @@
    "attribution": "Photo: Erik Drost / Wikimedia Commons / CC BY 2.0",
    "modifications": "Resized to 960x540, centre-cropped 16:9, converted to WebP",
    "wrappedWebpBytes": 68848
+  },
+  {
+   "league": "LU",
+   "leagueName": "Leeds United",
+   "subject": "Elland Road, Leeds",
+   "file": "art/leagues/ch.svg",
+   "width": 960,
+   "height": 540,
+   "bytes": 53976,
+   "commonsTitle": "File:Elland Road (11th August 2023) 013.jpg",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File%3AElland_Road_%2811th_August_2023%29_013.jpg",
+   "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Elland_Road_%2811th_August_2023%29_013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "author": "Mtaylor848",
+   "credit": "Own work",
+   "attribution": "Photo: Mtaylor848 / Wikimedia Commons / CC BY-SA 4.0",
+   "modifications": "Resized to 960x540, centre-cropped 16:9, converted to WebP",
+   "wrappedWebpBytes": 53976
   }
  ]
 }

@@ -39,6 +39,8 @@ createRoot(rootEl).render(
 // game shell and any chunks already fetched keep working without a network.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => { /* offline is a bonus, never a blocker */ });
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => reg.update())
+      .catch(() => { /* offline is a bonus, never a blocker */ });
   });
 }

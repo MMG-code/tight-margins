@@ -55,7 +55,7 @@ import {
   type TeamSize,
 } from "./game";
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
-import { ALL_LEAGUES, CORE_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
+import { ALL_LEAGUES, CLUB_LEAGUES, CORE_LEAGUES, TEAM_PACKS, clubPackIn, EXTRA_LEAGUES, allPlayers, extraReady, leedsView, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
 import { LeagueBadge } from "./Crest";
 import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
@@ -338,6 +338,8 @@ function Setup(props: {
 
   const formation = FORMATIONS[teamSize];
   const starts = useMemo(() => validSpanStarts(packs, leagues, formation), [packs, leagues, formation, ver]);
+  const teamPackId = clubPackIn(leagues);
+  const teamPack = teamPackId ? TEAM_PACKS.find((t) => t.id === teamPackId) : undefined;
   const videoOk = starts.includes(2016);
   const chosenStart =
     era === "video" && videoOk ? 2016 : era === "choose" && starts.includes(startYear) ? startYear : null;
@@ -348,11 +350,17 @@ function Setup(props: {
   // Era-pack player-season counts for the current leagues (one pass, memoised).
   const eraCounts = useMemo(() => {
     const byYear = new Map<number, number>();
-    for (const p of allPlayers())
+    for (const p of allPlayers()) {
       for (const y in p.s) {
         const row = p.s[y];
         if (row && leagues.includes(row[10] as League)) byYear.set(Number(y), (byYear.get(Number(y)) ?? 0) + 1);
       }
+      if (p.clubRows)
+        for (const [packId, rows] of Object.entries(p.clubRows))
+          if (rows && leagues.includes(packId as League))
+            for (const y in rows)
+              if (p.s[y]?.[10] !== packId) byYear.set(Number(y), (byYear.get(Number(y)) ?? 0) + 1);
+    }
     return ERA_PACKS.map((pk) => {
       let n = 0;
       for (let y = pk.from; y <= pk.to; y++) n += byYear.get(y) ?? 0;
@@ -509,6 +517,12 @@ function Setup(props: {
         </Step>
 
         <Step n={4} title="Leagues and eras" summary={summaries[3] as string} open={open === 3} onToggle={() => setOpen(open === 3 ? -1 : 3)}>
+          <p className="du-label">TEAM PACKS · SELECT BY TEAM</p>
+          <div className="du-packs" role="group" aria-label="Team packs">
+            {TEAM_PACKS.map((pack) => (
+              <PackChip key={pack.id} league={pack.id} tone={pack.tone} on={leagues.includes(pack.id)} onClick={pick(() => toggleLeague(pack.id))} name={`${pack.club} only`} count={busyLg === pack.id ? "Loading…" : nf(pack.playerSeasons)} title={`${pack.club} only: ${pack.players} players, every season from ${pack.seasons[0]}/${String(pack.seasons[0] + 1).slice(2)}. Turn every other league off for a ${pack.short}-only game, then pick your start year in The span.`} />
+            ))}
+          </div>
           <p className="du-label">LEAGUE PACKS · player-seasons</p>
           <div className="du-packs" role="group" aria-label="League packs">
             {CORE_LEAGUES.map((lg) => (
@@ -517,7 +531,7 @@ function Setup(props: {
           </div>
           <p className="du-label">MORE LEAGUES · loads on first use</p>
           <div className="du-packs" role="group" aria-label="More league packs">
-            {EXTRA_LEAGUES.map((lg) => (
+            {EXTRA_LEAGUES.filter((lg) => !CLUB_LEAGUES.includes(lg)).map((lg) => (
               <PackChip key={lg} league={lg} tone={LEAGUE_TONES[lg] as string} on={leagues.includes(lg)} onClick={pick(() => toggleLeague(lg))} name={LEAGUE_LABEL[lg]} count={busyLg === lg ? "Loading…" : nf(DATA.meta.poolRowsByLeague[lg] ?? packFor(lg)?.playerSeasons ?? 0)} />
             ))}
           </div>
@@ -550,6 +564,21 @@ function Setup(props: {
                 <option key={y} value={y}>{seasonLabel(y)} – {seasonLabel(y + 6)}</option>
               ))}
             </select>
+          )}
+          {teamPack && starts.length > 0 && (
+            <div style={{ marginTop: 10 }}>
+              <label className="du-label" htmlFor="team-year">
+                {teamPack.club.toUpperCase()} START YEAR · {seasonLabel(starts.includes(startYear) ? startYear : (starts[0] ?? 1995))} – {seasonLabel((starts.includes(startYear) ? startYear : (starts[0] ?? 1995)) + 6)}
+              </label>
+              <input
+                id="team-year" type="range" aria-label={`${teamPack.club} start year`}
+                min={starts[0]} max={starts[starts.length - 1]} step={1}
+                value={starts.includes(startYear) ? startYear : (starts[0] ?? 1995)}
+                onChange={(e) => { setEra("choose"); setStartYear(Number(e.target.value)); }}
+                style={{ width: "100%", accentColor: "#f5c518" }}
+              />
+              <p className="du-hint">{teamPack.club} only from {teamPack.seasons[0]}/{String(teamPack.seasons[0] + 1).slice(2)}: scrub to the season you want, seven seasons play out from there. Both sides can mirror-sign the same {teamPack.short} man.</p>
+            </div>
           )}
           <p className="du-hint">Seven seasons, one transfer market. Prices before Oct 2004 are modelled estimates, marked est.</p>
           <NextBtn onClick={() => next(4)} label="Next: budget" />
@@ -1090,7 +1119,8 @@ function SealedCard(props: {
       ]);
     }
   } else {
-    const p = card.playerId ? PLAYERS.get(card.playerId) : undefined;
+    const rawP = card.playerId ? PLAYERS.get(card.playerId) : undefined;
+    const p = rawP && game.leagues.includes("LU") ? leedsView(rawP, season) : rawP;
     estimated = p ? isEstimated(p, season) : false;
     clues = (card.clueKeys ?? game.statKeys).map((key) => [STAT_LABEL[key] ?? key, p ? statValue(p, season, key) : "—"]);
     if (extraKey && p) clues.push([STAT_LABEL[extraKey] ?? extraKey, statValue(p, season, extraKey)]);
@@ -1497,13 +1527,13 @@ function SwapBoard(props: {
                                 {incoming && isEstimated(incoming, season) && <span className="pc-est">EST.</span>}
                               </div>
                               <ClueRows
-                                clues={(page.clueKeysById?.[option.playerId] ?? page.statKeys).map((key) => [STAT_LABEL[key] ?? key, incoming ? statValue(incoming, page.season, key) : "—"] as [string, string])}
+                                clues={(page.clueKeysById?.[option.playerId] ?? page.statKeys).map((key) => [STAT_LABEL[key] ?? key, incoming ? statValue(game.leagues.includes("LU") ? leedsView(incoming, page.season) : incoming, page.season, key) : "—"] as [string, string])}
                               />
                               {game.swapClue && game.swapClue.slot === slot && game.swapClue.playerId === option.playerId && (
                                 <dl className="pc-rows">
                                   <div className="pc-row pc-row-hot">
                                     <dt>{STAT_LABEL[game.swapClue.key] ?? game.swapClue.key}</dt>
-                                    <dd>{incoming ? statValue(incoming, page.season, game.swapClue.key) : "—"}</dd>
+                                    <dd>{incoming ? statValue(game.leagues.includes("LU") ? leedsView(incoming, page.season) : incoming, page.season, game.swapClue.key) : "—"}</dd>
                                   </div>
                                 </dl>
                               )}

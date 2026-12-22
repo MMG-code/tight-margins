@@ -113,6 +113,12 @@ export function inPool(p: PlayerRec, cfg: Pick<PoolCfg, "leagues" | "eras">): bo
   for (const [s, r] of Object.entries(p.s)) {
     if (cfg.leagues.includes(r[10] as League) && seasonOk(cfg.eras, Number(s))) return true;
   }
+  if (p.clubRows) {
+    for (const [packId, rows] of Object.entries(p.clubRows)) {
+      if (!rows || !cfg.leagues.includes(packId as League)) continue;
+      for (const s of Object.keys(rows)) if (seasonOk(cfg.eras, Number(s))) return true;
+    }
+  }
   return false;
 }
 

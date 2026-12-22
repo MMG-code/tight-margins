@@ -1,0 +1,61 @@
+{
+ "generated": "2026-12-22",
+ "packs": {
+  "leeds-united": {
+   "club": "Leeds United",
+   "file": "../leeds-supplement.json",
+   "playerSeasons": 851,
+   "uniquePlayers": 384,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built (PR #39)"
+  },
+  "manchester-united": {
+   "club": "Manchester United",
+   "file": "manchester-united-supplement.json",
+   "playerSeasons": 873,
+   "uniquePlayers": 228,
+   "inGamePoolPlayers": 222,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  },
+  "liverpool": {
+   "club": "Liverpool",
+   "file": "liverpool-supplement.json",
+   "playerSeasons": 824,
+   "uniquePlayers": 251,
+   "inGamePoolPlayers": 247,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  },
+  "arsenal": {
+   "club": "Arsenal",
+   "file": "arsenal-supplement.json",
+   "playerSeasons": 844,
+   "uniquePlayers": 222,
+   "inGamePoolPlayers": 221,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  }
+ },
+ "queue": [
+  "chelsea",
+  "manchester-city",
+  "tottenham-hotspur",
+  "newcastle-united",
+  "aston-villa",
+  "everton",
+  "west-ham-united"
+ ]
+}
