@@ -207,7 +207,8 @@ button.ticket:active {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
-  input, select { transition: border-color 0.12s ease; color: var(--text); }
+  input, select { transition: border-color 0.12s ease; color: var(--text); background-color: var(--surface); }
+  option { color: var(--text); background-color: var(--surface); }
   input:focus, select:focus { border-color: var(--primary); }
 }
 

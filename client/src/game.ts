@@ -86,8 +86,9 @@ export const LEAGUE_LABEL: Record<League, string> = {
   TR: "Süper Lig",
   BE: "Belgian Pro League",
   GR: "Greek Super League",
+  EK: "Polish Ekstraklasa",
 };
-export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR"];
+export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR", "EK"];
 
 export interface EraPack {
   id: string;
@@ -209,7 +210,7 @@ indexPlayers(DATA.players);
 // League live in a second file that loads on demand. DATA.players stays
 // core-only (the Long Haul reads it); duel and Draft Cup use allPlayers().
 export const CORE_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
-export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR"];
+export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR", "EK"];
 export const needsExtra = (leagues: readonly League[]) => leagues.some((l) => EXTRA_LEAGUES.includes(l));
 /** League-pack manifest: every league is an attachable pack (base or
  *  future add-on). All packs are enabled in this build — no paywall.
@@ -237,24 +238,42 @@ export function loadExtraLeagues(): Promise<void> {
     import("./data/players-extra.json"),
     import("./data/players-lower.json"),
     import("./data/players-extra2.json"),
-  ]).then(([extraMod, lowerMod, extra2Mod]) => {
+    import("./data/players-extra3.json"),
+  ]).then(([extraMod, lowerMod, extra2Mod, extra3Mod]) => {
     const extra = [
       ...(extraMod.default as unknown as { players: PlayerRec[] }).players,
       ...(lowerMod.default as unknown as { players: PlayerRec[] }).players,
       ...(extra2Mod.default as unknown as { players: PlayerRec[] }).players,
+      ...(extra3Mod.default as unknown as { players: PlayerRec[] }).players,
     ];
     const merged: PlayerRec[] = DATA.players.slice();
     const at = new Map(merged.map((p, i) => [p.i, i]));
     for (const rec of extra) {
       const i = at.get(rec.i);
       if (i === undefined) {
+        at.set(rec.i, merged.length);
         merged.push(rec);
         PLAYERS.set(rec.i, rec);
       } else {
         // Same player in both files: build a new merged record and leave
         // the core object alone (the Long Haul holds references to it).
+        // Season rows union; values merge too — the existing record wins
+        // per year, the incoming chunk fills gaps (a player known from
+        // the big five may only have a modelled value for his Polish
+        // seasons, and dropping it left those pool rows priceless).
         const core = merged[i]!;
-        const both: PlayerRec = { ...core, s: { ...core.s, ...rec.s } };
+        const v = { ...rec.v, ...core.v };
+        const e = [...new Set([
+          ...(core.e ?? []),
+          ...(rec.e ?? []).filter((y) => core.v[String(y)] == null),
+        ])].sort((a, b) => a - b);
+        const both: PlayerRec = {
+          ...core,
+          s: { ...core.s, ...rec.s },
+          v,
+          ...(e.length ? { e } : {}),
+          lv: Math.max(core.lv, rec.lv),
+        };
         merged[i] = both;
         PLAYERS.set(rec.i, both);
       }
@@ -425,6 +444,13 @@ export interface GameState {
   draftedSeasons: number; // progressive: seasons whose slot draft is queued/done
   swapSeasons: number[]; // progressive: seasonIdx values with a swap window
   reveal: Reveal | null;
+  /** Daily Duel date (YYYY-MM-DD) when this game is today's seeded daily. */
+  daily?: string;
+  /** Seed the game was dealt from, when seeded (Daily Duel). */
+  seed?: number;
+  /** Live seeded-RNG state; serialises with the save so a resumed daily
+   *  keeps dealing the same cards. Absent = unseeded Math.random play. */
+  rng?: number;
   log: { season: number; text: string }[];
   history: { season: number; net: [number, number]; cash: [number, number]; team: [number, number] }[];
 }
@@ -476,25 +502,42 @@ const emptySide = (
   managerHistory: [],
 });
 
-function shuffle<T>(arr: T[]): T[] {
+type Rng = () => number;
+function shuffle<T>(arr: T[], rng: Rng = Math.random): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [a[i], a[j]] = [a[j] as T, a[i] as T];
   }
   return a;
 }
-const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)] as T;
+const pick = <T,>(arr: T[], rng: Rng = Math.random): T => arr[Math.floor(rng() * arr.length)] as T;
+
+/** The game's random source. Seeded games (Daily Duel) draw from state.rng
+ *  (mulberry32, same step as draftcup/guesswho) so the deal, clue draws and
+ *  CPU choices are identical for everyone and survive save/resume; unseeded
+ *  games keep Math.random exactly as before. Note: drawing advances
+ *  state.rng in place, like dealCards already mutates the state it is given. */
+export function rngOf(s: GameState): Rng {
+  if (s.rng === undefined) return Math.random;
+  return () => {
+    s.rng = ((s.rng as number) + 0x6d2b79f5) >>> 0;
+    let t = s.rng;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 /** Progressive draft order, shuffled but balanced: the keeper is
  *  never left to the last seasons and the two forwards are never
  *  both dumped in the final draft. */
-function balancedSlotOrder(n: number): number[] {
-  const order = shuffle(Array.from({ length: n }, (_, i) => i));
+function balancedSlotOrder(n: number, rng: Rng = Math.random): number[] {
+  const order = shuffle(Array.from({ length: n }, (_, i) => i), rng);
   const gkAt = order.indexOf(0);
   const gkLimit = Math.ceil(n / 2);
   if (gkAt >= gkLimit) {
-    const swapAt = Math.floor(Math.random() * gkLimit);
+    const swapAt = Math.floor(rng() * gkLimit);
     [order[gkAt], order[swapAt]] = [order[swapAt] as number, order[gkAt] as number];
   }
   const forwards = n === 11 ? [9, 10] : [5, 6];
@@ -522,6 +565,10 @@ export function newGame(opts: {
   packs: string[];
   spanStart: number;
   budget: number;
+  /** Seed the deal/clues/CPU (Daily Duel). Omit for ordinary random play. */
+  seed?: number;
+  /** Daily Duel date stamp, carried into the state for recording/sharing. */
+  daily?: string;
 }): GameState {
   const teamSize = opts.teamSize ?? 7;
   const formation = [...FORMATIONS[teamSize]];
@@ -562,7 +609,9 @@ export function newGame(opts: {
     swapsUsed: [0, 0],
     swapClue: null,
     windowCount: 0,
-    slotOrder: balancedSlotOrder(formation.length),
+    ...(opts.daily ? { daily: opts.daily } : {}),
+    ...(opts.seed !== undefined ? { seed: opts.seed >>> 0, rng: opts.seed >>> 0 } : {}),
+    slotOrder: Array.from({ length: formation.length }, (_, i) => i), // shuffled below, from the game RNG
     draftedSeasons: 0,
     // Transfers/swaps every season: a window at the start of
     // seasons 2-7 in both modes.
@@ -576,6 +625,7 @@ export function newGame(opts: {
     ],
     history: [],
   };
+  state.slotOrder = balancedSlotOrder(formation.length, rngOf(state));
   dealCards(state);
   return state;
 }
@@ -768,13 +818,13 @@ export function managerStatValue(m: Manager, spanStart: number, key: string): st
 }
 
 /** One from each price band, so every deal has a punt and a premium. */
-function stratified<T>(sorted: T[], n: number): T[] {
+function stratified<T>(sorted: T[], n: number, rng: Rng = Math.random): T[] {
   if (sorted.length <= n) return [...sorted];
   const out: T[] = [];
   for (let band = 0; band < n; band++) {
     const lo = Math.floor((band * sorted.length) / n);
     const hi = Math.floor(((band + 1) * sorted.length) / n);
-    out.push(pick(sorted.slice(lo, Math.max(lo + 1, hi))));
+    out.push(pick(sorted.slice(lo, Math.max(lo + 1, hi)), rng));
   }
   return out;
 }
@@ -820,7 +870,7 @@ export function dealCards(s: GameState): void {
     }
     pool = [...byName.values()];
     pool.sort((a, b) => managerWageRate(a, s.spanStart) - managerWageRate(b, s.spanStart));
-    const chosen = stratified(pool, 5);
+    const chosen = stratified(pool, 5, rngOf(s));
     s.cards = shuffle(
       chosen.map((m) => ({
         kind: "manager" as const,
@@ -828,6 +878,7 @@ export function dealCards(s: GameState): void {
         managerLeague: m.league,
         price: round2(managerWageRate(m, s.spanStart) * s.budget),
       })),
+      rngOf(s),
     );
     s.statKeys = ["club", "prior", "wage"];
     return;
@@ -850,7 +901,7 @@ export function dealCards(s: GameState): void {
       .sort((a, b) => a.price - b.price)
       .slice(0, Math.max(5, candidates.length));
   }
-  const chosen = stratified(candidates, 5);
+  const chosen = stratified(candidates, 5, rngOf(s));
   // Affordable-page guarantee: at least one card must be buyable.
   if (chosen.length && chosen.every((c) => c.price > side.cash)) {
     const cheapest = candidates[0];
@@ -866,8 +917,8 @@ export function dealCards(s: GameState): void {
         (key) => statValue(c.p, season, key) !== "—",
       );
       const clueKeys = [
-        pick(identityKeys),
-        ...shuffle(perfAvailable).slice(0, CLUES_PER_CARD - 1),
+        pick(identityKeys, rngOf(s)),
+        ...shuffle(perfAvailable, rngOf(s)).slice(0, CLUES_PER_CARD - 1),
       ];
       return {
         kind: "player" as const,
@@ -876,6 +927,7 @@ export function dealCards(s: GameState): void {
         clueKeys,
       };
     }),
+    rngOf(s),
   );
   s.statKeys = s.cards[0]?.clueKeys ?? [];
 }
@@ -926,7 +978,7 @@ export function applyBuyClue(
   const next = structuredClone(s);
   const nextSide = next.sides[task.side] as Side;
   nextSide.cash = round2(nextSide.cash - cost);
-  next.extraClue = { cardIdx, key: pick(options) };
+  next.extraClue = { cardIdx, key: pick(options, rngOf(next)) };
   next.log.push({
     season,
     text: `${nextSide.name} pays ${money(cost)} for an extra ${category} clue.`,
@@ -1341,7 +1393,7 @@ export function applyBuySwapClue(
   const next = structuredClone(s);
   const nextSide = next.sides[sideIdx] as Side;
   nextSide.cash = round2(nextSide.cash - cost);
-  next.swapClue = { slot, playerId, key: pick(options) };
+  next.swapClue = { slot, playerId, key: pick(options, rngOf(next)) };
   next.log.push({
     season: currentSeason(next),
     text: `${nextSide.name} pays ${money(cost)} for an extra clue on a leftover card.`,
@@ -1474,7 +1526,7 @@ export function cpuPickIndex(s: GameState): number {
         else if (shownAge >= 30 && seasonsLeft >= 3) score *= 0.86;
       }
     }
-    score *= 0.92 + Math.random() * 0.16; // a little human fallibility
+    score *= 0.92 + rngOf(s)() * 0.16; // a little human fallibility
     if (score > bestScore) {
       bestScore = score;
       best = idx;
@@ -1491,11 +1543,11 @@ export function cpuMaybeBuyClue(s: GameState): GameState {
   if (!side || side.cash < s.budget * 0.08) return s;
   // Sealed mode hides names, so the CPU more often pays to see an age band.
   if (s.mode === "progressive") {
-    if (Math.random() > 0.62) return s;
-    return applyBuyClue(s, cpuPickIndex(s), Math.random() < 0.7 ? "identity" : "performance");
+    if (rngOf(s)() > 0.62) return s;
+    return applyBuyClue(s, cpuPickIndex(s), rngOf(s)() < 0.7 ? "identity" : "performance");
   }
-  if (Math.random() > 0.35) return s;
-  return applyBuyClue(s, cpuPickIndex(s), Math.random() < 0.6 ? "performance" : "identity");
+  if (rngOf(s)() > 0.35) return s;
+  return applyBuyClue(s, cpuPickIndex(s), rngOf(s)() < 0.6 ? "performance" : "identity");
 }
 
 /** CPU sacks an expensive manager who has banked nothing. */
