@@ -11,6 +11,7 @@ import { ART } from "./art";
 import { IntroMontage, introSeen } from "./IntroMontage";
 import { ModeTransition } from "./ModeTransition";
 import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, seasonLabel } from "./lib";
+import { TICKER_LEAGUES, tickerLogoUrl } from "./leagueTicker";
 import { DAILY_MODES, DAILY_MODE_LABEL, dailyShareText, dailyStats, loadRecord, todayIso, type DailyMode } from "./daily";
 
 // Every heavy screen is its own chunk. The hub imports no engine and no dataset.
@@ -180,10 +181,6 @@ function Hub(props: {
   }, [matches.data, careers.data]);
 
   const warm = (k: keyof typeof loaders) => () => { void loaders[k](); };
-  const leagues = [
-    ...Object.keys(LEAGUE_NAME).slice(0, 5).map((lg) => LEAGUE_NAME[lg] ?? lg),
-    ...Object.keys(LEAGUE_SHORT).map((lg) => LEAGUE_SHORT[lg] ?? lg),
-  ];
 
   return (
     <div className={`hub ${props.introReady ? "hub-ready" : ""}`}>
@@ -218,9 +215,26 @@ function Hub(props: {
         </div>
       </section>
 
-      <div className="hb-ticker" aria-hidden>
+      <div className="hb-ticker" role="region" aria-label="Leagues">
         <div className="hb-ticker-track">
-          {[...leagues, ...leagues].map((name, i) => <span key={`${name}-${i}`}>{name}</span>)}
+          {[0, 1].map((copy) => (
+            <div key={copy} className="hb-ticker-set" aria-hidden={copy === 1}>
+              {TICKER_LEAGUES.map((lg) => (
+                <span key={lg.code} className="hb-ticker-item">
+                  <img
+                    className={`hb-ticker-logo${lg.plate ? " hb-ticker-logo-plate" : ""}`}
+                    src={tickerLogoUrl(lg.file)}
+                    alt={copy === 0 ? lg.name : ""}
+                    width={lg.w}
+                    height={24}
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 

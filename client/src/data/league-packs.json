@@ -264,7 +264,7 @@
     2025
    ],
    "source": "Existing repo datasets; see DATA-PLAN.md",
-   "licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md",
+"licence": "Mixed open sources; salimt licence unresolved \u2014 see docs/LEAGUE-PACKS.md",
    "id": "EK",
    "name": "Polish Ekstraklasa",
    "country": "Poland",
@@ -272,6 +272,24 @@
    "players": 1874,
    "playerSeasons": 6484,
    "chunkBytes": 1044312
+  },
+  {
+   "id": "LU",
+   "name": "Leeds United",
+   "country": "England",
+   "tier": 0,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "leeds-supplement.json",
+   "seasons": [
+    1995,
+    2025
+   ],
+   "players": 384,
+   "playerSeasons": 851,
+   "chunkBytes": 201000,
+   "source": "Leeds supplement (PR #39): existing datasets + salimt + dcaribou CC0 + Wikipedia CC BY-SA fringe; see docs/LEEDS-DATA.md",
+   "licence": "Mixed; salimt licence unresolved — see docs/LEEDS-DATA.md"
   }
  ]
 }

@@ -30,6 +30,8 @@ type Manager,
 } from "./data/managers";
 
 export type { League };
+import { CLUB_LEAGUES, TEAM_PACKS, isClubLeague, teamPackFor } from "./team-packs";
+export { CLUB_LEAGUES, TEAM_PACKS, isClubLeague, teamPackFor };
 export type Mode = "classic" | "progressive";
 export type Pos = "G" | "D" | "M" | "F";
 export type TeamSize = 7 | 11;
@@ -87,8 +89,12 @@ export const LEAGUE_LABEL: Record<League, string> = {
   BE: "Belgian Pro League",
   GR: "Greek Super League",
   EK: "Polish Ekstraklasa",
+  LU: "Leeds United",
 };
-export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR", "EK"];
+export const ALL_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR", "CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR", "EK", "LU"];
+/** Team packs (Leeds first) live in team-packs.ts; CLUB_LEAGUES is
+ *  re-exported above. LEEDS_LEAGUE kept for existing callers. */
+export const LEEDS_LEAGUE: League = "LU";
 
 export interface EraPack {
   id: string;
@@ -125,6 +131,10 @@ export interface PlayerRec {
   e?: number[]; // years whose value is a modelled estimate
   v: Record<string, number>;
   s: Record<string, SeasonRow>;
+  /** Team-pack season rows, keyed by pack id then season. Kept
+   *  beside `s` so a mid-season mover keeps his main-club row for
+   *  his real league and his club row for the team-pack pool. */
+  clubRows?: Partial<Record<League, Record<string, SeasonRow>>>;
 }
 interface Dataset {
   meta: {
@@ -193,15 +203,35 @@ export function isEstimated(p: PlayerRec, year: number): boolean {
 const POOL_INDEX = new Map<string, PlayerRec[]>();
 function indexPlayers(list: PlayerRec[]): void {
   POOL_INDEX.clear();
+  const add = (season: string, row: SeasonRow, p: PlayerRec) => {
+    const key = `${season}|${row[0]}|${row[10]}`;
+    const bucket = POOL_INDEX.get(key);
+    if (bucket) bucket.push(p);
+    else POOL_INDEX.set(key, [p]);
+  };
   for (const p of list) {
-    for (const [season, row] of Object.entries(p.s)) {
-      const key = `${season}|${row[0]}|${row[10]}`;
-      const bucket = POOL_INDEX.get(key);
-      if (bucket) bucket.push(p);
-      else POOL_INDEX.set(key, [p]);
+    for (const [season, row] of Object.entries(p.s)) add(season, row, p);
+    // Team-pack rows index under their pack id beside the real league.
+    if (p.clubRows) for (const [packId, rows] of Object.entries(p.clubRows)) {
+      if (!rows) continue;
+      for (const [season, row] of Object.entries(rows)) {
+        if (p.s[season]?.[10] !== packId) add(season, row, p);
+      }
     }
   }
 }
+
+/** A view of a player with his team-pack row for `season` in place,
+ *  so clues/reveals in a team game show that club's stats. */
+export function clubView(p: PlayerRec, season: number, packId: League): PlayerRec {
+  const row = p.clubRows?.[packId]?.[String(season)];
+  if (!row || p.s[String(season)] === row) return p;
+  return { ...p, s: { ...p.s, [String(season)]: row } };
+}
+export const leedsView = (p: PlayerRec, season: number): PlayerRec => clubView(p, season, "LU");
+/** First team pack in a league selection, if any. */
+export const clubPackIn = (leagues: readonly League[]): League | undefined =>
+  leagues.find((l) => isClubLeague(l));
 indexPlayers(DATA.players);
 
 // ------------------------------------------------ extra league packs
@@ -210,7 +240,7 @@ indexPlayers(DATA.players);
 // League live in a second file that loads on demand. DATA.players stays
 // core-only (the Long Haul reads it); duel and Draft Cup use allPlayers().
 export const CORE_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
-export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR", "EK"];
+export const EXTRA_LEAGUES: League[] = ["CH", "L1", "L2", "NL", "SC", "PT", "TR", "BE", "GR", "EK", "LU"];
 export const needsExtra = (leagues: readonly League[]) => leagues.some((l) => EXTRA_LEAGUES.includes(l));
 /** League-pack manifest: every league is an attachable pack (base or
  *  future add-on). All packs are enabled in this build — no paywall.
@@ -232,6 +262,64 @@ export const extraReady = () => extraLoaded;
 export const poolVersion = () => dataVersion;
 export const allPlayers = () => ALL_PLAYERS;
 
+interface TeamSupplementRow {
+  pos: Pos; apps: number; goals: number | null; assists: number | null;
+  yellow: number | null; red: number | null; minutes: number | null;
+  cleanSheets: number | null; valueM: number | null;
+}
+interface TeamSupplement {
+  players: Record<string, {
+    name: string; nationality: string | null; dob: string | null;
+    pos: Pos; inGamePool: boolean;
+    seasons: Record<string, TeamSupplementRow>;
+  }>;
+}
+
+/** Fold a team-pack supplement into the merged pool. Existing
+ *  records keep their real league rows; club rows sit in
+ *  `clubRows[pack.id]`. Supplement-only players with a date of
+ *  birth join as pack-only records. Fringe players with no DOB
+ *  (Leeds: nine wiki-only) stay in the supplement for browsing,
+ *  out of the playable pool. */
+function mergeTeamPack(
+  merged: PlayerRec[], at: Map<string, number>,
+  pack: (typeof TEAM_PACKS)[number], supplement: TeamSupplement,
+): void {
+  for (const [id, lp] of Object.entries(supplement.players)) {
+    const rows: Record<string, SeasonRow> = {};
+    const values: Record<string, number> = {};
+    for (const [season, r] of Object.entries(lp.seasons)) {
+      rows[season] = [r.pos, pack.club, r.apps, r.goals ?? 0, r.assists ?? 0,
+        r.cleanSheets ?? 0, r.yellow, r.red, null, r.minutes, pack.id];
+      if (r.valueM != null && r.valueM > 0) values[season] = r.valueM;
+    }
+    const i = at.get(id);
+    if (i !== undefined) {
+      const rec = merged[i]!;
+      const clone: PlayerRec = {
+        ...rec, s: { ...rec.s }, v: { ...rec.v },
+        clubRows: { ...rec.clubRows, [pack.id]: rows },
+        lv: Math.max(rec.lv, ...Object.keys(rows).map(Number)),
+      };
+      for (const [season, v] of Object.entries(values)) clone.v[season] ??= v;
+      merged[i] = clone;
+      PLAYERS.set(id, clone);
+    } else if (lp.dob) {
+      const rec: PlayerRec = {
+        i: id,
+        n: lp.name.replace(/ \(\d+\)$/, ""),
+        c: (lp.nationality ?? "").split(/\s{2,}/)[0] ?? "",
+        d: lp.dob, p: lp.pos,
+        lv: Math.max(...Object.keys(rows).map(Number)),
+        v: values, s: rows, clubRows: { [pack.id]: rows },
+      };
+      at.set(id, merged.length);
+      merged.push(rec);
+      PLAYERS.set(id, rec);
+    }
+  }
+}
+
 export function loadExtraLeagues(): Promise<void> {
   if (extraLoaded) return Promise.resolve();
   extraPromise ??= Promise.all([
@@ -239,7 +327,8 @@ export function loadExtraLeagues(): Promise<void> {
     import("./data/players-lower.json"),
     import("./data/players-extra2.json"),
     import("./data/players-extra3.json"),
-  ]).then(([extraMod, lowerMod, extra2Mod, extra3Mod]) => {
+    import("./data/leeds-supplement.json"),
+  ]).then(([extraMod, lowerMod, extra2Mod, extra3Mod, leedsMod]) => {
     const extra = [
       ...(extraMod.default as unknown as { players: PlayerRec[] }).players,
       ...(lowerMod.default as unknown as { players: PlayerRec[] }).players,
@@ -278,6 +367,7 @@ export function loadExtraLeagues(): Promise<void> {
         PLAYERS.set(rec.i, both);
       }
     }
+    mergeTeamPack(merged, at, teamPackFor("LU")!, leedsMod.default as unknown as TeamSupplement);
     ALL_PLAYERS = merged;
     indexPlayers(merged);
     extraLoaded = true;
@@ -291,9 +381,15 @@ export function loadExtraLeagues(): Promise<void> {
 
 export function poolFor(season: number, pos: Pos, leagues: League[]): PlayerRec[] {
   const out: PlayerRec[] = [];
+  const seen = new Set<string>();
   for (const lg of leagues) {
     const bucket = POOL_INDEX.get(`${season}|${pos}|${lg}`);
-    if (bucket) out.push(...bucket);
+    if (!bucket) continue;
+    for (const p of bucket) {
+      if (seen.has(p.i)) continue; // LU + real league: one card per player
+      seen.add(p.i);
+      out.push(isClubLeague(lg) ? clubView(p, season, lg) : p);
+    }
   }
   return out;
 }
@@ -343,10 +439,19 @@ export function validSpanStarts(
     }
     if (!ok) continue;
     if (managersFor(leagues, start).length < 4) continue;
+    // A club-only pool (Leeds) is one squad deep: a season is viable
+    // when it can field the formation with priced players. Both sides
+    // may mirror-sign the same Leeds player (see dealCards), so the
+    // two-sides depth rule for leagues would kill every span.
+    const clubOnly = leagues.length === 1 && CLUB_LEAGUES.includes(leagues[0]!);
     for (let y = start; y < start + 7 && ok; y++) {
       for (const pos of ["G", "D", "M", "F"] as Pos[]) {
-        const needed = Math.max(4, 2 * formation.filter((f) => f === pos).length);
-        if (poolFor(y, pos, leagues).length < needed) {
+        const needed = clubOnly
+          ? formation.filter((f) => f === pos).length
+          : Math.max(4, 2 * formation.filter((f) => f === pos).length);
+        const pool = poolFor(y, pos, leagues);
+        const depth = clubOnly ? pool.filter((p) => (valueAt(p, y) ?? 0) > 0).length : pool.length;
+        if (depth < needed) {
           ok = false;
           break;
         }
@@ -885,7 +990,12 @@ export function dealCards(s: GameState): void {
   }
 
   const pos = formationOf(s)[task.slot] ?? "M";
-  const owned = ownedIds(s);
+  // Club-only (team pack): both sides draft from one squad, so mirror
+  // signings are allowed — only your own squad blocks a repeat.
+  const clubOnly = s.leagues.length === 1 && CLUB_LEAGUES.includes(s.leagues[0]!);
+  const owned = clubOnly
+    ? new Set(side.squad.filter(Boolean).map((x) => x!.playerId))
+    : ownedIds(s);
   const slotsLeftAfter = side.squad.filter((x) => !x).length - 1;
   const cap = side.cash - 0.3 * Math.max(0, slotsLeftAfter);
   let candidates = poolFor(season, pos, s.leagues)
@@ -958,8 +1068,10 @@ export function applyBuyClue(
         ? ["mgrLeague", "mgrCups"]
         : ["mgrEurope", ...(s.mode === "progressive" ? ["mgrWage"] : [])];
   } else if (card.playerId) {
-    const p = PLAYERS.get(card.playerId);
-    if (!p) return s;
+    const raw = PLAYERS.get(card.playerId);
+    if (!raw) return s;
+    const packId = clubPackIn(s.leagues);
+    const p = packId ? clubView(raw, season, packId) : raw;
     const pos = formationOf(s)[task.slot] ?? "M";
     const identityKeys = s.mode === "progressive" ? SEALED_IDENTITY_KEYS : IDENTITY_KEYS;
     const shown = card.clueKeys ?? s.statKeys;
@@ -1057,7 +1169,8 @@ export function applyPick(s: GameState, cardIdx: number): GameState {
         text: `${side.name} signs a sealed ${posLabel.toLowerCase()} for ${money(card.price)} (${seasonLabel(season)}).`,
       });
     } else {
-      const row = p.s[String(season)];
+      const rowPack = clubPackIn(next.leagues);
+      const row = (rowPack ? clubView(p, season, rowPack) : p).s[String(season)];
       next.reveal = {
         side: task.side,
         title: p.n,
@@ -1381,7 +1494,9 @@ export function applyBuySwapClue(
   if (s.swapClue || s.phase !== "swap" || s.sellTurn !== sideIdx) return s;
   const side = s.sides[sideIdx];
   const page = side?.pages[slot];
-  const p = PLAYERS.get(playerId);
+  const rawP = PLAYERS.get(playerId);
+  const swapPack = clubPackIn(s.leagues);
+  const p = rawP && page && swapPack ? clubView(rawP, page.season, swapPack) : rawP;
   const cost = clueCost(s);
   if (!side || !page || !p || side.cash < cost) return s;
   const pos = formationOf(s)[slot] ?? "M";
