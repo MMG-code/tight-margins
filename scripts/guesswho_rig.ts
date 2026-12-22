@@ -44,7 +44,7 @@ function checkTruth(round: W.Round, tag: string) {
         if (/right-footed/.test(c.text)) ok(pr?.foot === "R", `${tag} foot R`);
         break;
       }
-      case "detail": ok(profileOf(p.i)?.sp?.toLowerCase() === c.text.replace(/^Best known as a /, "").replace(/\.$/, ""), `${tag} detail true`); break;
+      case "detail": ok(profileOf(p.i)?.sp?.toLowerCase() === c.text.replace(/^Best known as an? /, "").replace(/\.$/, ""), `${tag} detail true`); break;
       case "caps": ok(c.text.startsWith(`${profileOf(p.i)?.caps} cap`), `${tag} caps true`); break;
       case "nation": ok(c.text.includes(p.c), `${tag} nation`); break;
       case "born": {

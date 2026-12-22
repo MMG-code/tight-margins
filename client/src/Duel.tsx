@@ -65,6 +65,7 @@ import { awardMany, evaluateDuel } from "./achievements";
 import { ValueSparkline } from "./DataVisuals";
 
 import "./duel.css";
+import { dailyDuelPlan, dailyShareHeader, dailyStats, loadRecord, recordDaily, spanForPlan, todayIso } from "./daily";
 
 const Info = lazy(() => import("./Info"));
 
@@ -216,6 +217,18 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
       try {
         awardMany(evaluateDuel({ won, vsCpu, margin, teamSize: (g.teamSize ?? 7) as 7 | 11, mode: g.mode }));
       } catch { /* achievements never block the game */ }
+      if (g.daily) {
+        try {
+          recordDaily(g.daily, "duel", {
+            won: f[0].total > f[1].total,
+            label: f[0].total === f[1].total
+              ? "Dead heat with the Gaffer"
+              : f[0].total > f[1].total
+                ? `Beat the Gaffer by ${money(f[0].total - f[1].total)}`
+                : `Lost to the Gaffer by ${money(f[1].total - f[0].total)}`,
+          });
+        } catch { /* the daily record never blocks the game */ }
+      }
       play(won ? "win" : vsCpu ? "lose" : "whistle");
     }
     gameRef.current = g;
@@ -388,6 +401,34 @@ function Setup(props: {
     );
   };
 
+  // Daily Duel: today's seeded settings, identical for everyone. The deal,
+  // clue draws and CPU all run off the date seed (game.ts rngOf).
+  const dailyPlan = useMemo(() => dailyDuelPlan(todayIso()), []);
+  const dailyRecord = useMemo(loadRecord, []);
+  const dailyDone = dailyRecord.days[dailyPlan.date]?.duel;
+  const dailyStreak = dailyStats(dailyRecord, dailyPlan.date).streak;
+  const startDaily = () => {
+    const formation = FORMATIONS[dailyPlan.teamSize];
+    let packs = dailyPlan.packs;
+    let starts = validSpanStarts(packs, dailyPlan.leagues as League[], formation);
+    if (!starts.length) { packs = [...ALL_PACK_IDS]; starts = validSpanStarts(packs, dailyPlan.leagues as League[], formation); }
+    const spanStart = spanForPlan(dailyPlan, starts);
+    if (spanStart === null) return;
+    play("whistle");
+    props.onStart(newGame({
+      names: [name1.trim() || "Player 1", "The Gaffer (CPU)"],
+      cpu: true,
+      mode: dailyPlan.mode,
+      teamSize: dailyPlan.teamSize,
+      leagues: dailyPlan.leagues as League[],
+      packs,
+      spanStart,
+      budget: Math.max(5, Math.round((eraBudget(spanStart, dailyPlan.leagues as League[], formation) * dailyPlan.tierMult) / 5) * 5),
+      seed: dailyPlan.seed,
+      daily: dailyPlan.date,
+    }));
+  };
+
   const finished = (matches.data?.matches ?? []).filter((m) => m.status === "finished");
   const wins = useMemo(() => {
     const tally = new Map<string, number>();
@@ -413,6 +454,18 @@ function Setup(props: {
         <h1 className="headline du-bar-title">Match setup</h1>
         <button type="button" onClick={props.onRules} className="btn-hard btn-ghost du-back">How to play</button>
       </header>
+
+      <button type="button" className="ticket" onClick={startDaily} aria-label="Play today's Daily Duel"
+        style={{ display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", padding: "10px 14px", marginBottom: 12 }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Daily Duel &middot; {dailyPlan.date}{dailyStreak > 1 ? ` &middot; ${dailyStreak}-day streak` : ""}</span><br />
+          <b className="headline" style={{ fontSize: 18 }}>
+            {dailyPlan.mode === "progressive" ? "One a season" : "Classic"} &middot; {dailyPlan.teamSize}-a-side &middot; {dailyPlan.leagues.join(" + ")} &middot; {dailyPlan.tierLabel} budget
+          </b><br />
+          <span style={{ fontSize: 13 }}>{dailyDone ? `Done today: ${dailyDone.label}. Replay for fun — your first result counts.` : "Same cards, same clues, same Gaffer for everyone today. One result counts."}</span>
+        </span>
+        <span className="tag tag-mustard">{dailyDone ? "Replay" : "Play"}</span>
+      </button>
 
       <div className="du-chips" role="navigation" aria-label="Setup summary">
         {summaries.map((s, i) => (
@@ -1705,6 +1758,7 @@ function DuelShareCard(props: {
   const [copied, setCopied] = useState(false);
   const mode = game.mode === "progressive" ? "One a season" : "Classic";
   const lines = [
+    ...(game.daily ? [dailyShareHeader(game.daily, "duel", loadRecord())] : []),
     `TIGHT MARGINS · ${mode} · ${game.teamSize ?? 7}-a-side`,
     `${seasonLabel(game.spanStart)}–${seasonLabel(game.spanStart + 6)} · ${money(game.budget)} budget each`,
     `${game.sides[0]?.name} ${money(finals[0].total)} — ${money(finals[1].total)} ${game.sides[1]?.name}`,

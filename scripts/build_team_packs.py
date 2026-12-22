@@ -35,7 +35,8 @@ SALIMT = os.environ.get(
     "SALIMT_DIR", os.path.expanduser("~/workspace/.tm-scratch/polish-cache"))
 FIRST, LAST = 1995, 2025
 ENG = {"PL", "CH", "L1", "L2"}
-COMP = {"GB1": "PL", "GB2": "CH", "GB3": "L1", "GB4": "L2"}
+COMP = {"GB1": "PL", "GB2": "CH", "GB3": "L1", "GB4": "L2",
+        "EFD2": "CH", "ENSD": "L1"}  # legacy tier-2/3 codes (pre-2004)
 # Pool club-name variants that are the same club (audit + supplements).
 ALIASES = {"Nottm Forest": "Nottingham Forest"}
 
@@ -44,11 +45,14 @@ CLUBS = {
     "manchester-united": ("Manchester United", "Man Utd", "985"),
     "liverpool": ("Liverpool", "Liverpool", "31"),
     "arsenal": ("Arsenal", "Arsenal", "11"),
+    "chelsea": ("Chelsea", "Chelsea", "631"),
+    "manchester-city": ("Manchester City", "Man City", "281"),
+    "tottenham-hotspur": ("Tottenham Hotspur", "Spurs", "148"),
 }
 # Ranked queue after this batch (biggest PL clubs first, then English
 # ever-presents); see docs/TEAM-PACKS.md. Add a CLUBS entry to build one.
-QUEUE = ["chelsea", "manchester-city", "tottenham-hotspur", "newcastle-united",
-         "aston-villa", "everton", "west-ham-united"]
+QUEUE = ["newcastle-united", "aston-villa", "everton", "west-ham-united",
+         "leicester-city", "southampton", "crystal-palace", "fulham"]
 
 
 def load_pool():
@@ -214,12 +218,12 @@ def build_club(slug, display, pool_name, team_id, players, subpos,
         ident = salimt_ident.get(pid, {})
         pool_rec = players.get(pid)
         if pool_rec:
-            name, nat, dob, pos = (pool_rec.get("n") or None,
+            name, nat, dob, pos = (pool_rec.get("n") or (ident.get("player_name") or ident.get("name_in_home_country") or "").split(" (")[0] or None,
                                    pool_rec.get("c") or None,
                                    pool_rec.get("d") or None,
                                    pool_rec.get("p"))
         else:
-            name = (ident.get("player_name") or "").split(" (")[0] or None
+            name = (ident.get("player_name") or ident.get("name_in_home_country") or "").split(" (")[0] or None
             nat = ident.get("citizenship") or None
             dob = ident.get("date_of_birth") or None
             pos = POSMAP.get(ident.get("main_position"))

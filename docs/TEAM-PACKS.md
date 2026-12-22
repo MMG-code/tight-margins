@@ -65,13 +65,24 @@ know about: Man City has no Championship/League One rows in the pool
 lower-league seasons start 2004/05 for most clubs; pre-2004 values are
 modelled estimates.
 
-## Built in this batch (next three biggest PL clubs after Leeds)
+## Built (traditional big six complete, Mason order 2026-12-22)
 
-| Club | Player-seasons | Players | In pool | Existing rows | salimt adds | salimt fills |
-|---|---:|---:|---:|---:|---:|---:|
-| Manchester United | 873 | 228 | 222 | 679 | 194 | 112 |
-| Arsenal | 844 | 222 | 221 | 689 | 155 | 86 |
-| Liverpool | 824 | 251 | 247 | 660 | 164 | 75 |
+Leeds first, then the traditional big six, then the entire Premier
+League, Serie A, Bundesliga, MLS, then the rest of the leagues — each
+team selectable in all modes once wired.
+
+| Club | Player-seasons | Players | Existing rows | salimt adds | salimt fills |
+|---|---:|---:|---:|---:|---:|
+| Manchester United | 873 | 228 | 679 | 194 | 112 |
+| Arsenal | 844 | 222 | 689 | 155 | 86 |
+| Liverpool | 824 | 251 | 660 | 164 | 75 |
+| Chelsea | 841 | 283 | 677 | 164 | 89 |
+| Tottenham Hotspur | 837 | 257 | 662 | 175 | 98 |
+| Manchester City | 740 | 265 | 556 | 184 | 65 |
+
+Man City 1996–99 squads are thin (11–15/season): salimt legacy
+tier-2/3 codes (EFD2/ENSD, now mapped) carry a notable-player subset
+for those years; documented gap, no invented filler.
 
 Every season 1995/96–2025/26, squads of 19–34. Spot checks: Ronaldo
 2007/08 31 goals, Cantona 1995/96 14, Rooney 2011/12 27; Salah 2017/18
@@ -82,10 +93,12 @@ goals and the mover artefact below).
 
 ## Ranked queue (English first)
 
-Chelsea, Manchester City, Tottenham Hotspur, Newcastle United, Aston
-Villa, Everton, West Ham United — then the remaining PL ever-presents
-and Championship regulars by the coverage table. One `CLUBS` entry +
-one script run per club; batches of 2–3 keep PRs reviewable.
+Rest of the Premier League next (Newcastle United, Aston Villa,
+Everton, West Ham United, Leicester City, Southampton, Crystal
+Palace, Fulham, then remaining PL clubs by coverage), then Serie A
+clubs, Bundesliga clubs, MLS clubs (league pack in docs/MLS-PACK.md),
+then the rest of the leagues. One `CLUBS` entry + one script run per
+club; batches of 2–3 keep PRs reviewable.
 
 ## Sources, licences, gaps
 

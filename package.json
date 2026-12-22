@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "rig:manager": "tsx scripts/manager_rig.ts",
     "rig:duel": "tsx scripts/test_rig.ts",
-    "rig:playthrough": "tsx scripts/playthrough_rig.ts"
+    "rig:playthrough": "tsx scripts/playthrough_rig.ts",
+    "rig:saves": "tsx scripts/save_robustness_rig.ts && tsx scripts/save_backup_rig.ts",
+    "rig:daily": "tsx scripts/daily_rig.ts"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

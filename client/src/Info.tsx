@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { TROPHY_BONUS, TROPHY_LABEL } from "./data/managers";
 import { LEAGUE_NAME, LEAGUE_TONES, seasonLabel } from "./lib";
-import { exportSaves, importSaves, parseSaveBackup } from "./api";
+import { getSaveHealth, importSaves, parseSaveBackup, probeStorage, subscribeSaveHealth, type SaveHealth } from "./api";
+import { downloadSaveBackup } from "./SaveHealth";
 
 type Meta = typeof import("./game").DATA.meta;
 const LEAGUES = Object.keys(LEAGUE_TONES);
@@ -358,25 +359,31 @@ export function DataLab({ onBack }: { onBack: () => void }) {
 
 function SaveBackupButtons() {
   const [msg, setMsg] = useState("");
+  const [health, setHealth] = useState<SaveHealth>(getSaveHealth);
+  useEffect(() => {
+    const unsub = subscribeSaveHealth(setHealth);
+    void probeStorage().then(setHealth);
+    return unsub;
+  }, []);
   const doExport = async () => {
-    const backup = await exportSaves();
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `tight-margins-saves-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setMsg(`Exported ${backup.matches.length} duels and ${backup.careers.length} careers.`);
+    const counts = await downloadSaveBackup();
+    setMsg(`Exported ${counts.matches} duels and ${counts.careers} careers.`);
   };
   const doImport = async (file: File | undefined) => {
     if (!file) return;
     try {
       const counts = await importSaves(parseSaveBackup(await file.text()));
-      setMsg(`Imported ${counts.matches} duels and ${counts.careers} careers. They are on the hub now.`);
-    } catch {
-      setMsg("That file is not a Tight Margins save backup.");
+      setMsg(`Imported ${counts.matches} duels and ${counts.careers} careers. They are on the hub now.` +
+        (counts.skipped ? ` ${counts.skipped} unreadable save${counts.skipped === 1 ? " was" : "s were"} skipped.` : ""));
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "That file is not a Tight Margins save backup.");
     }
   };
+  const status = health.mode === "persistent"
+    ? `Storage on this device is working${health.lastDurableWriteAt ? `; last save stored ${new Date(health.lastDurableWriteAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}.`
+    : health.mode === "checking"
+      ? "Checking save storage…"
+      : `Warning: ${health.reason ?? "saves are not being stored on this device."}`;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <button type="button" className="btn-hard btn-sign px-5 py-2.5" onClick={doExport}>
@@ -392,6 +399,7 @@ function SaveBackupButtons() {
           onChange={(e) => void doImport(e.target.files?.[0])}
         />
       </label>
+      <p role="status" className="w-full text-sm font-bold">{status}</p>
       {msg && <p role="status" className="w-full text-sm font-bold">{msg}</p>}
     </div>
   );
