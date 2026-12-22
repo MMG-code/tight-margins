@@ -222,6 +222,32 @@ export function poolFor(eras: string[], pos: Pos, leagues: readonly string[] = C
   POOL_CACHE.set(key, list);
   return list;
 }
+const ALL_ERA_IDS = (): string[] => ERA_PACKS.map((p) => p.id);
+/** Leagues whose cards are actually in memory. Extra packs stay empty until loadExtraLeagues(). */
+const loadedLeagues = (): string[] => (extraReady() ? [...ALL_LEAGUES] : [...CORE_LEAGUES]);
+const unusedCards = (eras: string[], pos: Pos, leagues: readonly string[], taken: Set<string>): Card[] =>
+  poolFor(eras, pos, leagues).filter((c) => !taken.has(c.pid));
+/** Pool used when dealing a pack. If the requested league + era slice cannot
+ *  supply `need` unused cards, widen eras first, then leagues, then both.
+ *  poolFor itself stays exact so the UI can still warn about thin pools. */
+export function draftPool(eras: string[], pos: Pos, leagues: readonly string[], taken: Set<string>, need: number): Card[] {
+  const original = poolFor(eras, pos, leagues);
+  if (unusedCards(eras, pos, leagues, taken).length >= need) return original;
+  const allEras = ALL_ERA_IDS();
+  const wideLgs = loadedLeagues();
+  const attempts: [string[], readonly string[]][] = [
+    [allEras, leagues],
+    [eras, wideLgs],
+    [allEras, wideLgs],
+  ];
+  let best: Card[] = unusedCards(eras, pos, leagues, taken);
+  for (const [e, l] of attempts) {
+    const pool = unusedCards(e, pos, l, taken);
+    if (pool.length > best.length) best = pool;
+    if (pool.length >= need) return pool;
+  }
+  return best;
+}
 /** Card counts for a pool, by position. The draft needs real depth at every spot. */
 export const MIN_DEPTH = 25;
 export function poolDepth(eras: string[], leagues: readonly string[]): { total: number; byPos: Record<Pos, number>; min: number; thin: Pos[] } {
@@ -376,13 +402,14 @@ export function usedPids(team: Card[]): Set<string> { return new Set(team.map((c
 const RARITY_W: Record<Tier, number> = { common: 1, rare: 0.75, star: 0.4, icon: 0.14 };
 
 export function drawPack(s: { r: number }, eras: string[], pos: Pos, taken: Set<string>, count: number, leagues: readonly string[] = CORE_LEAGUES): Card[] {
-  const pool = poolFor(eras, pos, leagues);
+  const pool = draftPool(eras, pos, leagues, taken, count);
   const out: Card[] = [];
+  if (!pool.length) return out;
   const pids = new Set<string>(taken);
   let guard = 0;
   while (out.length < count && guard++ < 400) {
-    const c = pool[randInt(s, pool.length)]!;
-    if (pids.has(c.pid)) continue;
+    const c = pool[randInt(s, pool.length)];
+    if (!c || pids.has(c.pid)) continue;
     if (rand(s) > RARITY_W[c.tier]) continue;
     pids.add(c.pid);
     out.push(c);
@@ -409,7 +436,8 @@ export function aiBuildTeam(s: { r: number }, cfg: CupConfig, level: Level, id: 
         if (score > bestScore) { bestScore = score; best = c; }
       }
     }
-    if (!best) best = poolFor(eras, pos, lgs).find((c) => !taken.has(c.pid))!;
+    if (!best) best = draftPool(eras, pos, lgs, taken, 1)[0];
+    if (!best) continue;
     cards.push(best);
   }
   const rating = rateTeam(cards);
@@ -426,7 +454,7 @@ export function newCup(cfg: CupConfig, unlockedIn: string[] = []): CupState {
     v: 1, r: cfg.seed >>> 0, cfg, phase: "draft", userId: "you", slotIdx: 0, pack: [], rerolls: startingRerolls(cfg),
     team: [], teams: {}, bracket: [], round: 0, results: [], boostOffer: [], userBoostsUsed: [], unlocked,
   };
-  s.pack = packNow(s, formationSlots(cfg.formation)[0]!, new Set());
+  s.pack = packNow(s, formationSlots(cfg.formation)[0]!, new Set()).filter((c) => !!c?.pid);
   return s;
 }
 
@@ -445,7 +473,7 @@ export function reroll(s: CupState): boolean {
   if (!pos) return false;
   s.rerolls -= 1;
   s.rerollN = (s.rerollN ?? 0) + 1;
-  s.pack = packNow(s, pos, usedPids(s.team));
+  s.pack = packNow(s, pos, usedPids(s.team)).filter((c) => !!c?.pid);
   return true;
 }
 
@@ -460,7 +488,7 @@ export function pickCard(s: CupState, idx: number): boolean {
   s.rerollN = 0;
   const next = currentSlotPos(s);
   if (next) {
-    s.pack = packNow(s, next, usedPids(s.team));
+    s.pack = packNow(s, next, usedPids(s.team)).filter((c) => !!c?.pid);
   } else {
     s.pack = [];
     buildCup(s);
@@ -696,10 +724,13 @@ export const userGoals = (r: MatchResult): [number, number] => (r.home === "you"
 export function autoDraft(s: CupState, thresh = 78, noise = 0): void {
   let guard = 0;
   while (s.phase === "draft" && guard++ < 200) {
-    const best = Math.max(...s.pack.map((c) => c.rating));
+    const live = s.pack.filter((c) => !!c?.pid);
+    if (!live.length) break;
+    const best = Math.max(...live.map((c) => c.rating));
     if (best < thresh && s.rerolls > 0 && rand(s) < 0.9) { reroll(s); continue; }
     let idx = 0, top = -Infinity;
     s.pack.forEach((c, i) => {
+      if (!c?.pid) return;
       // lean towards a club or nationality already held, to chase chemistry
       const link = s.team.some((t) => t.club === c.club) ? 1.2 : 0;
       const sc = c.rating + link + (noise ? gauss(s) * noise : 0);
