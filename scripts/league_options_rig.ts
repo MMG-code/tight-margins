@@ -59,7 +59,7 @@ for (const lg of ALL_LEAGUES) {
 // Known gaps: manager takeover lacks PT/TR/BE on main (Greek PR #24 and
 // Polish pack will extend ALL_LEAGUES; they must join manager too or
 // stay listed here). Fail if a new league silently misses manager.
-const KNOWN_MANAGER_GAPS = ["PT", "TR", "BE", "GR", "PL2"];
+const KNOWN_MANAGER_GAPS = ["PT", "TR", "BE", "GR", "PL2", "MLS"];
 const unexpected = managerGaps.filter((l) => !KNOWN_MANAGER_GAPS.includes(l));
 ok(unexpected.length === 0, `unexpected manager gaps: ${unexpected.join(",")}`);
 console.log(`KNOWN GAP manager takeover not offered: ${managerGaps.join(", ") || "none"} (Claude engine + data chunk)`);

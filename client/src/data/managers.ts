@@ -9,7 +9,7 @@
 export type TrophyType = "L" | "CL" | "FA" | "EL" | "LC" | "EC";
 export type ManagerLeague = "PL" | "ES" | "DE" | "IT" | "FR";
 /** Every playable data pack. Only the first five have manager data. */
-export type League = ManagerLeague | "CH" | "L1" | "L2" | "NL" | "SC" | "PT" | "TR" | "BE" | "GR";
+export type League = ManagerLeague | "CH" | "L1" | "L2" | "NL" | "SC" | "PT" | "TR" | "BE" | "GR" | "MLS";
 const MANAGER_LEAGUES: League[] = ["PL", "ES", "DE", "IT", "FR"];
 export interface Manager {
   name: string;

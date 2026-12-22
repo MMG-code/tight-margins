@@ -254,6 +254,21 @@
    "chunkBytes": 970234,
    "source": "Existing repo datasets; see DATA-PLAN.md",
    "licence": "Mixed open sources; salimt licence unresolved — see docs/LEAGUE-PACKS.md"
+  },
+  {
+   "id": "MLS",
+   "name": "Major League Soccer",
+   "country": "USA",
+   "tier": 1,
+   "kind": "addon",
+   "enabledByDefault": true,
+   "chunk": "players-mls.json",
+   "seasons": [1996, 2025],
+   "players": 2214,
+   "playerSeasons": 8153,
+   "chunkBytes": 1264113,
+   "source": "salimt MLS1 performances/profiles/values + dcaribou CC0 valuations; see docs/MLS-PACK.md",
+   "licence": "salimt no licence file - unresolved, see docs/LEAGUE-PACKS.md"
   }
  ]
 }
