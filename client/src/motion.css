@@ -47,4 +47,6 @@
   .mx-sil { position: absolute; right: 4px; bottom: 0; opacity: 0.16; pointer-events: none; }
   .mx-wipe { display: none; }
 }
-.dc-card > :not(.mx-sil) { position: relative; z-index: 1; }
+.dc-card > :not(.mx-sil):not(.mx-photo) { position: relative; z-index: 1; }
+.mx-photo { position: absolute; right: 0; bottom: 0; width: 64px; height: 76px; object-fit: cover; object-position: 50% 12%; pointer-events: none; z-index: 0; opacity: .92;
+  -webkit-mask-image: linear-gradient(to left, #000 55%, transparent); mask-image: linear-gradient(to left, #000 55%, transparent); border-bottom-right-radius: inherit; }

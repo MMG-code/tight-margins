@@ -148,7 +148,7 @@ export function ClubBadge(props: { club: string; size?: number; className?: stri
   if (src && brokenSrc !== src) {
     return (
       <span className={`crest-plate shrink-0 ${props.className ?? ""}`} style={{ width: size, height: size }} title={props.club}>
-        <img src={src} alt="" width={size} height={size} draggable={false} className="club-crest" onError={() => setBrokenSrc(src)} />
+        <img src={src} alt="" width={size} height={size} draggable={false} loading="lazy" decoding="async" className="club-crest" onError={() => setBrokenSrc(src)} />
       </span>
     );
   }
