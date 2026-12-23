@@ -17,6 +17,7 @@
 // (Premier League / La Liga / Bundesliga / Serie A / Ligue 1)
 // toggle which seasons and players are in.
 import rawData from "./data/players.json";
+import { iconPriceFloor } from "./icons";
 import packManifest from "./data/league-packs.json";
 import {
 MANAGERS,
@@ -188,11 +189,13 @@ export function valueAt(p: PlayerRec, year: number): number | null {
       break;
     }
   }
-  if (best == null) return null;
+  const iconFloor = iconPriceFloor(p.i, year);
+  if (best == null) return iconFloor == null ? null : Math.round(iconFloor * 100) / 100;
   const decayFrom = Math.max(p.lv + 1, bestYear);
   if (year > decayFrom) {
     best = Math.max(0.05, best * Math.pow(0.55, year - decayFrom));
   }
+  if (iconFloor != null) best = Math.max(best, iconFloor);
   return Math.round(best * 100) / 100;
 }
 

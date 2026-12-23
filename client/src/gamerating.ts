@@ -15,6 +15,7 @@
 // Minutes are left out on purpose. The minutes column is wrong for most
 // outfield rows outside the Premier League (see docs/swarm, issue D01).
 import { ageAt, type PlayerRec } from "./game";
+import { applyRatingCaps, iconPriceFloor } from "./icons";
 
 export type RatingPos = "G" | "D" | "M" | "F";
 export type RatingTier = "common" | "rare" | "star" | "icon";
@@ -130,10 +131,19 @@ export function buildGameRatings(players: PlayerRec[]): Map<string, GameRating> 
     return past.length ? (middle.get(`${lg}|${y}`)! - past.reduce((s, x) => s + x, 0) / past.length) / 2 : 0;
   };
   const out = new Map<string, GameRating>();
+  const prevOverall = new Map<string, { y: number; overall: number }>();
   for (const { r, known } of seen) {
     const age = ageAt(r.p, r.y) ?? 26;
-    const price = PRICE_GROWTH ** (r.y - 1992) * 0.5 * Math.exp((known - drift(r.lg, r.y) - 62) * 0.1) * agePrice(age) * POS_PRICE[r.pos];
-    const overall = Math.round(r.o);
+    const rawOverall = applyRatingCaps(r.p.i, r.pos, r.y, Math.round(r.o), age, r.lg);
+    const prev = prevOverall.get(r.p.i);
+    const maxJump = !prev || r.y - prev.y > 1 ? 10 : age < 23 ? 8 : age > 33 ? 8 : 6;
+    const smoothed = prev ? Math.max(prev.overall - maxJump, Math.min(prev.overall + maxJump, rawOverall)) : rawOverall;
+    const overall = applyRatingCaps(r.p.i, r.pos, r.y, smoothed, age, r.lg);
+    prevOverall.set(r.p.i, { y: r.y, overall });
+    const scarcity = overall > 90 ? Math.exp((overall - 90) * 0.12) : 1;
+    let price = PRICE_GROWTH ** (r.y - 1992) * 0.5 * Math.exp((known - drift(r.lg, r.y) - 62) * 0.1) * agePrice(age) * POS_PRICE[r.pos] * scarcity;
+    const iconFloorPrice = iconPriceFloor(r.p.i, r.y);
+    if (iconFloorPrice != null) price = Math.min(Math.max(price, iconFloorPrice), iconFloorPrice * 1.35);
     out.set(ratingKey(r.p.i, r.y), { overall, price: Math.max(0.05, round2(price)), tier: ratingTier(overall) });
   }
   return out;

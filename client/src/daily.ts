@@ -13,6 +13,7 @@
 // data (plan, status, streak, share text) behind existing ticket/panel
 // styling. Nothing here assumes a theme.
 
+import { recordMetric, recordPlayedToday } from "./achievementStore";
 export type DailyMode = "duel" | "cup" | "guess";
 export const DAILY_MODES: DailyMode[] = ["duel", "cup", "guess"];
 export const DAILY_MODE_LABEL: Record<DailyMode, string> = {
@@ -193,7 +194,37 @@ export function saveRecord(rec: DailyRecord): void {
 /** Load, record (first result sticks), save. Returns the stored record. */
 export function recordDaily(date: string, mode: DailyMode, result: DailyResult): DailyRecord {
   const { rec, recorded } = recordResult(loadRecord(), date, mode, result);
-  if (recorded) saveRecord(rec);
+  if (recorded) {
+    saveRecord(rec);
+    try {
+      const stats = dailyStats(rec, date);
+      recordMetric("daily.bestPlayStreakDays", stats.bestStreak);
+      recordPlayedToday();
+      if (mode === "duel") {
+        recordMetric("daily.played", 1, {}, "add");
+        if (result.won) recordMetric("daily.wins", 1, {}, "add");
+        // Consecutive Daily Duel wins, by calendar day.
+        let streak = 0;
+        for (let n = dayNum(date); rec.days[dateOf(n)]?.duel?.won; n--) streak++;
+        recordMetric("daily.bestWinStreak", streak);
+        if (streak >= 7) {
+          // A perfect week is counted once per ISO week it completes in.
+          const d = new Date(`${date}T00:00:00Z`);
+          const week = `${d.getUTCFullYear()}-W${Math.ceil(((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7)}`;
+          const seenKey = "tm-daily-perfect-weeks";
+          let seen: string[] = [];
+          try { seen = JSON.parse(localStorage.getItem(seenKey) ?? "[]") as string[]; } catch { seen = []; }
+          if (!seen.includes(week)) {
+            seen.push(week);
+            try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch { /* ignore */ }
+            recordMetric("daily.perfectWeeks", 1, {}, "add");
+          }
+        }
+      }
+      const day = rec.days[date] ?? {};
+      if (day.duel && day.guess) recordMetric("daily.bothModesSameDay", 1, {}, "add");
+    } catch { /* metrics never block */ }
+  }
   return rec;
 }
 

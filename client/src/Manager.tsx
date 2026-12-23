@@ -11,7 +11,7 @@ import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import { SoundToggle } from "./SoundToggle";
 import { CupsTab } from "./Cups";
 import { awardMany } from "./achievementStore";
-import { evaluateCareer } from "./careerAchievements";
+import { evaluateCareer, recordCareerMetrics } from "./careerAchievements";
 import { FinanceTab } from "./Finance";
 import { HubTab } from "./Hub";
 import { FormGraph, FormPills, MovementArrow, SeasonTimeline, type FormResult } from "./DataVisuals";
@@ -54,6 +54,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
     const msg = fn(career);
     if (typeof msg === "string" && msg) setNotice(msg);
     awardMany(evaluateCareer(career)); // idempotent
+    try { recordCareerMetrics(career); } catch { /* metrics never block */ }
     setTick((t) => t + 1);
     // Autosave after every action so closing the game loses nothing.
     if (saveTimer.current) window.clearTimeout(saveTimer.current);

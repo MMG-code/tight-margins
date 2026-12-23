@@ -25,7 +25,10 @@ async function main() {
 
   // ---- definitions
   t("unique ids", ids.size === A.ACHIEVEMENTS.length);
-  t("32+ achievements", A.ACHIEVEMENTS.length >= 32);
+  t("exactly 400 achievements", A.ACHIEVEMENTS.length === 400);
+  t("tiers cover all", ["bronze","silver","gold","platinum"].every((x) => A.ACHIEVEMENTS.some((a) => a.tier === x)));
+  t("categories cover all", ["duel","cup","career","global","guess","daily","legends"].every((x) => A.ACHIEVEMENTS.some((a) => a.category === x)));
+  t("every entry has metric/target", A.ACHIEVEMENTS.every((a) => !!a.metric && a.target > 0));
   for (const req of ["clean_sheet", "comeback", "cup_winner"]) t(`required id ${req}`, ids.has(req));
   for (const b of C.BOOSTS) if (b.unlock) t(`boost ${b.id} unlock id exists`, ids.has(b.unlock));
   for (const a of A.ACHIEVEMENTS) {
@@ -173,6 +176,17 @@ async function main() {
   table.forEach(([w, v, m, n, want], i) => t(`duel row ${i}`, D(w, v, m, n) === want));
   for (const x of A.evaluateDuel({ won: true, vsCpu: true, margin: 99, teamSize: 11, mode: "m" })) t(`duel id ${x} valid`, ids.has(x));
   t("evaluators are pure (nothing awarded)", A.unlockedIds().length === 0);
+
+  // ---- generic metric engine
+  A.resetAchievements();
+  A.recordMetric("duel.wins", 1, {}, "add");
+  t("metric unlocks first_win", A.unlockedIds().includes("first_win"));
+  A.recordMetric("duel.wins", 4, { mode: "classic" }, "add");
+  A.recordMetric("duel.wins", 1, { mode: "classic" }, "add");
+  t("filtered metric unlocks classic 5", A.unlockedIds().includes("duel_classic_wins_5"));
+  A.recordMetric("cup.bestTeamRating", 90);
+  t("best metric unlocks rating achievement", A.ACHIEVEMENTS.some((a) => a.metric === "cup.bestTeamRating" && a.target <= 90 && A.unlockedIds().includes(a.id)));
+  A.resetAchievements();
 
   // ---- sound never throws (no AudioContext in node)
   const names = ["tap", "flip", "sign", "goal", "whistle", "win", "lose", "unlock", "error"] as const;
