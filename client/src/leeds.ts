@@ -3,7 +3,7 @@
 // Mason (2026-12-21): a section where he just selects Leeds, then selects
 // by year; as many Leeds players as can be found from 1995 onwards.
 // This module is the typed pool + season manifest over the Leeds
-// supplement (PR #39: 384 players, 851 player-seasons, 1995/96–2025/26,
+// supplement (383 players, 851 player-seasons, 1995/96–2025/26,
 // bySeason index sorted by league apps). The supplement JSON is copied
 // to client/src/data/ so it lazy-loads as its own chunk like profiles;
 // docs/data/leeds-supplement.json in PR #39 remains the provenance copy

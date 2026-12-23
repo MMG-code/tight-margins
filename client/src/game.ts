@@ -129,6 +129,7 @@ export interface PlayerRec {
   d: string;
   p: string;
   lv: number;
+  was?: string[]; // ids this player had before duplicate records were joined
   e?: number[]; // years whose value is a modelled estimate
   v: Record<string, number>;
   s: Record<string, SeasonRow>;
@@ -153,7 +154,13 @@ interface Dataset {
   players: PlayerRec[];
 }
 export const DATA = rawData as Dataset;
-export const PLAYERS = new Map(DATA.players.map((p) => [p.i, p]));
+export const PLAYERS = new Map<string, PlayerRec>();
+/** Register a record under its id and any older ids, so old saves still find him. */
+function register(rec: PlayerRec): void {
+  PLAYERS.set(rec.i, rec);
+  for (const old of rec.was ?? []) PLAYERS.set(old, rec);
+}
+DATA.players.forEach(register);
 
 export const seasonLabel = (start: number) =>
   `${start}/${String((start + 1) % 100).padStart(2, "0")}`;
@@ -304,7 +311,7 @@ function mergeTeamPack(
       };
       for (const [season, v] of Object.entries(values)) clone.v[season] ??= v;
       merged[i] = clone;
-      PLAYERS.set(id, clone);
+      register(clone);
     } else if (lp.dob) {
       const rec: PlayerRec = {
         i: id,
@@ -316,7 +323,7 @@ function mergeTeamPack(
       };
       at.set(id, merged.length);
       merged.push(rec);
-      PLAYERS.set(id, rec);
+      register(rec);
     }
   }
 }
@@ -345,7 +352,7 @@ export function loadExtraLeagues(): Promise<void> {
       if (i === undefined) {
         at.set(rec.i, merged.length);
         merged.push(rec);
-        PLAYERS.set(rec.i, rec);
+        register(rec);
       } else {
         // Same player in both files: build a new merged record and leave
         // the core object alone (the Long Haul holds references to it).
@@ -367,7 +374,7 @@ export function loadExtraLeagues(): Promise<void> {
           lv: Math.max(core.lv, rec.lv),
         };
         merged[i] = both;
-        PLAYERS.set(rec.i, both);
+        register(both);
       }
     }
     mergeTeamPack(merged, at, teamPackFor("LU")!, leedsMod.default as unknown as TeamSupplement);

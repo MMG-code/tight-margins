@@ -12,7 +12,7 @@ await loadLeeds();
 const seasons = leedsSeasons();
 ok(seasons.length === 31, `31 seasons 1995-2025, got ${seasons.length}`);
 ok(seasons[0]?.year === 1995 && seasons[30]?.year === 2025, "season range");
-ok(leedsPlayerCount() === 384, `384 players, got ${leedsPlayerCount()}`);
+ok(leedsPlayerCount() === 383, `383 players, got ${leedsPlayerCount()}`);
 ok(seasons.reduce((a, m) => a + m.count, 0) === 851, "851 player-seasons");
 for (const m of seasons) {
   ok(m.count >= 20 && m.count <= 40, `${m.label} squad ${m.count}`);
@@ -24,7 +24,7 @@ for (const m of seasons) {
 const bielsa = leedsSquad(2020);
 ok(bielsa.some((p) => p.name === "Patrick Bamford" && p.row.goals === 17), "Bamford 2020/21 17 goals");
 ok(leedsDuelPool(2000, "F").length >= 2, "2000/01 forwards for a seven");
-ok(leedsGuessWhoIds().length === 348, `348 guessable ids, got ${leedsGuessWhoIds().length}`);
+ok(leedsGuessWhoIds().length === 347, `347 guessable ids, got ${leedsGuessWhoIds().length}`);
 ok(leedsGuessWhoIds(2020).length === 23, "2020/21 guessable squad");
 const spans7 = leedsSpanStarts(7), spans11 = leedsSpanStarts(11);
 ok(spans7.length > 0, `Leeds-only 7-a-side spans exist: ${spans7.join(",")}`);
