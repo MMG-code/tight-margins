@@ -201,7 +201,7 @@ button.ticket:active {
 
 @layer base {
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
-    min-height: 2.25rem;
+    min-height: 2.75rem;
   }
   button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
     outline: 3px solid var(--primary);

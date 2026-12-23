@@ -1,7 +1,7 @@
 /* Duel: setup stepper, collectible player cards, scoreboard, reveal, final. */
 .du-bar { display: flex; align-items: center; gap: 8px; padding-top: 12px; }
 .du-bar-title { flex: 1; text-align: center; font-size: 28px; font-weight: 800; }
-.du-back { padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+.du-back { padding: 6px 12px; font-size: 14px; white-space: nowrap; min-height: 44px; min-width: 44px; }
 .du-game-meta { flex: 1; min-width: 0; text-align: center; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.15; }
 .du-hint { font-size: 13px; line-height: 1.4; color: var(--dim); margin-top: 8px; }
 .du-label { margin-top: 12px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.2em; color: var(--dim); }
@@ -12,7 +12,7 @@
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule);
 }
 .du-chips::-webkit-scrollbar { display: none; }
-.du-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; min-height: 30px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.du-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; min-height: 44px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
 .du-chip b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 11px; }
 .du-chip-on { background: rgba(240, 180, 41, 0.18); border-color: rgba(240, 180, 41, 0.45); color: var(--gold); }
 
@@ -57,6 +57,7 @@
 .du-tier { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; padding: 10px 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; }
 .du-tier-name { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
 .du-tier-amt { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 30px; line-height: 1; }
+.du-tier-amt-range { font-size: 18px; line-height: 1.1; }
 .du-tier-note { font-size: 11px; color: var(--dim); line-height: 1.2; }
 .du-tier-on { background: linear-gradient(180deg, #5b93ff, var(--navy)); color: #fff; border-color: transparent; }
 .du-tier-on .du-tier-note { color: #dbe6f4; }
@@ -70,7 +71,7 @@
 .du-clue { margin-top: 10px; padding: 10px; background: rgba(240, 180, 41, 0.12); border: 1px dashed rgba(240, 180, 41, 0.4); border-radius: 10px; }
 .du-clue-copy { font-size: 13px; line-height: 1.35; margin-bottom: 8px; }
 .du-clue-copy:last-child { margin-bottom: 0; }
-.du-mini { padding: 6px 4px; font-size: 13px; font-weight: 800; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; }
+.du-mini { padding: 6px 4px; font-size: 13px; font-weight: 800; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; min-height: 44px; }
 .du-mini-on { background: var(--navy); color: #fff; }
 
 .sb {
@@ -164,8 +165,8 @@
 .pc-row-hot { background: rgba(240, 180, 41, 0.16); margin: 4px -6px 0; padding: 4px 6px; border: 1px solid rgba(240, 180, 41, 0.35); border-radius: 8px; }
 .pc-row-hot dt { color: var(--gold); }
 .pc-stub { position: relative; margin-top: 6px; padding: 12px 10px 10px; border-top: 1px dashed var(--rule); }
-.pc-sign { width: 100%; padding: 9px 4px; font-size: 15px; }
-.pc-clue { width: 100%; margin-top: 8px; padding: 6px 4px; font-size: 13px; font-weight: 800; background: rgba(240, 180, 41, 0.12); border: 1px dashed rgba(240, 180, 41, 0.4); border-radius: 10px; color: var(--gold); }
+.pc-sign { width: 100%; padding: 9px 4px; font-size: 15px; min-height: 44px; }
+.pc-clue { width: 100%; margin-top: 8px; padding: 6px 4px; font-size: 13px; font-weight: 800; background: rgba(240, 180, 41, 0.12); border: 1px dashed rgba(240, 180, 41, 0.4); border-radius: 10px; color: var(--gold); min-height: 44px; }
 .pc-sm .pc-stamp { font-size: 30px; }
 
 .fin-banner {

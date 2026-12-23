@@ -127,7 +127,7 @@
   .ev-goal-home .seg-away .ms-dim, .ev-goal-away .seg-home .ms-dim { animation: none !important; opacity: .3; }
 }
 
-.ms-crowdsw { font: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border, currentColor); background: transparent; color: inherit; cursor: pointer; }
+.ms-crowdsw { font: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border, currentColor); background: transparent; color: inherit; cursor: pointer; min-height: 44px; min-width: 44px; }
 .ms-crowdsw[aria-pressed="false"] { opacity: 0.6; }
 
 /* ---------- match centre layout ---------- */
@@ -190,8 +190,8 @@
 /* ---------- dock ---------- */
 .ms-pace { display: flex; align-items: center; gap: 4px; padding: 0 0 6px; }
 .ms-speed { margin-left: auto; display: flex; gap: 4px; }
-.ms-seg-btn { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface2); color: var(--dim); font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: .03em; touch-action: manipulation; }
+.ms-seg-btn { min-height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface2); color: var(--dim); font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: .03em; touch-action: manipulation; }
 .ms-seg-btn.on { background: linear-gradient(180deg, #4d89ff, var(--navy)); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(61,124,255,.35); }
-.ms-speed .ms-seg-btn { padding: 0 9px; min-width: 38px; }
+.ms-speed .ms-seg-btn { padding: 0 9px; min-width: 44px; }
 .ms-stage.compact .ms-photo { height: 88px; }
 .ms-stage.compact .ms-photo-img { object-position: center 38%; }

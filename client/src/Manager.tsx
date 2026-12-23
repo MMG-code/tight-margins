@@ -91,7 +91,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
   const leagueName = M.LEAGUE_NAMES[league];
   const table = M.tableOf(career, league);
   const pos = table.findIndex((x) => x.name === career.userClub) + 1;
-  const totalWeeks = Math.max(career.fixtures.PL.length, career.fixtures.CH.length);
+  const totalWeeks = career.fixtures[league]?.length || Math.max(career.fixtures.PL.length, career.fixtures.CH.length);
   const nextFixture = M.userFixture(career);
 
   return (
@@ -294,10 +294,12 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
                     Advance a week (answers on bids)
                   </button>
                 )}
-                <button type="button" className="btn-hard btn-navy px-4 py-3"
-                  onClick={() => act((c) => { M.simTo(c, 20); return "Simmed to January."; })}>
-                  Sim to January
-                </button>
+                {career.phase !== "january" && career.week < 20 && (
+                  <button type="button" className="btn-hard btn-navy px-4 py-3"
+                    onClick={() => act((c) => { M.simTo(c, 20); return "Simmed to January."; })}>
+                    Sim to January
+                  </button>
+                )}
                 <button type="button" className="btn-hard btn-ghost px-4 py-3"
                   onClick={() => act((c) => { M.simTo(c, 99); return "Season simmed."; })}>
                   Sim season

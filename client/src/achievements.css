@@ -37,7 +37,7 @@
 .ach-hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,14,.12), rgba(5,8,14,.72)); }
 .ach-hero-kicker { position: absolute; left: 14px; bottom: 12px; margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #f0b429; }
 .ach-head { display: flex; align-items: center; gap: 10px; }
-.ach-back { border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; box-shadow: var(--elev-sm); padding: 6px 12px; font-weight: 700; font-size: 14px; min-height: 40px; cursor: pointer; color: var(--text); }
+.ach-back { border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; box-shadow: var(--elev-sm); padding: 6px 12px; font-weight: 700; font-size: 14px; min-height: 44px; cursor: pointer; color: var(--text); }
 .ach-back:active { transform: translateY(1px); }
 .ach-title { font-family: "Barlow Condensed", "Barlow", sans-serif; text-transform: uppercase; font-size: 34px; font-weight: 800; line-height: 1; }
 .ach-prog { margin: 14px 0 6px; padding: 12px; }
@@ -64,6 +64,6 @@
 .ach-boost .bn { font-weight: 800; font-size: 15px; line-height: 18px; }
 .ach-boost .bd { font-size: 12px; line-height: 16px; color: var(--dim); }
 
-.sound-toggle { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); box-shadow: var(--elev-sm); cursor: pointer; color: var(--text); padding: 0; }
+.sound-toggle { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); box-shadow: var(--elev-sm); cursor: pointer; color: var(--text); padding: 0; }
 .sound-toggle:active { transform: translateY(1px); }
 .sound-toggle[aria-pressed="true"] { background: var(--surface); color: var(--dim); }
