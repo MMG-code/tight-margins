@@ -57,6 +57,7 @@ import {
 import { MANAGERS, TROPHY_BONUS, priorTrophies } from "./data/managers";
 import { ALL_LEAGUES, CLUB_LEAGUES, CORE_LEAGUES, TEAM_PACKS, clubPackIn, EXTRA_LEAGUES, allPlayers, extraReady, leedsView, loadExtraLeagues, needsExtra, packFor, poolVersion } from "./game";
 import { ClubBadge } from "./Badge";
+import { PlayerPhoto } from "./PlayerPhoto";
 import { LeagueBadge } from "./Crest";
 import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES } from "./lib";
@@ -950,6 +951,7 @@ function RevealTicket({ game, onContinue }: { game: GameState; onContinue: () =>
         <div className="rv-front">
           <p className="rv-kicker">{game.sides[r.side]?.name.toUpperCase()} SIGNS…</p>
           <div className="rv-who">
+            {!isMgr && <PlayerPhoto name={r.title} pos="M" club={club} variant="portrait" size={72} />}
             {club && <ClubBadge club={club} size={54} />}
             <div className="min-w-0">
               <p className="headline rv-name">{r.title}</p>

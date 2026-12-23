@@ -239,9 +239,9 @@ export const PlayerCard = memo(function PlayerCard(props: { card: Card; i: numbe
       aria-label={`Open ${c.name}, rated ${c.rating}, ${TIER_LABEL[c.tier]} ${POSFULL[c.pos]} from ${c.club}, ${seasonLabel(c.season)}, age ${c.age}`}
       className={`dc-card tier-${c.tier}${props.selected ? " is-sel" : ""}${props.wide ? " wide" : ""}`}
       style={vars({ "--i": props.i })} onClick={() => props.onSelect(props.i)}>
-      <PlayerPhoto name={c.name} pos={c.pos} club={c.club} />
       <span className="dc-card-top">
         <span className="dc-rate dc-condensed">{c.rating}</span>
+        <PlayerPhoto name={c.name} pos={c.pos} club={c.club} variant="avatar" size={40} />
         <span className="dc-card-side">
           <span className="dc-pos dc-condensed">{POSL[c.pos]}</span>
           <span className="dc-tier">{TIER_LABEL[c.tier]}</span>

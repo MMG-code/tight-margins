@@ -29,8 +29,9 @@ const Manager = lazy(() => loaders.career().then((m) => ({ default: m.ManagerMod
 const Trophies = lazy(() => loaders.trophies().then((m) => ({ default: m.AchievementsScreen })));
 const GuessWho = lazy(() => loaders.guess().then((m) => ({ default: m.GuessWhoMode })));
 const Info = lazy(loaders.info);
+const PlayerFaces = lazy(() => import("./PlayerFaces").then((m) => ({ default: m.PlayerFaces })));
 
-type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data";
+type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data" | "photos";
 
 const ACCENT: Record<View, string> = {
   hub: "#19c37d",
@@ -41,15 +42,17 @@ const ACCENT: Record<View, string> = {
   achievements: "#f5c542",
   rules: "#9aabc4",
   data: "#9aabc4",
+  photos: "#9aabc4",
 };
 
 export function App() {
   // A shared Draft Cup link (#cup=...) opens the cup screen straight away.
   const deepCup = location.hash.startsWith("#cup=");
-  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : "hub"));
+  const deepPhotos = new URLSearchParams(location.search).has("photos");
+  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : deepPhotos ? "photos" : "hub"));
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
-  const [intro, setIntro] = useState(() => !deepCup && !introSeen());
+  const [intro, setIntro] = useState(() => !deepCup && !deepPhotos && !introSeen());
   const [wipe, setWipe] = useState(0);
   const [accent, setAccent] = useState(ACCENT.hub);
 
@@ -123,6 +126,13 @@ export function App() {
         </Suspense>
       );
       break;
+    case "photos":
+      body = (
+        <Suspense fallback={fallback("Loading player faces")}>
+          <PlayerFaces onBack={back} />
+        </Suspense>
+      );
+      break;
     default:
       body = (
         <Hub
@@ -135,6 +145,7 @@ export function App() {
           onTrophies={() => go("achievements")}
           onRules={() => go("rules")}
           onData={() => go("data")}
+          onPhotos={() => go("photos")}
         />
       );
   }
@@ -163,6 +174,7 @@ function Hub(props: {
   onTrophies: () => void;
   onRules: () => void;
   onData: () => void;
+  onPhotos: () => void;
 }) {
   const matches = useQuery({ queryKey: ["matches"], queryFn: () => api.listMatches({ limit: 50 }) });
   const careers = useQuery({ queryKey: ["careers"], queryFn: () => api.listCareers({ limit: 5 }) });
@@ -288,6 +300,7 @@ function Hub(props: {
       <div className="hb-foot">
         <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onRules} onPointerEnter={warm("info")}>How to play</button>
         <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onData} onPointerEnter={warm("info")}>Data Lab</button>
+        <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onPhotos}>Player faces</button>
       </div>
       <p className="hb-fine">Works offline. Games and careers autosave on this device.</p>
     </div>
