@@ -1,0 +1,76 @@
+id,nat,dob,pos,files,seasons,clubs,peak_value
+3445,Argentina,1981-04-15,M,players,2003|2004|2005|2006|2007,Wolfsburg|Zaragoza,9.35
+6631,Cameroon,1982-10-09,M,players,2000|2001|2002|2003|2004|2005|2006|2007|2008|2009|2010,CS Sedan-Ardennes|Marseille|PSG|UD Almería,5.1
+38090,England,1986-09-25,M,players-extra|players-lower,2005|2007|2012|2014|2015,Blackpool|Chesterfield|Fulham|Millwall|Wolves,4.25
+15708,Scotland,1983-05-07,F,players-extra,2001|2002|2003|2004|2005|2008|2010|2011,Barnsley|Birmingham City|Hibernian,3.4
+371262,England,1998-05-01,M,players-extra|players-lower,2018|2019|2020|2021|2022|2023|2024|2025,Carlisle United|Coventry|Coventry City|Sheffield United,3.4
+3964,France,1971-06-10,D,players|players-extra|players-lower,1992|1993|1994|1995|1996|1997|1998|1999|2000|2006|2007|2008,AC Venezia 1907|Birmingham City|Hereford United (- 2014)|Leicester City|Lyon|Marseille|Milan|PSG,2.98
+255679,Ireland,1995-04-23,M,players-extra|players-lower,2013|2014|2015|2016|2017|2018|2019|2020|2021|2022|2023|2024,Bristol City|Cardiff City|Oxford,2.55
+68327,Ireland,1988-08-10,M,players-lower,2010|2011|2012|2013|2014|2015|2016|2017|2018,Bury|Chesterfield|Milton Keynes Dons|Port Vale,2.13
+129964,DR Congo,1983-11-03,F,players-lower,2004|2005|2006,Chesterfield|Notts County|Oxford,1.82
+21871,Senegal,1984-01-20,F,players|players-lower,2007|2008|2009,Genoa CFC|Southampton|US Lecce,1.7
+57053,Ireland,1988-09-30,D,players-extra|players-lower,2007|2008|2009|2010|2011|2012|2013|2014|2015|2016|2017|2018|2019|2020|2021|2022|2023|2024,AFC Wimbledon|Bristol Rovers|Burton Albion|Colchester United|Mansfield Town|Northampton Town|Watford,1.67
+130290,Uruguay,1973-10-14,M,players,1995|1996|1998|1999|2000|2001,AC Perugia|Cagliari Calcio|Juventus,1.59
+325214,Ireland,1998-06-05,D,players-lower,2019|2020|2021|2022|2023|2024,Barnsley|Forest Green Rovers|Macclesfield Town|Mansfield Town|Rochdale,1.31
+93321,England,1991-08-20,D,players-lower,2013|2014|2015|2016|2017|2018|2019|2020|2021,AFC Wimbledon|Gillingham|Scunthorpe United|Southend United|Stevenage|York City,1.29
+21685,Italy,1975-08-12,M,players,2003|2004|2005|2006,AC Siena|FC Messina Peloro,1.27
+5649,Senegal,1976-06-25,M,players|players-extra,1998|2000|2001|2002|2003|2004|2006,KAA Gent|Levante|Lille|Marseille,1.27
+32620,France,1987-08-11,F,players-extra|players-lower,2006|2007|2008|2009|2010|2011|2012|2013|2014|2015,Boston United|Charlton|Doncaster Rovers|Leicester City|Lincoln City|Millwall|Port Vale|Southampton|Swindon Town,1.27
+49667,England,1988-09-12,G,players-extra|players-lower,2010|2011|2012|2013|2014|2015|2016|2017|2018|2019|2020|2021|2022|2024,Blackpool|Bradford|Chesterfield|Macclesfield Town|Northampton Town|Rochdale|Rotherham United|Sheff Wed|Walsall|Wigan,1.27
+364024,Ireland,1997-07-14,D,players-lower,2018|2019|2020|2021|2022|2023|2024,Blackpool|Bradford|Lincoln City,1.25
+27446,Cameroon,1975-07-05,F,players|players-extra,1999|2000|2001|2002|2005,CS Sedan-Ardennes|Germinal Beerschot Antwerpen,1.22
+15502,Rwanda,1977-02-25,F,players-extra,1995|1996|1997|1998|1999|2000|2001|2002|2003|2005,Gaziantepspor|KV Mechelen|Sint-Truidense VV,1.16
+610786,Ireland,2003-01-08,F,players-lower,2023|2024,Leyton Orient,1.15
+843394,England,2004-10-14,F,players-lower,2022|2023|2024,Bristol Rovers|Oxford,1.15
+55381,France,1988-09-06,D,players-extra|players-lower,2009|2010|2011|2012|2013|2014|2015,Barnsley|Leyton Orient|Oldham Athletic|Southend United,1.12
+29546,England,1984-11-20,D,players-extra|players-lower,2004|2005|2006|2007|2008|2009|2010|2011|2012|2014|2015|2016,Bournemouth|Derby County|Doncaster Rovers|Port Vale|Walsall,1.1
+3786,Ireland,1979-09-01,M,players-extra|players-lower,2004|2005|2006|2007|2008|2009|2010|2011,Burnley|Sheff Wed|Sheffield Wednesday,1.06
+224554,Italy,1967-06-04,M,players,1992|1993|1994|1995,Inter|Udinese Calcio,1.04
+141349,England,1993-07-31,M,players-lower,2014|2015|2016|2017|2018|2019|2020|2021|2022,Cambridge United|Chesterfield|Scunthorpe United,0.98
+357661,Ireland,1999-04-21,D,players-lower,2019|2020|2021|2023|2024,Burton Albion|Gillingham|Wrexham,0.96
+280982,Ireland,1995-08-13,D,players-lower,2016|2017|2018|2019|2020|2021|2022|2023|2024,Bury|Charlton|Rochdale|Walsall|Wrexham,0.86
+21323,Scotland,1981-06-10,M,players-extra,2002|2003|2004|2005|2006|2007|2008|2009,Falkirk|Livingston|Sheffield Wednesday,0.85
+129839,France,1977-06-24,F,players,1995|2001,FC Gueugnon|FC Lorient,0.8
+71259,Ireland,1988-12-22,F,players-lower,2009|2010,Lincoln City|Walsall,0.75
+366681,Ireland,2000-07-28,D,players-lower,2020|2021|2022|2023|2024,Tranmere Rovers,0.73
+67268,England,1980-10-06,F,players-lower,2007,Accrington Stanley,0.72
+26798,Senegal,1987-07-13,F,players,2005|2007,FC Metz,0.68
+56605,Italy,1982-05-23,M,players,2008,Chievo Verona,0.68
+34629,Ireland,1985-08-10,F,players-extra|players-lower,2008|2009|2011|2012|2013,Blackpool|Hartlepool United|Hibernian|Northampton Town,0.68
+148908,Ireland,1993-10-04,F,players-extra|players-lower,2012|2014|2015|2016|2017|2018|2019|2020|2021|2022|2023,Crawley Town|Gillingham|Millwall|Portsmouth|Sunderland|Sutton United,0.64
+854825,England,2004-01-15,M,players-lower,2024,Peterborough United,0.64
+131967,Finland,1994-09-14,D,players-lower,2016|2017,Cheltenham Town,0.63
+198474,Cameroon,1993-04-16,D,players,2011,SM Caen,0.59
+5520,Gabon,1983-10-24,F,players,2002|2003|2004,Nantes,0.59
+16836,England,1986-01-25,F,players-extra|players-lower,2004|2005|2006|2007|2008|2009|2010|2011|2012|2013|2014|2015|2016|2017|2018|2019,Barnsley|Bolton|Brighton|Burton Albion|Chesterfield|Nottingham Forest|Notts County|Oldham Athletic|Rochdale|Rotherham|Rushden & Diamonds (- 2011)|Sheff Wed|Sheffield Wednesday|Stockport County,0.59
+5392,France,1971-10-02,D,players,1998|2001,FC Sochaux-Montbéliard,0.58
+3325,Wales,1977-08-30,M,players-lower,2003|2004|2005|2006|2007,Swansea,0.51
+929715,Ireland,2003-10-19,D,players-lower,2021|2022|2023|2024,Crewe Alexandra,0.5
+1336,Senegal,1973-12-12,F,players,2002,Hannover 96,0.42
+3987,Scotland,1972-03-25,M,players-extra,1997|1998|2003|2004|2005|2007,Celtic|Motherwell,0.42
+966649,Ireland,2004-07-12,D,players-lower,2023|2024,Accrington Stanley,0.41
+45943,Ireland,1981-02-24,D,players-lower,2005,Notts County,0.4
+36641,Ireland,1986-01-15,M,players-extra,2005|2006,Falkirk,0.38
+741228,Ireland,2005-05-11,M,players-lower,2024,Accrington Stanley,0.37
+23352,Italy,1981-07-13,F,players,2003,Reggina Calcio,0.34
+37156,Senegal,1984-07-13,F,players,2006,FC Lorient,0.34
+1328422,England,2004-07-02,F,players-extra,2024,Millwall,0.34
+4218,Belgium,1987-03-07,M,players-extra,2011,Oud-Heverlee Leuven,0.34
+148449,Netherlands,1966-06-20,G,players-extra,1993|1994|1995,SC Heerenveen,0.33
+25103,Senegal,1973-09-06,F,players-extra|players-extra2,2001|2004,AO Kerkyra|Dunfermline Athletic,0.32
+554174,England,2001-12-07,F,players-lower,2021,Crewe Alexandra,0.32
+11496,Scotland,1971-06-07,M,players-extra,1997|1998|1999|2001|2002|2005,Falkirk|Hibernian|St. Johnstone,0.3
+531678,England,2000-09-20,F,players-lower,2022|2023,Rochdale|Sutton United,0.29
+818237,England,2003-12-15,M,players-lower,2024,Milton Keynes Dons,0.28
+52221,France,1984-11-01,F,players-extra,2007,Royal Charleroi SC,0.21
+44797,Ireland,1987-02-09,D,players-lower,2006|2007,Barnet|Brighton,0.19
+27585,Italy,1980-02-17,D,players,2004,FC Messina Peloro,0.17
+87668,England,1989-09-13,D,players-extra|players-lower,2009|2010|2011|2012|2013|2015|2016|2018,Barnet|Crawley Town|Plymouth|Plymouth Argyle|Portsmouth|Stevenage|Yeovil Town,0.17
+854935,England,2004-06-08,F,players-lower,2022,Grimsby Town,0.15
+186786,Netherlands,1970-12-10,D,players-extra,1997|1999,Roda JC Kerkrade,0.14
+27386,Comoros,1986-04-15,M,players,2003,SC Bastia,0.13
+46008,Mali,1986-01-17,D,players-extra,2006,KAA Gent,0.13
+201796,Gabon,1980-01-05,F,players-extra,2002,Gil Vicente,0.11
+34628,Ireland,1979-09-05,M,players-extra|players-lower,2006|2007|2008|2009,Brighton|Ipswich Town|Tranmere Rovers|Yeovil Town,0.11
+556168,Cote d'Ivoire,1974-11-08,F,players-extra,1998,Royal Charleroi SC,0.08
+125888,United States,1976-03-14,M,players-mls,1999|2005,Real Salt Lake City|San Jose Clash,0.05

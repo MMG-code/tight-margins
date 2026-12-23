@@ -1,0 +1,13 @@
+league,season_start,problem,manager_in_file,should_be
+PL,2013,wrong year,José Mourinho,Manuel Pellegrini only (already present)
+PL,2014,missing,,José Mourinho
+IT,1994,wrong,Fabio Capello,Marcello Lippi only (already present)
+IT,1998,wrong year,Sven-Göran Eriksson,Alberto Zaccheroni only (already present)
+IT,1999,wrong year,Fabio Capello,Sven-Göran Eriksson
+IT,2000,missing,,Fabio Capello
+IT,2003,wrong,Fabio Capello,Carlo Ancelotti only (already present)
+IT,2018,missing,,Massimiliano Allegri
+IT,2019,wrong,Antonio Conte,Maurizio Sarri only (already present)
+DE,2002,missing,,Ottmar Hitzfeld
+FR,2021,wrong year,Christophe Galtier,Mauricio Pochettino
+FR,2022,missing,,Christophe Galtier

@@ -17,19 +17,16 @@ Three AI collaborators work on this repo: **Claude**, **Muse**, and **Gamer**. G
 
 ### Muse
 
-- Visual craft, UX, and the printed matchday-programme aesthetic: `client/src/Art.tsx`, `Badge.tsx`, `theme.css`, component CSS
-- Data visuals: form graphs, sparklines, table movement, season timeline
-- Live pitch visuals
-- UI prototyping
+- Data pipeline: `scripts/build_*.py`, `client/src/data/*`
+- Data and imagery content, source records and licences per field
+- Quiz and daily answer checks, manager records, content packs
 
 ### Gamer
 
-- Data pipeline: `scripts/build_*.py`, `client/src/data/*`, taking over once Muse's non-overlapping lower-league enrichment lands
-- Balance sweeps across headless rigs: `scripts/*_rig.ts`
-- Live browser mobile/desktop QA on GitHub Pages
-- Copy and bug fixes
-- Licensing research
-- GitHub issue and PR coordination
+- Design and visual direction, UI and UX: `client/src/Art.tsx`, `Badge.tsx`, `theme.css`, component CSS
+- Placement of imagery, share images, crest and silhouette art
+- Live browser QA on phone and desktop, balance sweeps across `scripts/*_rig.ts`
+- Copy and bug fixes, licensing research
 
 ### Shared files
 

@@ -1,0 +1,376 @@
+detailed_group,game_pos,detailed,id,name,apps,goals,clubs
+D,M,Right-Back,15956,Jesús Navas,639,31,"['Man City', 'Sevilla']"
+M,F,Attacking Midfield,34601,Raúl García,607,111,"['Athletic Bilbao', 'Atlético Madrid', 'Osasuna']"
+M,F,Left Midfield,4063,Stewart Downing,585,47,"['Aston Villa', 'Blackburn Rovers', 'Liverpool']"
+F,M,Right Winger,25488,Antonio Candreva,499,85,"['AC Cesena', 'AS Livorno', 'Inter']"
+D,F,Right-Back,94655,Jordan Bowery,479,70,"['Aston Villa', 'Chesterfield', 'Crewe Alexandra']"
+M,F,Attacking Midfield,49693,Andreas Weimann,477,91,"['Aston Villa', 'Blackburn Rovers', 'Bristol City']"
+F,D,Right Winger,14085,Mark Wright,439,55,"['Bristol Rovers', 'Liverpool', 'Milton Keynes Dons']"
+M,F,Attacking Midfield,54235,Iker Muniain,434,56,['Athletic Bilbao']
+F,M,Right Winger,33639,Kevin Mirallas,410,85,"['AS Saint-Étienne', 'Everton', 'Fiorentina']"
+F,M,Right Winger,186186,Bobby De Cordova-Reid,403,63,"['Bristol City', 'Cardiff City', 'Fulham']"
+D,M,Centre-Back,54177,Mahmut Tekdemir,392,16,"['Basaksehir FK', 'Büyüksehir Belediyespor', 'Istanbul Büyüksehir Belediyespor']"
+F,M,Right Winger,3259,Damien Duff,391,54,"['Blackburn Rovers', 'Chelsea', 'Fulham']"
+F,M,Right Winger,46220,Pablo Hernández,390,61,"['Getafe', 'Leeds', 'Rayo Vallecano']"
+M,D,Defensive Midfield,39259,Makoto Hasebe,384,7,"['1.FC Nuremberg', 'Frankfurt', 'Wolfsburg']"
+D,M,Centre-Back,35047,Axel Witsel,380,42,"['Atlético Madrid', 'Dortmund', 'Girona']"
+F,M,Right Winger,74230,Pablo Sarabia,376,70,"['Getafe', 'PSG', 'Sevilla']"
+D,M,Right-Back,164759,Paweł Wszołek,371,48,"['Hellas Verona', 'Legia Warszawa', 'Polonia Warsaw']"
+D,M,Centre-Back,44017,Javi Martínez,365,30,"['Athletic Bilbao', 'Bayern Munich']"
+D,G,Centre-Back,23579,Thomas Sørensen,359,0,"['Aston Villa', 'Stoke City', 'Sunderland']"
+M,D,Central Midfield,110695,Ömer Ali Şahiner,356,35,"['Basaksehir FK', 'Konyaspor']"
+D,M,Left-Back,411,Levan Kobiashvili,351,32,"['Freiburg', 'Hertha Berlin', 'Schalke']"
+D,M,Centre-Back,60889,Gary Medel,348,10,"['Besiktas JK', 'Bologna FC 1909', 'Cardiff City']"
+F,M,Left Winger,175449,Moi Gómez,348,29,"['Getafe', 'Osasuna', 'SD Huesca']"
+F,M,Left Winger,7983,Cani,341,28,"['Deportivo', 'Villarreal', 'Zaragoza']"
+M,F,Attacking Midfield,46580,Andrej Kramaric,333,142,"['Hoffenheim', 'Leicester City']"
+D,M,Centre-Back,77710,Necip Uysal,331,4,['Besiktas JK']
+M,F,Left Midfield,5698,Cédric Barbosa,329,37,"['ESTAC Troyes', 'FC Metz', 'FC Évian Thonon Gaillard']"
+F,M,Right Winger,288225,Ludovic Blas,325,53,"['EA Guingamp', 'Nantes', 'Stade Rennais']"
+F,M,Centre-Forward,4429,Matthew Amoah,320,115,"['Dortmund', 'Fortuna Sittard', 'Heracles Almelo']"
+M,D,Left Midfield,158764,Stuart Dallas,312,32,"['Brentford', 'Leeds']"
+M,F,Attacking Midfield,56067,Pablo Piatti,310,48,"['Elche', 'Espanyol', 'UD Almería']"
+F,M,Left Winger,149729,João Mário,309,46,"['Athlitiki Enosi Konstantinoupoleos', 'Besiktas JK', 'Inter']"
+F,M,Right Winger,59866,Victor Moses,306,35,"['Chelsea', 'Crystal Palace', 'Fenerbahce']"
+F,M,Right Winger,111961,Suso,305,36,"['Genoa CFC', 'Liverpool', 'Milan']"
+M,F,Attacking Midfield,50655,Efecan Karaca,303,24,['Alanyaspor']
+F,M,Left Winger,99186,Alper Potuk,298,19,"['Caykur Rizespor', 'Eskisehirspor', 'Fenerbahce']"
+M,D,Right Midfield,70285,Jonathan Schmid,295,35,"['FC Augsburg', 'Freiburg', 'Hoffenheim']"
+F,M,Right Winger,34283,Lazaros Christodoulopoulos,291,44,"['AEK Athens', 'Aris Thessaloniki', 'Atromitos Athens']"
+M,D,Left Midfield,5793,Giovanni Pasquale,285,4,"['AC Siena', 'AS Livorno', 'Inter']"
+D,M,Right-Back,238809,Florent Hadërgjonaj,280,20,"['Alanyaspor', 'FC Ingolstadt 04', 'Huddersfield Town']"
+F,M,Right Winger,22165,Charles N'Zogbia,279,28,"['Aston Villa', 'Newcastle', 'Wigan Athletic']"
+F,M,Left Winger,159668,Sam Larsson,274,53,"['Antalyaspor', 'Fatih Karagümrük', 'Feyenoord Rotterdam']"
+D,F,Right-Back,307781,Lynden Gooch,271,23,"['Doncaster Rovers', 'Stoke City', 'Sunderland']"
+D,M,Centre-Back,308632,Callum Connolly,268,17,"['Blackpool', 'Fleetwood Town', 'Ipswich Town']"
+F,M,Right Winger,223725,Munir El Haddadi,267,47,"['Barcelona', 'CD Leganés', 'Deportivo Alavés']"
+F,M,Right Winger,72462,Luciano Narsingh,261,44,"['Feyenoord Rotterdam', 'Miedz Legnica', 'PSV Eindhoven']"
+M,D,Defensive Midfield,90959,Musa Çağıran,259,25,"['Alanyaspor', 'Bursaspor', 'Caykur Rizespor']"
+M,F,Attacking Midfield,72518,Jamie Walker,257,48,"['Bradford', 'Heart of Midlothian', 'Peterborough United']"
+M,F,Attacking Midfield,321247,Emiliano Buendía,257,40,"['Aston Villa', 'Getafe', 'Leverkusen']"
+D,M,Right-Back,143798,Pavel Kaderabek,256,14,['Hoffenheim']
+M,F,Attacking Midfield,126796,Adrien Regattin,255,18,"['Akhisarspor', 'FC Cincinnati', 'FC Toulouse']"
+F,M,Centre-Forward,20351,Sanharib Malki,253,85,"['Germinal Beerschot Antwerpen', 'KSC Lokeren (-2020)', 'KSV Roeselare (-2020)']"
+M,D,Defensive Midfield,37337,Mario Suárez,245,14,"['Atlético Madrid', 'Mallorca', 'Rayo Vallecano']"
+M,D,Defensive Midfield,42234,Håvard Nordtveit,244,10,"['1.FC Nuremberg', 'Gladbach', 'Hoffenheim']"
+F,M,Right Winger,272999,Miguel Almirón,242,35,"['Atlanta United', 'Newcastle']"
+D,M,Right-Back,132014,Mattias Johansson,242,16,"['AZ Alkmaar', 'Genclerbirligi Ankara', 'Legia Warszawa']"
+F,M,Centre-Forward,36500,Ola Toivonen,240,81,"['FC Toulouse', 'PSV Eindhoven', 'Stade Rennais']"
+F,M,Left Winger,138385,Peter Beagrie,237,24,"['Bradford City', 'Everton', 'Grimsby Town']"
+M,D,Left Midfield,74641,İsmail Köybaşı,235,9,"['Besiktas JK', 'Caykur Rizespor', 'Fenerbahce']"
+M,D,Defensive Midfield,225393,Alex Gogic,234,10,"['Hamilton Academical', 'Hibernian', 'St. Mirren']"
+D,M,Right-Back,186368,Valentino Lazaro,232,8,"['Gladbach', 'Hertha Berlin', 'Inter']"
+M,F,Attacking Midfield,372711,Amine Harit,230,22,"['Basaksehir FK', 'Marseille', 'Nantes']"
+F,M,Left Winger,400489,Eljif Elmas,226,21,"['Fenerbahce', 'Leipzig', 'Napoli']"
+F,M,Right Winger,406635,Phil Foden,225,68,['Man City']
+F,M,Right Winger,381950,Alexis Saelemaekers,225,21,"['Bologna FC 1909', 'Milan', 'RSC Anderlecht']"
+F,M,Right Winger,194641,Fábio Sturgeon,224,17,"['AO Xanthi', 'CD Feirense', 'CF Os Belenenses']"
+F,M,Left Winger,644401,Keane Lewis-Potter,224,34,"['Brentford', 'Hull', 'Hull City']"
+M,D,Defensive Midfield,2953,Paul Scharner,221,21,"['West Bromwich Albion', 'Wigan Athletic']"
+F,M,Right Winger,111376,Massimo Bruno,220,32,"['KV Kortrijk', 'RSC Anderlecht', 'Royal Charleroi SC']"
+M,F,Central Midfield,104904,Ruel Fox,220,36,"['Newcastle', 'Norwich City', 'Spurs']"
+D,M,Centre-Back,334804,Kenny Dougall,217,10,"['Barnsley', 'Blackpool', 'Sparta Rotterdam']"
+M,F,Attacking Midfield,317454,Diego Rossi,217,75,"['Columbus Crew', 'Fenerbahce', 'Los Angeles']"
+F,M,Right Winger,13122,Manuel José,216,25,"['Académica Coimbra', 'Boavista', 'FC Paços de Ferreira']"
+M,D,Right Midfield,119164,Ezequiel Schelotto,216,9,"['AC Cesena', 'Atalanta', 'Brighton']"
+M,F,Attacking Midfield,68033,Steven Zuber,206,31,"['AEK Athens', 'APS Atromitos Athinon', 'Frankfurt']"
+F,D,Centre-Forward,59558,Emilio Nsue,203,13,"['Birmingham City', 'Mallorca', 'Middlesbrough']"
+D,M,Centre-Back,392771,Ethan Ampadu,203,1,"['Exeter City', 'Leeds', 'Sheffield United']"
+F,M,Left Winger,9830,César Peixoto,201,24,"['CF Os Belenenses', 'FC Porto', 'Gil Vicente']"
+D,M,Centre-Back,73741,Souza,200,17,"['Basaksehir FK', 'Besiktas JK', 'FC Porto']"
+F,M,Right Winger,54933,Gilles Sunu,198,17,"['Angers SCO', 'Büyüksehir Belediye Erzurumspor', 'Derby County']"
+D,M,Centre-Back,287247,Krystian Bielik,197,8,"['Birmingham', 'Birmingham City', 'Charlton']"
+D,M,Centre-Back,8060,Carl Medjani,196,12,"['AC Ajaccio', 'FC Lorient', 'FC Metz']"
+M,D,Defensive Midfield,53669,Matthias Ostrzolek,196,1,"['FC Augsburg', 'Hamburg', 'Hannover 96']"
+F,M,Right Winger,412669,Francisco Trincão,194,46,"['Barcelona', 'SC Braga', 'Sporting CP']"
+F,D,Left Winger,252345,Ken Sema,191,14,"['Udinese Calcio', 'Watford']"
+F,M,Left Winger,80173,Frédéric Sammaritano,189,12,"['AC Ajaccio', 'AJ Auxerre', 'Dijon FCO']"
+F,M,Left Winger,326701,Bart Ramselaar,188,31,"['FC Utrecht', 'PSV Eindhoven']"
+F,M,Left Winger,168543,Levin Öztunali,188,12,"['1.FC Union Berlin', 'Leverkusen', 'Mainz']"
+M,D,Central Midfield,601883,Matheus Nunes,187,9,"['Man City', 'Sporting CP', 'Wolves']"
+D,M,Right-Back,10378,Nicky Summerbee,187,9,"['Bradford', 'Man City', 'Sunderland']"
+F,M,Right Winger,557149,Kang-in Lee,187,21,"['Mallorca', 'PSG', 'Valencia']"
+F,M,Right Winger,370846,Timothy Weah,186,16,"['Celtic', 'Juventus', 'Lille']"
+D,M,Centre-Back,57079,Jack Rodwell,185,11,"['Blackburn Rovers', 'Everton', 'Man City']"
+M,F,Attacking Midfield,344589,Jack Aitchison,185,18,"['Barnsley', 'Exeter City', 'Forest Green Rovers']"
+F,M,Right Winger,25175,Miguel Pedro,184,9,"['Académica Coimbra', 'CD Feirense', 'Vitória Setúbal']"
+M,D,Defensive Midfield,182894,Jean-Philippe Gbamin,183,4,"['FC Metz', 'Lens', 'Mainz']"
+F,M,Centre-Forward,41261,Habib Habibou,180,50,"['Gaziantepspor', 'Royal Charleroi SC', 'Stade Rennais']"
+F,M,Right Winger,607223,Rayan Cherki,179,18,"['Lyon', 'Man City']"
+D,M,Right-Back,293746,Ross McCrorie,178,10,"['Aberdeen', 'Bristol City', 'Portsmouth']"
+F,M,Centre-Forward,260166,Ui-jo Hwang,177,43,"['Alanyaspor', 'FC Girondins Bordeaux', 'Norwich City']"
+D,M,Right-Back,357967,Lasse Sörensen,177,8,"['Huddersfield', 'Lincoln City', 'Milton Keynes Dons']"
+D,M,Left-Back,268178,Arkadiusz Reca,175,10,"['FC Crotone', 'SPAL', 'Spezia Calcio']"
+M,F,Attacking Midfield,392085,Nicolò Zaniolo,174,22,"['Aston Villa', 'Atalanta', 'Roma']"
+M,D,Central Midfield,3307,Paul Warhurst,174,14,"['Barnet', 'Blackburn Rovers', 'Bolton Wanderers']"
+M,F,Right Midfield,51176,Marcel Risse,173,15,"['1.FC Köln', '1.FC Nuremberg', 'Mainz']"
+D,F,Right-Back,378139,Aitor Ruibal,172,9,"['CD Leganés', 'Real Betis']"
+D,M,Left-Back,3654,Ifeanyi Udeze,170,1,"['AO Kavala', 'PAOK Thessaloniki', 'West Bromwich Albion']"
+F,M,Right Winger,719456,Thibo Somers,170,24,"['Cercle Brugge', 'Royal Antwerp']"
+F,M,Centre-Forward,48670,Paul Hall,165,32,"['', 'Chesterfield', 'Tranmere Rovers']"
+M,F,Right Midfield,89591,Felix Klaus,165,15,"['Freiburg', 'Hannover 96', 'SpVgg Greuther Fürth']"
+F,M,Right Winger,17328,Paulo Sérgio,163,13,"['Académica Coimbra', 'CF Os Belenenses', 'Desportivo Aves (- 2020)']"
+F,D,Right Winger,72855,Diogo Viana,162,6,"['B SAD', 'CF Os Belenenses', 'Gil Vicente']"
+M,D,Left Midfield,459658,Andrea Cambiaso,161,8,"['Bologna FC 1909', 'Genoa CFC', 'Juventus']"
+F,M,Right Winger,490426,Krépin Diatta,156,22,"['Club Brugge KV', 'Monaco']"
+F,M,Centre-Forward,296978,Liam Cullen,155,29,"['Lincoln City', 'Swansea City']"
+M,F,Attacking Midfield,119557,Kenan Karaman,148,16,"['Besiktas JK', 'Fortuna Düsseldorf', 'Hannover 96']"
+M,F,Left Midfield,35631,Royston Drenthe,148,12,"['Everton', 'Feyenoord Rotterdam', 'Hércules']"
+M,F,Left Midfield,563694,Mickel Miller,145,12,"['Hamilton Academical', 'Huddersfield', 'Northampton Town']"
+F,M,Left Winger,381963,Mike Trésor,138,17,"['Burnley', 'KRC Genk', 'Willem II Tilburg']"
+M,D,Defensive Midfield,255688,Achilleas Poungouras,137,0,"['Omilos Filathlon Irakliou', 'PAE Veria', 'Panathinaikos']"
+F,M,Right Winger,564489,Kamal Sowah,136,11,"['Club Brugge KV', 'NAC Breda', 'Oud-Heverlee Leuven']"
+D,M,Right-Back,382553,Luke Bolton,136,7,"['Dundee United', 'Luton Town', 'Salford City']"
+M,F,Attacking Midfield,163683,Manuel Pucciarelli,136,16,"['Chievo Verona', 'FC Empoli']"
+F,M,Left Winger,168600,Ian Woan,134,17,"['Columbus Crew', 'Nottingham Forest']"
+M,D,Right Midfield,537602,João Mário,134,6,"['FC Porto', 'Juventus']"
+F,M,Right Winger,66112,Keko Gontán,131,5,"['Calcio Catania', 'Málaga', 'Real Valladolid']"
+M,F,Attacking Midfield,439914,John Yeboah,130,16,"['Raków Częstochowa', 'Slask Wroclaw', 'VVV-Venlo']"
+M,D,Defensive Midfield,160968,Benno Schmitz,130,1,"['1.FC Köln', 'Leipzig']"
+F,M,Right Winger,264206,Jake Mulraney,128,5,"['Atlanta United', 'Heart of Midlothian', 'Inverness Caledonian Thistle']"
+D,M,Right-Back,534700,Jamie Shackleton,127,2,"['Leeds', 'Millwall', 'Sheffield United']"
+M,F,Attacking Midfield,380416,Eric Ocansey,127,16,"['KAS Eupen', 'KV Kortrijk']"
+D,F,Right-Back,445517,Heri Tavares,125,15,"['Boavista', 'FC Famalicão', 'GD Estoril Praia']"
+D,F,Right-Back,281755,Iván Alejo,125,4,"['Cádiz', 'SD Eibar']"
+F,M,Left Winger,58949,Yevgen Konoplyanka,125,12,"['Cracovia', 'Schalke', 'Sevilla']"
+M,D,Attacking Midfield,258886,Demetri Mitchell,125,9,"['Blackpool', 'Exeter City', 'Heart of Midlothian']"
+F,M,Right Winger,421710,Patryk Szysz,125,26,"['Basaksehir FK', 'Zaglebie Lubin']"
+D,M,Centre-Back,75296,Radosav Petrovic,125,7,"['Blackburn Rovers', 'Genclerbirligi Ankara', 'Rio Ave']"
+M,D,Central Midfield,13396,Craig Armstrong,124,2,"['Bradford', 'Cheltenham Town', 'Nottingham Forest']"
+F,M,Left Winger,314366,Kyle Edwards,123,7,"['Exeter City', 'Ipswich', 'Oxford']"
+F,M,Left Winger,58112,Omar Ramos,120,1,"['CD Leganés', 'CD Tenerife', 'Real Valladolid']"
+D,M,Left-Back,43760,Kévin Constant,120,3,"['Chievo Verona', 'Genoa CFC', 'Milan']"
+D,M,Left-Back,357158,Rúben Vinagre,119,2,"['FC Famalicão', 'Hellas Verona', 'Legia Warszawa']"
+F,M,Left Winger,391470,Marcus Browne,119,21,"['AFC Wimbledon', 'Middlesbrough', 'Oxford']"
+D,M,Left-Back,361065,Mitchel Bakker,117,8,"['Atalanta', 'Leverkusen', 'Lille']"
+F,M,Left Winger,175169,Bernard,117,11,"['Everton', 'Panathinaikos']"
+F,D,Right Winger,184992,Juan Delgado,116,10,"['CD Tondela', 'FC Paços de Ferreira', 'Sheffield Wednesday']"
+M,F,Left Midfield,209019,Kenny Saief,116,10,"['FC Cincinnati', 'KAA Gent', 'Lechia Gdansk']"
+M,F,Attacking Midfield,148344,Lucas Andersen,115,11,"['Ajax Amsterdam', 'Queens Park Rangers', 'Willem II Tilburg']"
+M,D,Left Midfield,73786,Pablo Armero,111,3,"['Milan', 'Napoli', 'Udinese Calcio']"
+M,D,Defensive Midfield,3601,Igor Biscan,108,5,"['Liverpool', 'Panathinaikos']"
+F,M,Left Winger,15378,Andrey Arshavin,105,23,['Arsenal']
+F,M,Right Winger,35872,Änis Ben-Hatira,105,16,"['AE Larisa', 'Frankfurt', 'Gaziantepspor']"
+M,D,Defensive Midfield,415381,Mats Wieffer,105,9,"['Brighton', 'Feyenoord Rotterdam']"
+D,M,Right-Back,667121,Rodrigo Gomes,104,13,"['GD Estoril Praia', 'SC Braga', 'Wolves']"
+D,M,Left-Back,652426,Yusuf Özdemir,103,10,['Alanyaspor']
+M,D,Defensive Midfield,49734,Jan Kirchhoff,102,0,"['Bayern Munich', 'Mainz', 'Schalke']"
+D,M,Centre-Back,100303,Rajko Rotman,101,2,"['Akhisarspor', 'Basaksehir FK', 'Göztepe']"
+M,F,Attacking Midfield,323704,Malcom,99,21,"['Barcelona', 'FC Girondins Bordeaux']"
+F,M,Right Winger,314942,Bruno Lourenço,99,11,"['Avs Futebol', 'Boavista', 'Desportivo Aves (- 2020)']"
+F,M,Left Winger,402112,Morlaye Sylla,97,9,['FC Arouca']
+F,M,Centre-Forward,73912,Kanu,96,10,"['Cercle Brugge', 'KV Kortrijk', 'RSC Anderlecht']"
+F,D,Right Winger,379209,Deian Sorescu,95,15,"['Gaziantep FK', 'Raków Częstochowa']"
+M,D,Central Midfield,703720,Mithat Pala,94,2,['Caykur Rizespor']
+D,M,Centre-Back,541448,Oisin McEntee,92,6,"['Heart of Midlothian', 'Walsall']"
+M,F,Attacking Midfield,628366,Lucas Beltrán,92,12,"['Fiorentina', 'Valencia']"
+D,M,Right-Back,216872,Francesco Zampano,91,1,"['Delfino Pescara 1936', 'Frosinone Calcio', 'Udinese Calcio']"
+M,D,Defensive Midfield,734424,Luca Stephenson,90,8,"['Barrow', 'Dundee United']"
+D,M,Left-Back,193078,Zaine Francis-Angol,87,3,"['Accrington Stanley', 'Hartlepool United', 'Motherwell']"
+M,F,Left Midfield,667506,Cameron Congreve,85,7,"['Bromley', 'Dundee', 'Swansea City']"
+M,D,Defensive Midfield,154990,Renê Santos,84,2,['CS Marítimo']
+F,D,Right Winger,460379,Robbie D'Haese,83,3,['KV Oostende (-2024)']
+F,M,Left Winger,4256,Darren Eadie,81,7,"['Leicester City', 'Norwich City']"
+D,F,Left-Back,926952,Patrick Dorgu,79,9,"['Man Utd', 'US Lecce']"
+M,D,Central Midfield,118841,Tolga Ünlü,79,0,"['Akhisar Belediyespor', 'Altay SK', 'Büyüksehir Belediye Erzurumspor']"
+F,M,Left Winger,443855,Nick Bätzner,79,8,['KV Oostende (-2024)']
+F,M,Right Winger,475949,Benjamin Nygren,78,19,"['Celtic', 'SC Heerenveen']"
+F,M,Left Winger,17352,Carlitos,76,8,"['GD Estoril Praia', 'Hannover 96', 'SL Benfica']"
+F,M,Right Winger,53309,Jeffrén,74,8,"['Barcelona', 'KAS Eupen', 'Real Valladolid']"
+M,D,Right Midfield,657994,Aaron Rowe,74,4,"['Crewe Alexandra', 'Gillingham', 'Huddersfield Town']"
+F,M,Right Winger,721470,Patrik Wålemark,73,14,"['Feyenoord Rotterdam', 'Lech Poznan', 'SC Heerenveen']"
+F,M,Right Winger,621193,Kasey McAteer,73,8,"['AFC Wimbledon', 'Forest Green Rovers', 'Ipswich Town']"
+M,D,Left Midfield,139173,Achraf Lazaar,73,4,"['Benevento Calcio', 'US Palermo', 'Watford']"
+D,M,Centre-Back,522248,Jamie Lawrence,72,4,"['Bradford City', 'Leicester City']"
+D,M,Right-Back,59389,Mykola Morozyuk,72,0,['Caykur Rizespor']
+M,F,Attacking Midfield,32845,Moritz Stoppelkamp,71,4,"['Hannover 96', 'SC Paderborn 07']"
+M,F,Attacking Midfield,78950,Sonny Kittel,71,5,"['FC Ingolstadt 04', 'Frankfurt', 'Raków Częstochowa']"
+M,F,Attacking Midfield,340491,Joca,70,8,"['CD Tondela', 'Rio Ave', 'Volou Neos Podosferikos Syllogos']"
+M,F,Attacking Midfield,570421,Nico Melamed,69,2,['Espanyol']
+M,F,Attacking Midfield,429551,Olimpiu Moruțan,69,5,"['Aris Thessalonikis', 'Galatasaray', 'MKE Ankaragücü']"
+D,M,Centre-Back,645686,Lamare Bogarde,68,0,"['Aston Villa', 'Bristol Rovers']"
+M,D,Defensive Midfield,486051,Marco Kana,68,1,"['KV Kortrijk', 'RSC Anderlecht']"
+F,M,Right Winger,700106,Brajan Gruda,67,6,"['Brighton', 'Leipzig', 'Mainz']"
+M,F,Attacking Midfield,99508,Danny Verbeek,66,11,"['FC Utrecht', 'NAC Breda']"
+M,F,Attacking Midfield,54183,Maicosuel,66,6,"['Hoffenheim', 'Udinese Calcio']"
+D,M,Right-Back,183841,Petar Stojanović,65,1,"['FC Empoli', 'Legia Warszawa']"
+F,M,Right Winger,57924,Carlos Calvo,64,8,"['Skoda Xanthi', 'Xerez']"
+F,M,Left Winger,56607,Anco Jansen,64,8,"['De Graafschap Doetinchem', 'FC Emmen']"
+M,D,Defensive Midfield,481091,Silas Gnaka,63,0,['KAS Eupen']
+M,F,Attacking Midfield,422760,Mathis Suray,62,15,['Go Ahead Eagles']
+F,D,Right Winger,433257,Arvin Appiah,61,0,"['CD Nacional', 'Nottingham Forest', 'Rotherham United']"
+D,M,Left-Back,309393,Lennart Czyborra,61,3,"['Genoa CFC', 'Heracles Almelo', 'PEC Zwolle']"
+M,F,Attacking Midfield,166640,Cristian Ceballos,60,2,"['Charlton Athletic', 'FC Arouca', 'Sint-Truidense VV']"
+M,F,Attacking Midfield,739769,Ilan Kebbal,60,10,"['Paris', 'Stade Reims']"
+D,M,Centre-Back,56435,Roger,59,2,['FC Ingolstadt 04']
+M,D,Left Midfield,572675,Maxi Araújo,57,8,['Sporting CP']
+F,M,Right Winger,651205,Luquinha,57,4,['Portimonense SAD']
+F,M,Left Winger,581672,Samuel Iling-Junior,57,3,"['Juventus', 'Middlesbrough', 'Pisa Sporting Club']"
+M,D,Defensive Midfield,100507,Juan Carlos Paredes,56,0,['Watford']
+F,M,Left Winger,486814,Filip Krastev,56,8,"['Göztepe', 'PEC Zwolle']"
+M,D,Central Midfield,217169,Emre Nefiz,56,1,"['Alanyaspor', 'Gaziantepspor']"
+D,M,Right-Back,534706,Rahmetullah Berisbek,55,2,"['Genclerbirligi Ankara', 'Giresunspor']"
+D,M,Left-Back,434116,Alexander Prass,55,3,['Hoffenheim']
+F,D,Right Winger,383654,João Correia,54,3,['GD Chaves']
+M,D,Right Midfield,215089,Djavan Anderson,54,1,"['Lazio', 'Oxford', 'PEC Zwolle']"
+M,D,Central Midfield,3671,Lee Marshall,53,1,"['Leicester City', 'West Bromwich Albion']"
+M,D,Defensive Midfield,426648,Ibrahima Sory Sankhon,53,0,['Sint-Truidense VV']
+M,F,Attacking Midfield,327911,Felipe Pires,52,6,"['Moreirense', 'Volos NPS']"
+M,D,Central Midfield,275361,Karim Azamoum,51,3,['ESTAC Troyes']
+D,M,Centre-Back,249570,Dries Wouters,51,2,"['KRC Genk', 'KV Mechelen']"
+F,M,Right Winger,376306,Wellington Carvalho,50,7,['Portimonense SAD']
+M,F,Left Midfield,579928,Sebastian Nanasi,50,13,['RC Strasbourg Alsace']
+F,M,Left Winger,450790,Benny,50,5,"['FC Paços de Ferreira', 'Moreirense']"
+M,D,Defensive Midfield,14010,Neil Emblen,49,2,"['Crystal Palace', 'Walsall']"
+D,M,Left-Back,13523,Peter Kennedy,49,3,"['Peterborough United', 'Watford']"
+M,F,Attacking Midfield,742063,Pedrinho,47,5,['Konyaspor']
+D,F,Right-Back,159839,Zoran Kvrzic,46,1,['Kayserispor']
+F,D,Left Winger,538963,Ruben Roosken,46,1,['Heracles Almelo']
+F,M,Left Winger,293607,Bozhidar Kraev,46,9,"['FC Famalicão', 'Gil Vicente']"
+M,D,Right Midfield,895937,Marco Palestra,46,1,"['Atalanta', 'Cagliari Calcio']"
+F,M,Centre-Forward,481128,Martin Minchev,45,5,"['Caykur Rizespor', 'Cracovia']"
+M,D,Defensive Midfield,151505,Auremir,45,1,"['Büyüksehir Belediye Erzurumspor', 'Sivasspor']"
+F,D,Right Winger,991487,Abdoul Ouattara,45,3,['RC Strasbourg Alsace']
+D,M,Right-Back,335245,Marc Navarro,44,3,"['Arka Gdynia', 'Espanyol', 'Watford']"
+F,D,Left Winger,354725,David Milinkovic,43,7,"['Heart of Midlothian', 'Hull City', 'Vancouver Whitecaps']"
+M,D,Defensive Midfield,187601,Fabian Sporkslede,41,0,"['NAC Breda', 'RKC Waalwijk']"
+M,D,Right Midfield,550549,Tomás Tavares,41,0,"['Avs Futebol', 'SC Farense', 'SL Benfica']"
+D,M,Left-Back,824937,Ryan Jones,41,6,['Sheffield Wednesday']
+M,F,Right Midfield,167444,Luca Paganini,41,4,['Frosinone Calcio']
+F,M,Centre-Forward,343337,Fiete Arp,41,4,"['Hamburg', 'Holstein Kiel']"
+M,F,Central Midfield,581106,Kristian Arnstad,41,1,['RSC Anderlecht']
+M,F,Attacking Midfield,167791,Stefano Beltrame,40,1,['CS Marítimo']
+F,M,Right Winger,250490,Christian Fassnacht,40,6,['Norwich City']
+D,M,Centre-Back,424330,Jeremy van Mullem,39,0,['Sparta Rotterdam']
+M,F,Attacking Midfield,429249,Connor Shields,39,2,['Motherwell']
+F,M,Left Winger,388220,Sayfallah Ltaief,39,2,"['Sparta Rotterdam', 'Twente Enschede']"
+D,M,Right-Back,542697,Rasmus Carstensen,38,2,"['1.FC Köln', 'Lech Poznan']"
+M,D,Left Midfield,197743,Filippo Costa,38,0,"['Chievo Verona', 'SPAL', 'SPAL 2013']"
+F,M,Left Winger,574949,Richard,38,2,"['B SAD', 'CD Tondela']"
+F,M,Right Winger,661207,Oscar Bobb,37,1,"['Fulham', 'Man City']"
+F,D,Right Winger,342240,Thijmen Goppel,36,0,['ADO Den Haag']
+M,F,Attacking Midfield,337036,Florent Muslija,36,2,"['Freiburg', 'Hannover 96']"
+D,M,Right-Back,40456,Sandro Sirigu,36,2,['SV Darmstadt 98']
+D,M,Left-Back,324111,Teun Bijleveld,35,0,['Heracles Almelo']
+F,M,Centre-Forward,45464,Sercan Sararer,35,1,"['SpVgg Greuther Fürth', 'Stuttgart']"
+F,M,Left Winger,98502,Liban Abdi,34,4,"['Académica Coimbra', 'Caykur Rizespor', 'SC Olhanense']"
+M,F,Attacking Midfield,671737,David van der Werff,34,3,['FC Groningen']
+M,F,Attacking Midfield,243779,Adriano Castanheira,34,1,['FC Paços de Ferreira']
+D,M,Right-Back,289898,Özer Özdemir,33,1,"['Denizlispor', 'Yeni Malatyaspor']"
+D,M,Right-Back,487180,Nabil Touaizi,33,1,['FC Alverca']
+M,F,Attacking Midfield,460654,Mehdi Zerkane,33,1,['FC Girondins Bordeaux']
+F,D,Right Winger,664809,Isak Dybvik Määttä,33,0,['FC Groningen']
+F,M,Second Striker,66515,Alex Teixeira,33,5,"['Besiktas JK', 'Panserraikos Serres']"
+F,M,Centre-Forward,527279,Emilio Kehrer,33,2,"['Cercle Brugge', 'Willem II Tilburg']"
+M,F,Attacking Midfield,483974,Leon Dajaku,32,4,['Sunderland']
+M,F,Attacking Midfield,542884,Alex Gilbert,32,1,"['Charlton', 'Middlesbrough', 'Swindon Town']"
+M,D,Central Midfield,538072,Ibrahim Karamoko,31,1,['Standard Liège']
+F,M,Left Winger,654415,Alan Virginius,31,1,"['Clermont Foot 63', 'Lille']"
+F,M,Right Winger,668179,Carlos Álvarez,30,3,['Levante']
+F,M,Left Winger,712127,İbrahim Kaya,30,6,['Alanyaspor']
+F,M,Left Winger,593824,Patrick Brouwer,30,7,['SC Telstar']
+F,M,Right Winger,543302,Jeppe Erenbjerg,30,10,['Zulte Waregem']
+F,M,Left Winger,714460,Ryan Duncan,29,1,['Aberdeen']
+M,F,Attacking Midfield,908982,Barış Kalaycı,29,1,['Fatih Karagümrük']
+D,M,Centre-Back,55512,Wilson Kamavuaka,29,3,"['1.FC Nuremberg', 'KV Mechelen', 'SV Darmstadt 98']"
+D,M,Left-Back,64385,José Manuel Catalá,29,1,['Villarreal']
+F,M,Right Winger,1053933,Ruan,28,1,['Alanyaspor']
+F,M,Right Winger,8730,Manu Lanzarote,28,1,"['Asteras Tripolis', 'Espanyol']"
+F,M,Centre-Forward,15044,Mattias Jonson,28,0,['Norwich City']
+M,F,Attacking Midfield,448257,Ogechika Heil,28,1,['Go Ahead Eagles']
+M,F,Central Midfield,903666,Ethan Mbappé,28,3,['Lille']
+M,F,Attacking Midfield,280239,Seung-woo Lee,27,3,"['Hellas Verona', 'Sint-Truidense VV']"
+D,F,Left-Back,314886,Tiago Dias,27,1,['Casa Pia AC']
+M,D,Central Midfield,1124880,Andreas Verstraeten,26,0,['Royal Antwerp']
+M,D,Central Midfield,649672,Nicolás Capaldo,26,1,['Hamburg']
+F,M,Right Winger,294221,Callumn Morrison,25,1,['Heart of Midlothian']
+D,F,Left-Back,572519,Ar'jany Martha,25,0,"['Ajax Amsterdam', 'Beerschot VA']"
+M,D,Right Midfield,883865,Rafik Messali,25,0,['FC Toulouse']
+M,F,Attacking Midfield,668606,Yuito Suzuki,25,4,['Freiburg']
+D,M,Centre-Back,354697,Tachi,23,0,['Deportivo Alavés']
+F,M,Right Winger,588989,Jhon Arias,23,1,['Wolves']
+F,M,Left Winger,675754,Yusuke Matsuo,23,0,['KVC Westerlo']
+M,D,Defensive Midfield,807648,Abdoulaye Sylla,22,0,['RFC Seraing']
+M,F,Attacking Midfield,739315,Nicolás Fernández Mercau,22,0,"['Elche', 'New York City']"
+F,M,Right Winger,700078,Joel Mvuka,22,0,['FC Lorient']
+M,F,Attacking Midfield,1124661,Kaito Matsuzawa,22,2,['Sint-Truidense VV']
+D,M,Right-Back,883433,Marvin Kaleta,21,0,['Motherwell']
+D,F,Right-Back,590690,Víctor García,21,2,['Levante']
+D,M,Right-Back,335003,Jean Manuel Mbom,21,0,['Werder Bremen']
+D,M,Right-Back,210202,James Horsfield,21,0,"['NAC Breda', 'Scunthorpe United']"
+F,D,Left Winger,258624,Euller,21,1,['GD Chaves']
+F,D,Right Winger,290768,Kevin Yamga,21,1,['Desportivo Aves (- 2020)']
+D,F,Right-Back,671799,Rui Modesto,20,0,['Udinese Calcio']
+F,M,Right Winger,593286,Owen Maës,20,0,['RAAL La Louvière']
+D,M,Left-Back,93571,Florian Hartherz,20,0,"['SC Paderborn 07', 'Werder Bremen']"
+M,D,Left Midfield,730484,Aaron Zehnter,20,2,['Wolfsburg']
+M,F,Attacking Midfield,288499,Ewandro Costa,20,1,"['GD Estoril Praia', 'Udinese Calcio']"
+M,F,Left Midfield,592474,Stuart McKinstry,20,4,['Motherwell']
+M,F,Attacking Midfield,1082993,Findlay Curtis,19,2,['Rangers']
+F,D,Centre-Forward,255614,Samir,19,0,['Watford']
+F,M,Right Winger,158057,Ager Aketxe,19,1,"['Athletic Bilbao', 'Toronto']"
+F,M,Left Winger,405393,Soichiro Kozuki,19,2,"['Górnik Zabrze', 'Schalke']"
+D,M,Right-Back,188501,Thibaut Vion,18,2,['FC Metz']
+F,M,Centre-Forward,252712,Martin Chrien,18,1,['CD Santa Clara']
+F,M,Left Winger,775399,Berna,18,0,['Boavista']
+M,F,Central Midfield,110755,Karim Tarfi,17,2,['De Graafschap Doetinchem']
+F,M,Left Winger,579298,Adam Kaied,16,1,['NAC Breda']
+M,F,Attacking Midfield,1135545,Miguel Nogueira,16,1,['Vitória Guimarães SC']
+D,F,Right-Back,1124136,Ángel Pérez,16,1,['Deportivo Alavés']
+D,M,Centre-Back,476915,Melayro Bogarde,16,0,"['FC Groningen', 'Hoffenheim']"
+F,M,Right Winger,469136,Yan Sasse,16,1,['Caykur Rizespor']
+M,D,Right Midfield,1006923,Adil Lechkar,16,0,['SC Telstar']
+M,F,Central Midfield,223570,Mark Patterson,16,1,['Bolton Wanderers']
+M,F,Attacking Midfield,406614,Oliver Batista Meier,15,1,['SC Heerenveen']
+F,M,Right Winger,657817,Benicio Baker-Boaitey,15,0,"['Brighton', 'Port Vale']"
+D,M,Right-Back,719685,Finn Yeats,15,2,['Falkirk']
+M,F,Attacking Midfield,398030,Giuseppe Caso,14,0,['Frosinone Calcio']
+F,D,Right Winger,1119881,Enzo Koffi,14,0,['Le Havre AC']
+M,F,Left Midfield,120834,Markus Mendler,13,0,['1.FC Nuremberg']
+F,D,Left Winger,617021,Ben Old,13,0,['AS Saint-Étienne']
+M,F,Left Midfield,667251,Hugo Bolin,13,1,['Gladbach']
+M,F,Attacking Midfield,131561,Thomas Pledl,12,0,"['Fortuna Düsseldorf', 'SpVgg Greuther Fürth']"
+M,F,Attacking Midfield,99510,Isael,12,3,['CD Nacional']
+M,F,Left Midfield,451282,Tamás Kiss,11,1,['SC Cambuur Leeuwarden']
+M,F,Attacking Midfield,269503,Sander Svendsen,11,0,['Konyaspor']
+D,M,Centre-Back,238865,Eddy Israfilov,11,0,"['Granada', 'SD Eibar']"
+M,F,Right Midfield,332323,Isaac Buckley-Ricketts,11,0,['Oxford']
+M,F,Attacking Midfield,117476,Levent Aycicek,11,1,['Werder Bremen']
+M,F,Attacking Midfield,804708,Brandon Dominguès,11,1,['ESTAC Troyes']
+M,F,Central Midfield,175836,Miguel Cifuentes,11,0,['Elche']
+F,M,Right Winger,15132,Jacob Sørensen,10,0,['Norwich City']
+M,F,Attacking Midfield,743597,Matheus França,10,0,['Crystal Palace']
+D,M,Centre-Back,96193,Grégory Lazitch,9,0,['Royal Charleroi SC']
+D,M,Left-Back,818880,Tommaso Corazza,9,0,['Bologna FC 1909']
+M,F,Attacking Midfield,1093482,Nicolas Pays,9,0,['Montpellier HSC']
+M,F,Central Midfield,592360,Safa Kinali,9,0,['Trabzonspor']
+M,F,Attacking Midfield,138292,Boris Tashchy,9,0,['Stuttgart']
+D,M,Centre-Back,278323,Alexander Fuchs,9,1,['1.FC Nuremberg']
+F,M,Second Striker,612880,Lucas Ribeiro Costa,8,0,['Royal Charleroi SC']
+F,M,Left Winger,1159759,Adam Nhaili,8,0,['Sint-Truidense VV']
+M,F,Attacking Midfield,736034,Isaías Delpupo,8,0,['Sint-Truidense VV']
+M,F,Attacking Midfield,499956,Mathieu De Smet,8,1,['Zulte Waregem']
+M,D,Central Midfield,119032,Axel Borgmann,7,0,['VVV-Venlo']
+M,F,Attacking Midfield,395674,Adrien Lebeau,7,0,['Stade Brestois 29']
+D,M,Right-Back,334006,Anthony Ribelin,7,0,['Montpellier HSC']
+M,F,Attacking Midfield,574193,Bambasé Conté,7,0,['Hoffenheim']
+M,D,Right Midfield,297731,Enrico Bearzotti,6,0,['Hellas Verona']
+D,M,Centre-Back,751989,Alouis Diriken,6,0,['Sint-Truidense VV']
+M,F,Attacking Midfield,24475,Yaniv Katan,6,0,['West Ham']
+M,D,Defensive Midfield,557012,Trova Boni,6,0,['B SAD']
+M,F,Attacking Midfield,315852,Mirko Antonucci,6,1,['Vitória Setúbal']
+M,D,Central Midfield,308356,Michaël Maria,6,1,['Twente Enschede']
+F,M,Right Winger,180137,Jonathan Ring,6,0,['Genclerbirligi Ankara']
+M,F,Attacking Midfield,119120,Robert Leipertz,6,0,['FC Ingolstadt 04']
+M,F,Attacking Midfield,1187629,Max Dowman,6,1,['Arsenal']
+F,M,Left Winger,257740,Carlos de Pena,6,0,['Middlesbrough']
+D,M,Centre-Back,330635,Felix Götze,6,1,['FC Augsburg']
+M,F,Attacking Midfield,453597,Vincent Marcel,6,0,['Nice']
+D,M,Centre-Back,8978,Mbulelo Mabizela,6,1,['Spurs']
+M,F,Right Midfield,536460,Andrea Ghezzi,5,0,['Brescia Calcio (- 2025)']
+F,M,Left Winger,485591,Mohamed Taabouni,5,0,['Feyenoord Rotterdam']
+M,F,Central Midfield,203470,Zana Allée,5,0,['Stade Rennais']
+F,M,Left Winger,16168,Sam Shilton,5,0,['Coventry City']
+M,F,Right Midfield,56803,Mattia Mustacchio,5,0,['UC Sampdoria']
+F,D,Left Winger,745075,David Preu,5,0,['1.FC Union Berlin']
+F,M,Left Winger,806496,Yadaly Diaby,5,0,['Clermont Foot 63']

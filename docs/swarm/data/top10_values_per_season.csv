@@ -1,0 +1,341 @@
+season,id,name,club,league,value_m,kind
+1992,149,Bruno Labbadia,Bayern Munich,DE,2.5,est
+1992,759,Bernd Hobsch,Werder Bremen,DE,2.34,est
+1992,217,Mehmet Scholl,Bayern Munich,DE,2.21,est
+1992,7938,Hristo Stoichkov,Barcelona,ES,1.67,est
+1992,3363,Hakan Sükür,Galatasaray,TR,1.63,est
+1992,15272,Maurizio Ganz,Atalanta,IT,1.55,est
+1992,7722,Juan Carlos Unzué,Sevilla,ES,1.53,est
+1992,3289,Fabien Barthez,Marseille,FR,1.43,est
+1992,3571,Alen Boksic,Marseille,FR,1.34,est
+1992,101119,Franck Sauzée,Marseille,FR,1.26,est
+1993,7938,Hristo Stoichkov,Barcelona,ES,3.9,est
+1993,759,Bernd Hobsch,Werder Bremen,DE,3.41,est
+1993,217,Mehmet Scholl,Bayern Munich,DE,3.39,est
+1993,149,Bruno Labbadia,Bayern Munich,DE,3.12,est
+1993,3363,Hakan Sükür,Galatasaray,TR,2.97,est
+1993,3177,Gianfranco Zola,AC Parma,IT,2.81,est
+1993,1407,Davor Suker,Sevilla,ES,2.77,est
+1993,7722,Juan Carlos Unzué,Sevilla,ES,2.35,est
+1993,6407,Luca Bucci,AC Parma,IT,1.9,est
+1993,15272,Maurizio Ganz,Atalanta,IT,1.85,est
+1994,3177,Gianfranco Zola,AC Parma,IT,5.77,est
+1994,759,Bernd Hobsch,Werder Bremen,DE,4.75,est
+1994,1407,Davor Suker,Sevilla,ES,4.32,est
+1994,3363,Hakan Sükür,Galatasaray,TR,3.89,est
+1994,7938,Hristo Stoichkov,Barcelona,ES,3.67,est
+1994,2,Mario Basler,Werder Bremen,DE,3.58,est
+1994,217,Mehmet Scholl,Bayern Munich,DE,3.53,est
+1994,7722,Juan Carlos Unzué,Sevilla,ES,3.14,est
+1994,149,Bruno Labbadia,1.FC Köln,DE,3.09,est
+1994,6407,Luca Bucci,AC Parma,IT,3.02,est
+1995,3177,Gianfranco Zola,AC Parma,IT,5.15,est
+1995,217,Mehmet Scholl,Bayern Munich,DE,4.53,est
+1995,2,Mario Basler,Werder Bremen,DE,4.4,est
+1995,1407,Davor Suker,Sevilla,ES,4.34,est
+1995,759,Bernd Hobsch,Werder Bremen,DE,4.26,est
+1995,3363,Hakan Sükür,Galatasaray,TR,4.01,est
+1995,pl89,Alan Shearer,Blackburn Rovers,PL,3.87,est
+1995,pl342,Eric Cantona,Man Utd,PL,3.8,est
+1995,9487,Shota Arveladze,Trabzonspor,TR,3.64,est
+1995,149,Bruno Labbadia,Werder Bremen,DE,3.39,est
+1996,3363,Hakan Sükür,Galatasaray,TR,7.33,est
+1996,1407,Davor Suker,Real Madrid,ES,6.64,est
+1996,pl89,Alan Shearer,Newcastle,PL,6.03,est
+1996,2,Mario Basler,Bayern Munich,DE,4.86,est
+1996,4,Youri Djorkaeff,Inter,IT,4.7,est
+1996,pl342,Eric Cantona,Man Utd,PL,4.45,est
+1996,79572,David Zitelli,RC Strasbourg Alsace,FR,4.28,est
+1996,7349,Raúl,Real Madrid,ES,4.22,est
+1996,7938,Hristo Stoichkov,Barcelona,ES,4.17,est
+1996,217,Mehmet Scholl,Bayern Munich,DE,4.1,est
+1997,3363,Hakan Sükür,Galatasaray,TR,8.27,est
+1997,1407,Davor Suker,Real Madrid,ES,6.55,est
+1997,4,Youri Djorkaeff,Inter,IT,5.44,est
+1997,217,Mehmet Scholl,Bayern Munich,DE,5.06,est
+1997,2,Mario Basler,Bayern Munich,DE,4.97,est
+1997,3406,Ryan Giggs,Man Utd,PL,4.94,est
+1997,4289,Alessandro Del Piero,Juventus,IT,4.87,est
+1997,3140,Ronaldo,Inter,IT,4.69,est
+1997,3111,Zinédine Zidane,Juventus,IT,4.68,est
+1997,pl725,Andrew Cole,Man Utd,PL,4.58,est
+1998,3446,Luís Figo,Barcelona,ES,8.16,est
+1998,3140,Ronaldo,Inter,IT,6.95,est
+1998,3363,Hakan Sükür,Galatasaray,TR,6.88,est
+1998,7349,Raúl,Real Madrid,ES,6.71,est
+1998,1407,Davor Suker,Real Madrid,ES,6.48,est
+1998,4289,Alessandro Del Piero,Juventus,IT,5.88,est
+1998,3406,Ryan Giggs,Man Utd,PL,5.82,est
+1998,3111,Zinédine Zidane,Juventus,IT,5.51,est
+1998,7518,Roberto Carlos,Real Madrid,ES,5.49,est
+1998,2,Mario Basler,Bayern Munich,DE,5.32,est
+1999,3446,Luís Figo,Barcelona,ES,9,est
+1999,3406,Ryan Giggs,Man Utd,PL,8.26,est
+1999,7349,Raúl,Real Madrid,ES,7.81,est
+1999,3140,Ronaldo,Inter,IT,7.56,est
+1999,5958,Francesco Totti,Roma,IT,7.23,est
+1999,4289,Alessandro Del Piero,Juventus,IT,7.01,est
+1999,pl725,Andrew Cole,Man Utd,PL,7.01,est
+1999,3139,David Beckham,Man Utd,PL,6.95,est
+1999,3363,Hakan Sükür,Galatasaray,TR,6.51,est
+1999,7518,Roberto Carlos,Real Madrid,ES,6.46,est
+2000,3446,Luís Figo,Real Madrid,ES,11.35,est
+2000,7349,Raúl,Real Madrid,ES,9.79,est
+2000,3139,David Beckham,Man Utd,PL,9.77,est
+2000,3406,Ryan Giggs,Man Utd,PL,9.66,est
+2000,7518,Roberto Carlos,Real Madrid,ES,8.59,est
+2000,4289,Alessandro Del Piero,Juventus,IT,8.56,est
+2000,3111,Zinédine Zidane,Juventus,IT,8.39,est
+2000,5958,Francesco Totti,Roma,IT,8.35,est
+2000,3396,Roy Keane,Man Utd,PL,8.13,est
+2000,3207,Thierry Henry,Arsenal,PL,7.33,est
+2001,3139,David Beckham,Man Utd,PL,11.73,est
+2001,3406,Ryan Giggs,Man Utd,PL,11.73,est
+2001,3446,Luís Figo,Real Madrid,ES,11.16,est
+2001,7349,Raúl,Real Madrid,ES,10.9,est
+2001,3140,Ronaldo,Inter,IT,10.88,est
+2001,3207,Thierry Henry,Arsenal,PL,10.74,est
+2001,4289,Alessandro Del Piero,Juventus,IT,10.61,est
+2001,3185,Robert Pirès,Arsenal,PL,10.15,est
+2001,3111,Zinédine Zidane,Real Madrid,ES,9.78,est
+2001,5958,Francesco Totti,Roma,IT,9.3,est
+2002,3207,Thierry Henry,Arsenal,PL,15.92,est
+2002,3140,Ronaldo,Real Madrid,ES,14,est
+2002,7349,Raúl,Real Madrid,ES,13.79,est
+2002,4289,Alessandro Del Piero,Juventus,IT,13.55,est
+2002,3406,Ryan Giggs,Man Utd,PL,13.22,est
+2002,3139,David Beckham,Man Utd,PL,13.05,est
+2002,3446,Luís Figo,Real Madrid,ES,12.73,est
+2002,3111,Zinédine Zidane,Real Madrid,ES,11.85,est
+2002,5958,Francesco Totti,Roma,IT,10.98,est
+2002,3185,Robert Pirès,Arsenal,PL,10.94,est
+2003,3207,Thierry Henry,Arsenal,PL,19.23,est
+2003,3140,Ronaldo,Real Madrid,ES,16.48,est
+2003,3139,David Beckham,Real Madrid,ES,13.45,est
+2003,3406,Ryan Giggs,Man Utd,PL,13.43,est
+2003,4289,Alessandro Del Piero,Juventus,IT,13.38,est
+2003,5958,Francesco Totti,Roma,IT,13.37,est
+2003,7349,Raúl,Real Madrid,ES,13,est
+2003,3994,Roy Makaay,Bayern Munich,DE,12.24,est
+2003,3446,Luís Figo,Real Madrid,ES,12.11,est
+2003,3111,Zinédine Zidane,Real Madrid,ES,11.98,est
+2004,3140,Ronaldo,Real Madrid,ES,38.25,real
+2004,3207,Thierry Henry,Arsenal,PL,38.25,real
+2004,3139,David Beckham,Real Madrid,ES,34,real
+2004,3373,Ronaldinho,Barcelona,ES,32.3,real
+2004,3332,Wayne Rooney,Everton,PL,31.45,real
+2004,5958,Francesco Totti,Roma,IT,29.75,real
+2004,7717,José Antonio Reyes,Arsenal,PL,29.75,real
+2004,3183,Patrick Vieira,Arsenal,PL,29.75,real
+2004,4171,Alessandro Nesta,Milan,IT,28.05,real
+2004,3924,Didier Drogba,Chelsea,PL,25.5,real
+2005,3373,Ronaldinho,Barcelona,ES,42.5,real
+2005,3207,Thierry Henry,Arsenal,PL,38.25,real
+2005,3522,Andriy Shevchenko,Milan,IT,32.3,real
+2005,5588,Michael Essien,Chelsea,PL,32.3,real
+2005,3332,Wayne Rooney,Man Utd,PL,30.6,real
+2005,5876,Adriano,Inter,IT,29.75,real
+2005,4171,Alessandro Nesta,Milan,IT,29.75,real
+2005,5958,Francesco Totti,Roma,IT,29.75,real
+2005,5023,Gianluigi Buffon,Juventus,IT,29.75,real
+2005,3183,Patrick Vieira,Juventus,IT,29.75,real
+2006,3373,Ronaldinho,Barcelona,ES,59.5,real
+2006,3522,Andriy Shevchenko,Chelsea,PL,43.35,real
+2006,3207,Thierry Henry,Arsenal,PL,42.5,real
+2006,3163,Frank Lampard,Chelsea,PL,32.73,real
+2006,5958,Francesco Totti,Roma,IT,31.45,real
+2006,4257,Samuel Eto'o,Barcelona,ES,30.6,real
+2006,3332,Wayne Rooney,Man Utd,PL,30.6,real
+2006,3366,Kaká,Milan,IT,29.75,real
+2006,63,Michael Ballack,Chelsea,PL,29.75,real
+2006,3109,Steven Gerrard,Liverpool,PL,28.9,real
+2007,3373,Ronaldinho,Barcelona,ES,59.5,real
+2007,3366,Kaká,Milan,IT,42.08,real
+2007,3207,Thierry Henry,Barcelona,ES,38.25,real
+2007,5958,Francesco Totti,Roma,IT,34,real
+2007,28003,Lionel Messi,Barcelona,ES,34,real
+2007,3407,Ruud van Nistelrooy,Real Madrid,ES,34,real
+2007,3163,Frank Lampard,Chelsea,PL,33.79,real
+2007,3522,Andriy Shevchenko,Chelsea,PL,33.15,real
+2007,3924,Didier Drogba,Chelsea,PL,32.73,real
+2007,3109,Steven Gerrard,Liverpool,PL,32.73,real
+2008,8198,Cristiano Ronaldo,Man Utd,PL,51,real
+2008,3366,Kaká,Milan,IT,46.75,real
+2008,28003,Lionel Messi,Barcelona,ES,46.75,real
+2008,3109,Steven Gerrard,Liverpool,PL,38.25,real
+2008,3455,Zlatan Ibrahimovic,Inter,IT,38.25,real
+2008,3924,Didier Drogba,Chelsea,PL,34,real
+2008,7767,Fernando Torres,Liverpool,PL,34,real
+2008,4257,Samuel Eto'o,Barcelona,ES,34,real
+2008,3332,Wayne Rooney,Man Utd,PL,34,real
+2008,8806,Cesc Fàbregas,Arsenal,PL,32.3,real
+2009,8198,Cristiano Ronaldo,Real Madrid,ES,59.5,real
+2009,28003,Lionel Messi,Barcelona,ES,59.5,real
+2009,3366,Kaká,Real Madrid,ES,51,real
+2009,7600,Andrés Iniesta,Barcelona,ES,42.5,real
+2009,3109,Steven Gerrard,Liverpool,PL,42.5,real
+2009,7607,Xavi,Barcelona,ES,42.5,real
+2009,7980,David Villa,Valencia,ES,38.25,real
+2009,7767,Fernando Torres,Liverpool,PL,38.25,real
+2009,3163,Frank Lampard,Chelsea,PL,38.25,real
+2009,3455,Zlatan Ibrahimovic,Barcelona,ES,38.25,real
+2010,28003,Lionel Messi,Barcelona,ES,85,real
+2010,8198,Cristiano Ronaldo,Real Madrid,ES,76.5,real
+2010,7600,Andrés Iniesta,Barcelona,ES,51,real
+2010,8806,Cesc Fàbregas,Arsenal,PL,46.75,real
+2010,3332,Wayne Rooney,Man Utd,PL,46.75,real
+2010,7980,David Villa,Barcelona,ES,42.5,real
+2010,7767,Fernando Torres,Chelsea,PL,42.5,real
+2010,7607,Xavi,Barcelona,ES,42.5,real
+2010,22068,Franck Ribéry,Bayern Munich,DE,38.25,real
+2010,3163,Frank Lampard,Chelsea,PL,38.25,real
+2011,28003,Lionel Messi,Barcelona,ES,85,real
+2011,8198,Cristiano Ronaldo,Real Madrid,ES,76.5,real
+2011,7600,Andrés Iniesta,Barcelona,ES,55.25,real
+2011,8806,Cesc Fàbregas,Barcelona,ES,45.9,real
+2011,3332,Wayne Rooney,Man Utd,PL,45.9,real
+2011,7980,David Villa,Barcelona,ES,38.25,real
+2011,7607,Xavi,Barcelona,ES,38.25,real
+2011,7767,Fernando Torres,Chelsea,PL,35.7,real
+2011,4360,Arjen Robben,Bayern Munich,DE,34,real
+2011,4276,Carlos Tevez,Man City,PL,34,real
+2012,28003,Lionel Messi,Barcelona,ES,102,real
+2012,8198,Cristiano Ronaldo,Real Madrid,ES,85,real
+2012,7600,Andrés Iniesta,Barcelona,ES,59.5,real
+2012,3332,Wayne Rooney,Man Utd,PL,55.25,real
+2012,8806,Cesc Fàbregas,Barcelona,ES,46.75,real
+2012,26399,Sergio Agüero,Man City,PL,43.35,real
+2012,35518,David Silva,Man City,PL,42.5,real
+2012,39152,Radamel Falcao,Atlético Madrid,ES,42.5,real
+2012,4380,Robin van Persie,Man Utd,PL,40.38,real
+2012,22068,Franck Ribéry,Bayern Munich,DE,35.7,real
+2013,28003,Lionel Messi,Barcelona,ES,102,real
+2013,8198,Cristiano Ronaldo,Real Madrid,ES,85,real
+2013,7600,Andrés Iniesta,Barcelona,ES,55.25,real
+2013,39381,Gareth Bale,Real Madrid,ES,55.25,real
+2013,48280,Edinson Cavani,PSG,FR,51,real
+2013,39152,Radamel Falcao,Monaco,FR,51,real
+2013,68290,Neymar,Barcelona,ES,42.5,real
+2013,3332,Wayne Rooney,Man Utd,PL,42.5,real
+2013,8806,Cesc Fàbregas,Barcelona,ES,38.25,real
+2013,44068,Juan Mata,Man Utd,PL,38.25,real
+2014,28003,Lionel Messi,Barcelona,ES,102,real
+2014,8198,Cristiano Ronaldo,Real Madrid,ES,85,real
+2014,39381,Gareth Bale,Real Madrid,ES,68,real
+2014,68290,Neymar,Barcelona,ES,59.5,real
+2014,88103,James Rodríguez,Real Madrid,ES,51,real
+2014,44352,Luis Suárez,Barcelona,ES,51,real
+2014,48280,Edinson Cavani,PSG,FR,48.45,real
+2014,27992,Luka Modric,Real Madrid,ES,46.75,real
+2014,39152,Radamel Falcao,Man Utd,PL,46.75,real
+2014,35207,Marco Reus,Dortmund,DE,42.5,real
+2015,8198,Cristiano Ronaldo,Real Madrid,ES,102,real
+2015,28003,Lionel Messi,Barcelona,ES,102,real
+2015,39381,Gareth Bale,Real Madrid,ES,68,real
+2015,88103,James Rodríguez,Real Madrid,ES,68,real
+2015,44352,Luis Suárez,Barcelona,ES,68,real
+2015,68290,Neymar,Barcelona,ES,68,real
+2015,50202,Eden Hazard,Chelsea,PL,59.5,real
+2015,26399,Sergio Agüero,Man City,PL,51,real
+2015,40433,Alexis Sánchez,Arsenal,PL,46.75,real
+2015,122153,Paul Pogba,Juventus,IT,46.75,real
+2016,28003,Lionel Messi,Barcelona,ES,102,real
+2016,8198,Cristiano Ronaldo,Real Madrid,ES,93.5,real
+2016,68290,Neymar,Barcelona,ES,85,real
+2016,39381,Gareth Bale,Real Madrid,ES,76.5,real
+2016,44352,Luis Suárez,Barcelona,ES,76.5,real
+2016,125781,Antoine Griezmann,Atlético Madrid,ES,68,real
+2016,38253,Robert Lewandowski,Bayern Munich,DE,63.75,real
+2016,58358,Thomas Müller,Bayern Munich,DE,63.75,real
+2016,88103,James Rodríguez,Real Madrid,ES,59.5,real
+2016,122153,Paul Pogba,Man Utd,PL,59.5,real
+2017,28003,Lionel Messi,Barcelona,ES,102,real
+2017,8198,Cristiano Ronaldo,Real Madrid,ES,85,real
+2017,68290,Neymar,PSG,FR,85,real
+2017,44352,Luis Suárez,Barcelona,ES,76.5,real
+2017,125781,Antoine Griezmann,Atlético Madrid,ES,68,real
+2017,39381,Gareth Bale,Real Madrid,ES,68,real
+2017,38253,Robert Lewandowski,Bayern Munich,DE,68,real
+2017,50202,Eden Hazard,Chelsea,PL,63.75,real
+2017,39153,Gonzalo Higuaín,Juventus,IT,63.75,real
+2017,122153,Paul Pogba,Man Utd,PL,63.75,real
+2018,28003,Lionel Messi,Barcelona,ES,153,real
+2018,68290,Neymar,PSG,FR,153,real
+2018,132098,Harry Kane,Spurs,PL,127.5,real
+2018,88755,Kevin De Bruyne,Man City,PL,127.5,real
+2018,342229,Kylian Mbappé,PSG,FR,127.5,real
+2018,148455,Mohamed Salah,Liverpool,PL,127.5,real
+2018,125781,Antoine Griezmann,Atlético Madrid,ES,102,real
+2018,50202,Eden Hazard,Chelsea,PL,102,real
+2018,80444,Philippe Coutinho,Barcelona,ES,102,real
+2018,206050,Paulo Dybala,Juventus,IT,93.5,real
+2019,342229,Kylian Mbappé,PSG,FR,170,real
+2019,68290,Neymar,PSG,FR,153,real
+2019,50202,Eden Hazard,Real Madrid,ES,127.5,real
+2019,132098,Harry Kane,Spurs,PL,127.5,real
+2019,28003,Lionel Messi,Barcelona,ES,127.5,real
+2019,148455,Mohamed Salah,Liverpool,PL,127.5,real
+2019,134425,Raheem Sterling,Man City,PL,119,real
+2019,125781,Antoine Griezmann,Barcelona,ES,110.5,real
+2019,88755,Kevin De Bruyne,Man City,PL,110.5,real
+2019,200512,Sadio Mané,Liverpool,PL,102,real
+2020,342229,Kylian Mbappé,PSG,FR,153,real
+2020,68290,Neymar,PSG,FR,108.8,real
+2020,134425,Raheem Sterling,Man City,PL,108.8,real
+2020,132098,Harry Kane,Spurs,PL,102,real
+2020,88755,Kevin De Bruyne,Man City,PL,102,real
+2020,148455,Mohamed Salah,Liverpool,PL,102,real
+2020,200512,Sadio Mané,Liverpool,PL,102,real
+2020,401173,Jadon Sancho,Dortmund,DE,99.45,real
+2020,28003,Lionel Messi,Barcelona,ES,95.2,real
+2020,314353,Trent Alexander-Arnold,Liverpool,PL,93.5,real
+2021,342229,Kylian Mbappé,PSG,FR,136,real
+2021,418560,Erling Haaland,Dortmund,DE,110.5,real
+2021,132098,Harry Kane,Spurs,PL,102,real
+2021,401173,Jadon Sancho,Man Utd,PL,85,real
+2021,88755,Kevin De Bruyne,Man City,PL,85,real
+2021,148455,Mohamed Salah,Liverpool,PL,85,real
+2021,68290,Neymar,PSG,FR,85,real
+2021,96341,Romelu Lukaku,Chelsea,PL,85,real
+2021,240306,Bruno Fernandes,Man Utd,PL,76.5,real
+2021,326330,Frenkie de Jong,Barcelona,ES,76.5,real
+2022,342229,Kylian Mbappé,PSG,FR,136,real
+2022,418560,Erling Haaland,Man City,PL,127.5,real
+2022,371998,Vinicius Junior,Real Madrid,ES,85,real
+2022,132098,Harry Kane,Spurs,PL,76.5,real
+2022,148455,Mohamed Salah,Liverpool,PL,76.5,real
+2022,406635,Phil Foden,Man City,PL,76.5,real
+2022,240306,Bruno Fernandes,Man Utd,PL,72.25,real
+2022,357498,Dušan Vlahović,Juventus,IT,72.25,real
+2022,88755,Kevin De Bruyne,Man City,PL,72.25,real
+2022,241641,Bernardo Silva,Man City,PL,68,real
+2023,418560,Erling Haaland,Man City,PL,153,real
+2023,342229,Kylian Mbappé,PSG,FR,153,real
+2023,371998,Vinicius Junior,Real Madrid,ES,127.5,real
+2023,433177,Bukayo Saka,Arsenal,PL,102,real
+2023,581678,Jude Bellingham,Real Madrid,ES,102,real
+2023,401923,Victor Osimhen,Napoli,IT,102,real
+2023,580195,Jamal Musiala,Bayern Munich,DE,93.5,real
+2023,406635,Phil Foden,Man City,PL,93.5,real
+2023,369081,Federico Valverde,Real Madrid,ES,85,real
+2023,683840,Pedri,Barcelona,ES,85,real
+2024,418560,Erling Haaland,Man City,PL,153,real
+2024,581678,Jude Bellingham,Real Madrid,ES,153,real
+2024,342229,Kylian Mbappé,Real Madrid,ES,153,real
+2024,371998,Vinicius Junior,Real Madrid,ES,153,real
+2024,406635,Phil Foden,Man City,PL,127.5,real
+2024,433177,Bukayo Saka,Arsenal,PL,119,real
+2024,598577,Florian Wirtz,Leverkusen,DE,110.5,real
+2024,580195,Jamal Musiala,Bayern Munich,DE,110.5,real
+2024,357662,Declan Rice,Arsenal,PL,102,real
+2024,369081,Federico Valverde,Real Madrid,ES,102,real
+2025,937958,Lamine Yamal,Barcelona,ES,170,real
+2025,418560,Erling Haaland,Man City,PL,153,real
+2025,581678,Jude Bellingham,Real Madrid,ES,153,real
+2025,342229,Kylian Mbappé,Real Madrid,ES,153,real
+2025,371998,Vinicius Junior,Real Madrid,ES,144.5,real
+2025,433177,Bukayo Saka,Arsenal,PL,127.5,real
+2025,598577,Florian Wirtz,Liverpool,PL,119,real
+2025,580195,Jamal Musiala,Bayern Munich,DE,119,real
+2025,683840,Pedri,Barcelona,ES,119,real
+2025,369081,Federico Valverde,Real Madrid,ES,110.5,real
