@@ -83,12 +83,45 @@
     2025
    ],
    "status": "built"
+  },
+  "newcastle-united": {
+   "club": "Newcastle United",
+   "file": "newcastle-united-supplement.json",
+   "playerSeasons": 789,
+   "uniquePlayers": 255,
+   "inGamePoolPlayers": 252,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  },
+  "aston-villa": {
+   "club": "Aston Villa",
+   "file": "aston-villa-supplement.json",
+   "playerSeasons": 811,
+   "uniquePlayers": 284,
+   "inGamePoolPlayers": 277,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
+  },
+  "everton": {
+   "club": "Everton",
+   "file": "everton-supplement.json",
+   "playerSeasons": 822,
+   "uniquePlayers": 261,
+   "inGamePoolPlayers": 256,
+   "seasons": [
+    1995,
+    2025
+   ],
+   "status": "built"
   }
  },
  "queue": [
-  "newcastle-united",
-  "aston-villa",
-  "everton",
   "west-ham-united",
   "leicester-city",
   "southampton",

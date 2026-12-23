@@ -48,11 +48,59 @@ CLUBS = {
     "chelsea": ("Chelsea", "Chelsea", "631"),
     "manchester-city": ("Manchester City", "Man City", "281"),
     "tottenham-hotspur": ("Tottenham Hotspur", "Spurs", "148"),
+    "newcastle-united": ("Newcastle United", "Newcastle", "762"),
+    "aston-villa": ("Aston Villa", "Aston Villa", "405"),
+    "everton": ("Everton", "Everton", "29"),
 }
 # Ranked queue after this batch (biggest PL clubs first, then English
 # ever-presents); see docs/TEAM-PACKS.md. Add a CLUBS entry to build one.
-QUEUE = ["newcastle-united", "aston-villa", "everton", "west-ham-united",
-         "leicester-city", "southampton", "crystal-palace", "fulham"]
+QUEUE = ["west-ham-united", "leicester-city", "southampton",
+         "crystal-palace", "fulham"]
+# Extra meta notes for this batch. Pool values stay primary; gaps labelled.
+CLUB_NOTES = {
+    "newcastle-united": [
+        "Championship seasons 2009/10 and 2016/17 are in the pool as CH"
+        " and in salimt as GB2; league apps only.",
+        "Pre-2004 assists, minutes, cards and clean sheets have no"
+        " licence-clean source yet. Pool rows keep whatever the existing"
+        " datasets already carry; remaining nulls stay null, never"
+        " invented. Wikipedia / Quiz FC pl-history (CC BY-SA) used only"
+        " as an apps/goals cross-check, not as drop-in data.",
+        "1995/96 spot check: Les Ferdinand 37 apps / 25 goals (pool;"
+        " Wikipedia season table agrees). Early squads stay thin where"
+        " salimt pre-2004 is a notable-player subset (1995/96 18,"
+        " 1996/97 19); missing fringe names labelled, not invented.",
+    ],
+    "aston-villa": [
+        "Championship seasons 2016/17, 2017/18 and 2018/19 are in the"
+        " pool as CH and in salimt as GB2; league apps only.",
+        "Pre-2004 assists, minutes, cards and clean sheets have no"
+        " licence-clean source yet. Pool rows keep whatever the existing"
+        " datasets already carry; remaining nulls stay null, never"
+        " invented. Wikipedia / Quiz FC pl-history (CC BY-SA) used only"
+        " as an apps/goals cross-check, not as drop-in data.",
+        "1995/96 spot check: Dwight Yorke 17 goals (pool and Wikipedia"
+        " agree). Apps split: pool carries 35; Wikipedia 1995-96"
+        " appearances table lists 36 league starts. Pool wins,"
+        " discrepancy noted. 1995/96 squad is 19 after salimt fringe"
+        " adds; remaining wiki-only fringe labelled, not invented.",
+    ],
+    "everton": [
+        "Premier League ever-present in this pack window: every season"
+        " 1995/96-2025/26 is PL.",
+        "Pre-2004 assists, minutes, cards and clean sheets have no"
+        " licence-clean source yet. Pool rows keep whatever the existing"
+        " datasets already carry; remaining nulls stay null, never"
+        " invented. Wikipedia / Quiz FC pl-history (CC BY-SA) used only"
+        " as an apps/goals cross-check, not as drop-in data.",
+        "1995/96 Andrey Kanchelskis (pool spelling; also written Andrei):"
+        " 32 apps. Goals split: 16 in most published sources (Wikipedia"
+        " 1995-96 Everton season page top scorer, Everton encyclopedias),"
+        " 15 in others (Wikipedia career table, archived Premier League"
+        " player page, salimt). The pool carries 15; pool wins,"
+        " discrepancy noted, not silently resolved.",
+    ],
+}
 
 
 def load_pool():
@@ -284,7 +332,8 @@ def build_club(slug, display, pool_name, team_id, players, subpos,
             " overwriting (same artefact documented for Leeds).",
             "salimt pre-2004 GB1 rows are a notable-player subset and"
             " sometimes partial; used only to add missing players / fill"
-            " null fields, never to overwrite existing rows."],
+            " null fields, never to overwrite existing rows."]
+        + CLUB_NOTES.get(slug, []),
         "coverageBySeason": coverage}
     return {"meta": meta, "bySeason": by_season, "players": supp}
 
