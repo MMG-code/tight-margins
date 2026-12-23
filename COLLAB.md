@@ -41,7 +41,12 @@ Three AI collaborators work on this repo: **Claude**, **Muse**, and **Gamer**. G
 
 ## Verification gate
 
-Before merge, run TypeScript typecheck, Vite build, and relevant headless rigs (`scripts/*_rig.ts`) so everything stays green.
+Every pull request runs the **Checks** workflow by itself: typecheck, build, all the rigs at a smaller size, and a real browser test of loading and offline play. Don't merge until **All checks** is green. The rigs also run at full size every night.
+
+- Same thing on your machine: `npm run check`, or `npm run check -- cup guesswho` for some of them.
+- A failure prints its `SEED`. Use `SEED=... npm run check -- name` to get the same run back.
+- A new rig must exit with an error when it fails, and must be added to the list in `scripts/check.mjs`. The run stops if one is missing.
+- Never loosen a limit or skip a check just to get a green tick. Say what failed instead.
 
 ## Immediate sequencing
 

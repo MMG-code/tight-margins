@@ -137,3 +137,4 @@ bad += run(2020, "Brighton", 4);
 bad += run(2005, "Hartlepool United", 3);
 bad += run(2015, "Celtic", 3);
 console.log(bad ? `RIG: ${bad} issues` : "RIG: clean");
+if (bad) process.exitCode = 1;

@@ -60,4 +60,5 @@ function check(s: C.CupState, tag: string) {
   if (dw.team.map((x) => x.id).join() !== dw2.team.map((x) => x.id).join()) note("wide determinism failed");
   console.log(`${n} cups each: greedy win% wide ${(wins.wide / n * 100).toFixed(0)} vs core ${(wins.core / n * 100).toFixed(0)}; wide teams holding an extra-league card ${(withExtra / n * 100).toFixed(0)}%`);
   console.log(issues.length ? `ISSUES:\n${issues.join("\n")}` : "issues: none");
+  if (issues.length) process.exitCode = 1;
 })();

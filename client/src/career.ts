@@ -545,7 +545,10 @@ function makeFixtures(teams: string[]): Fixture[][] {
 }
 
 let squadCache: { career: Career; map: Map<string, MPlayer[]> } | null = null;
-export function invalidateSquads(): void { squadCache = null; }
+/** Club powers already worked out, only while aiTransfers is running. Nothing
+ *  they depend on changes in there except squads, which clear this too. */
+let powerMemo: Map<string, number> | null = null;
+export function invalidateSquads(): void { squadCache = null; powerMemo?.clear(); }
 export const squadOf = (c: Career, club: string): MPlayer[] => {
   if (!squadCache || squadCache.career !== c) {
     const map = new Map<string, MPlayer[]>();
@@ -1230,6 +1233,13 @@ function playerPower(c: Career, p: MPlayer): number {
   return clubPower(c, p.club);
 }
 function clubPower(c: Career, clubName: string): number {
+  const known = powerMemo?.get(clubName);
+  if (known !== undefined) return known;
+  const power = workOutPower(c, clubName);
+  powerMemo?.set(clubName, power);
+  return power;
+}
+function workOutPower(c: Career, clubName: string): number {
   const club = c.clubs[clubName];
   if (!club || club.league === "OUT") return marketPower(clubName);
   const table = tableOf(c, club.league);
@@ -1299,6 +1309,11 @@ function sellerAllows(c: Career, p: MPlayer, buyerName: string, fee: number): bo
   const unhappy = !!(p.listed || p.wantaway) && !(age < 33 && (p.rating >= 70 || sellPower >= 5.2));
   const ageing = age >= 32;
   const have = posCount(c, seller.name, p.pos);
+  // A big name can be a division or two down, so check the drop itself: a
+  // settled good player in his prime does not leave a top league for it.
+  const from = leagueRank(playerLeague(c, p));
+  if (from >= 4.4 && from - leagueRank(buyLeague) >= 1 && p.rating >= 70 && age >= 22 && age <= 31
+    && !p.listed && !p.wantaway) return false;
   if (p.pos === "G" && have <= POS_MIN.G && !p.listed) return false;
   if (starter && have <= POS_MIN[p.pos] && !unhappy) return false;
   const legend = p.rating >= 80 && age <= 32 && sellPower >= 4.6 && starter;
@@ -1601,6 +1616,10 @@ function releaseSurplusKeepers(c: Career): void {
 }
 
 function aiTransfers(c: Career, label: string): void {
+  powerMemo = new Map();
+  try { runAiTransfers(c, label); } finally { powerMemo = null; }
+}
+function runAiTransfers(c: Career, label: string): void {
   invalidateSquads();
   releaseSurplusKeepers(c);
   const deals: string[] = [];

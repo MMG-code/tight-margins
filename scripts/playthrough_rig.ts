@@ -269,9 +269,11 @@ for (const name of TRACKED) {
     `(p10 ${pct(t.rating, 0.1).toFixed(0)}, p90 ${pct(t.rating, 0.9).toFixed(0)}), ` +
     `value avg £${avg(t.value).toFixed(1)}m, apps avg ${avg(t.apps).toFixed(0)}, clubs: ${topClubs}`);
 }
-const nurture = gerrardExperiment("nurture", 24);
-const ruin = gerrardExperiment("ruin", 24);
-console.log(`\nGerrard experiment (Liverpool 2000, 3 seasons, 24 runs each):`);
+const TRIES = Math.min(24, Math.ceil(RUNS / 8));
+const nurture = gerrardExperiment("nurture", TRIES);
+const ruin = gerrardExperiment("ruin", TRIES);
+console.log(`\nGerrard experiment (Liverpool 2000, 3 seasons, ${TRIES} runs each):`);
 console.log(`  nurture: rating ${avg(nurture.map((x) => x.rating)).toFixed(1)}, value £${avg(nurture.map((x) => x.value)).toFixed(1)}m, apps ${avg(nurture.map((x) => x.apps)).toFixed(0)}, morale ${avg(nurture.map((x) => x.morale)).toFixed(0)}`);
 console.log(`  ruin:    rating ${avg(ruin.map((x) => x.rating)).toFixed(1)}, value £${avg(ruin.map((x) => x.value)).toFixed(1)}m, apps ${avg(ruin.map((x) => x.apps)).toFixed(0)}, morale ${avg(ruin.map((x) => x.morale)).toFixed(0)}`);
 console.log(issues.length ? `PLAYTHROUGH: ${issues.length} issues` : "PLAYTHROUGH: clean");
+if (issues.length) process.exitCode = 1;

@@ -69,4 +69,5 @@ const rnd = () => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return z / 4
   console.log("min cards per position, one league, 1990-95 only:", one);
   console.log("cards on drafted teams by league:", JSON.stringify(leagueCounts));
   console.log(issues.length ? `ISSUES:\n${issues.join("\n")}` : "issues: none");
+  if (issues.length) process.exitCode = 1;
 })();
