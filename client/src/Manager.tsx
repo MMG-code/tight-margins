@@ -8,6 +8,7 @@ import { ClubBadge, ClubTag } from "./Badge";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { ClubFacts, LeagueBadge } from "./Crest";
 import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
+import { SoundToggle } from "./SoundToggle";
 import { CupsTab } from "./Cups";
 import { awardMany } from "./achievementStore";
 import { evaluateCareer } from "./careerAchievements";
@@ -114,9 +115,12 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
               <ClubFacts club={career.userClub} />
             </div>
           </div>
-          <button type="button" className="btn-hard btn-ghost shrink-0 px-3 py-2 text-sm" onClick={props.onBack}>
-            Exit to Tight Margins
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" className="btn-hard btn-ghost px-3 py-2 text-sm" onClick={props.onBack}>
+              Exit to Tight Margins
+            </button>
+            <SoundToggle />
+          </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[

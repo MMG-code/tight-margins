@@ -125,6 +125,36 @@ for (let n = 0; n < N; n++) {
   ok(lm.events.filter((e) => e.kind === "info").length === 3, "15 step mood lines");
 }
 
+// The commentator has a fitting line for every goal, chance, tackle, booking and injury.
+{
+  const { lineFor, callFor } = await import("../client/src/commentary");
+  const n = { card: 0, tackle: 0, chance: 0, goal: 0 }, heard = new Set<string>(), GAMES = 60;
+  for (let g = 0; g < GAMES; g++) {
+    const c = M.newCareer("Rig Manager", "Aston Villa", 2024);
+    M.startLiveMatch(c);
+    const lm = c.liveMatch!;
+    M.advanceLiveMatch(c, 89);
+    const names = lm.events.filter((e) => e.kind === "card").map((e) => e.text.replace(/^\d+' /, ""));
+    ok(new Set(names).size === names.length, "a player was booked twice and stayed on");
+    for (const e of lm.events) {
+      if (e.kind in n) n[e.kind as keyof typeof n]++;
+      const l = lineFor(e);
+      if (e.kind !== "info" && e.kind !== "sub") ok(!!l, `no line for: ${e.text}`);
+      if (l) heard.add(l);
+      if (l === "save") ok(/save|keeper/i.test(e.text), `"What a save" for: ${e.text}`);
+      if (l === "goal" || l === "corner") ok(e.kind === "goal" && e.side === "user", `goal shout for: ${e.text}`);
+    }
+  }
+  for (const l of ["goal", "concede", "save", "wide", "over", "miss", "block", "tackle", "yellow", "half"]) ok(heard.has(l), `${l} never came up in ${GAMES} matches`);
+  ok(n.card / GAMES > 1.5 && n.card / GAMES < 5, `${(n.card / GAMES).toFixed(1)} bookings a match`);
+  ok(n.tackle / GAMES > 1.5 && n.tackle / GAMES < 5, `${(n.tackle / GAMES).toFixed(1)} big tackles a match`);
+  console.log(`per match: ${Object.entries(n).map(([k, v]) => `${(v / GAMES).toFixed(1)} ${k}`).join(", ")}`);
+  const ev = (kind: string, side: string, text = "") => ({ minute: 1, kind, side, text }) as never;
+  ok(callFor([ev("goal", "user"), ev("tackle", "opp"), ev("card", "opp")]) === "goal", "a tackle was called instead of the goal");
+  ok(callFor([ev("goal", "user"), ev("goal", "opp")]) === "concede", "the latest goal was not the one called");
+  ok(callFor([]) === null, "a line for nothing");
+}
+
 console.log(`${checks} checks, ${issues.length ? issues.length + " issues" : "0 issues"}`);
 for (const i of issues) console.log(" -", i);
 process.exit(issues.length ? 1 : 0);

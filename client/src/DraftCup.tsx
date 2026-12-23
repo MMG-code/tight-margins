@@ -10,7 +10,8 @@ import {
   leaguesOf, reroll, roundName, seedFromString, startingRerolls, usesExtraLeagues, userGoals, userMatches, userOpponent,
   type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team, decodeCup, encodeCup } from "./draftcup";
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
-import { play } from "./sound";
+import { holdMusic, play, readyLines, say } from "./sound";
+import { SoundToggle } from "./SoundToggle";
 import { ART } from "./art";
 import { cupBeat } from "./beats";
 import "./draftcup.css";
@@ -279,6 +280,7 @@ export function TopBar(props: { title: string; onBack: () => void; right?: React
       <button type="button" className="chip dc-iconbtn" onClick={props.onBack} aria-label={props.back ?? "Back"}>&lsaquo; {props.back ?? "Back"}</button>
       <h1 className="headline">{props.title}</h1>
       {props.right}
+      <SoundToggle />
     </div>
   );
 }
@@ -757,10 +759,17 @@ export function MatchCore(props: { teams: Record<string, Team>; res: MatchResult
   useEffect(() => {
     const l = log[idx];
     if (!l || skippedRef.current) return;
-    if (l.goal !== undefined) play("goal");
-    else if (idx === 0 || l.text.startsWith("Half-time") || l.text.startsWith("Full time") || l.text.startsWith("Level after")) play("whistle");
+    if (l.goal !== undefined) {
+      const mine = !meId || (l.goal === 0 ? res.home : res.away) === meId;
+      play(mine ? "goal" : "concede"); say(mine ? "goal" : "concede", 0.15);
+    } else if (idx === 0) { play("kickoff"); say("kickoff", 0.9); }
+    else if (l.text.startsWith("Half-time")) { play("whistle"); say("half", 0.6); }
+    else if (l.text.startsWith("Still level")) { play("whistle"); say("pens", 0.5); }
+    else if (l.text.startsWith("Full time") || l.text.startsWith("Level after")) play("whistle");
   }, [idx, log]);
-  useEffect(() => { if (done) play(youWon ? "win" : "lose"); }, [done, youWon]);
+  const isFinal = props.title.trim().toLowerCase() === "final";
+  useEffect(() => { if (done) { play(youWon ? "win" : "lose"); say(youWon ? (isFinal ? "champions" : "win") : "lose", 0.5); } }, [done, youWon, isFinal]);
+  useEffect(() => { readyLines(["kickoff", "goal", "concede", "half", "pens", "win", "lose", "champions"]); return holdMusic(); }, []);
   const score = useMemo(() => {
     const s: [number, number] = [0, 0];
     for (let i = 0; i <= idx && i <= last; i++) if (log[i]!.goal !== undefined) s[log[i]!.goal!]++;

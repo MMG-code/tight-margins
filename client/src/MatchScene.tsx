@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as M from "./career";
 import { ClubBadge, clubStyle } from "./Badge";
 import { LeagueBadge } from "./Crest";
-import { crowdEnabled, play, setCrowd, setCrowdEnabled, startCrowd, stopCrowd } from "./sound";
+import { commentaryEnabled, crowdEnabled, holdMusic, play, readyLines, say, setCommentaryEnabled, setCrowd, setCrowdEnabled, startCrowd, stopCrowd } from "./sound";
+import { MATCH_LINES, callFor } from "./commentary";
 import { ART } from "./art";
 import type { Career, LiveEvent, LiveMatch, Mentality, MPlayer, Pos, Pressing } from "./career";
 import { START, ballAt, balanceOf, hashStr, nextPlay, place, rng, shapeOf, shotTarget } from "./matchmotion";
@@ -57,6 +58,16 @@ function CrowdSwitch() {
   );
 }
 
+function VoiceSwitch() {
+  const [on, setOn] = useState(commentaryEnabled());
+  return (
+    <button type="button" className="ms-crowdsw" aria-pressed={on} aria-label={on ? "Turn commentary off" : "Turn commentary on"}
+      onClick={() => { const n = !on; setOn(n); setCommentaryEnabled(n); }}>
+      Commentary {on ? "on" : "off"}
+    </button>
+  );
+}
+
 /* ---------- stadium scene ---------- */
 
 export interface SceneEv { key: number; kind: "goal" | "roar"; side: "home" | "away" | "all"; user?: boolean; scorer?: string }
@@ -83,6 +94,7 @@ export function StadiumScene(props: {
       <div className="ms-strip">
         <span>Att <b>{fmtNum(props.attendance)}</b></span>
         <CrowdSwitch />
+        <VoiceSwitch />
         <span className="ms-vol" aria-label={`Crowd ${volLabel(props.volume)}`}>
           <span>Crowd</span>
           <span className="ms-vol-bar"><span className="ms-vol-fill" style={{ transform: `scaleX(${props.volume / 100})` }} /></span>
@@ -153,7 +165,7 @@ export function ScoreBoard(props: { lm: LiveMatch; league: M.LeagueId; week: num
 
 /* ---------- event icons + feed ---------- */
 
-type IconKind = LiveEvent["kind"] | "card";
+type IconKind = LiveEvent["kind"];
 function EventIcon(props: { kind: IconKind; size?: number }) {
   const s = props.size ?? 18;
   const common = { width: s, height: s, viewBox: "0 0 20 20", "aria-hidden": true } as const;
@@ -171,6 +183,9 @@ function EventIcon(props: { kind: IconKind; size?: number }) {
     case "sub": return (
       <svg {...common}><path d="M3 7h11l-3-3.5M17 13H6l3 3.5" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         </svg>);
+    case "tackle": return (
+      <svg {...common}><path d="M10 2l6.5 2.4v4.8c0 4-2.7 7-6.5 8.8-3.8-1.8-6.5-4.8-6.5-8.8V4.4z" fill="none" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M6.8 9.8l2.3 2.3 4.2-4.4" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>);
     case "card": return (
       <svg {...common}><rect x="5" y="2" width="10" height="16" rx="1.5" fill="#f2b705" stroke={INK} strokeWidth="1.5" /></svg>);
     default: return (
@@ -187,7 +202,7 @@ const stripMin = (t: string) => t.replace(/^\d+'\s*/, "");
 export function EventPin(props: { e: LiveEvent }) {
   const { e } = props;
   const title = e.kind === "goal" ? (e.side === "user" ? "Goal for you" : "Goal against") : e.kind === "chance" ? (e.side === "user" ? "Chance" : "They threaten")
-    : e.kind === "injury" ? "Injury" : e.kind === "sub" ? "Substitution" : "Latest";
+    : e.kind === "injury" ? "Injury" : e.kind === "sub" ? "Substitution" : e.kind === "card" ? "Yellow card" : e.kind === "tackle" ? "Great tackle" : "Latest";
   return (
     <div className="ms-pin ticker-in" style={{ background: evBg(e) }} aria-live="polite">
       <span className="ms-ico" style={{ width: 40, height: 40, background: "var(--surface2)" }}><EventIcon kind={iconKind(e)} size={26} /></span>
@@ -559,7 +574,7 @@ function Dock(props: {
           <>
             <button type="button" disabled={busy} aria-pressed={props.auto}
               className={`btn-hard ${props.auto ? "btn-navy" : "btn-kickoff"} ms-dbtn play`}
-              onClick={() => { if (props.auto) props.setAuto(false); else { if (lm.minute === 0) play("kickoff"); props.setAuto(true); } }}>
+              onClick={() => { if (props.auto) props.setAuto(false); else { props.setAuto(true); } }}>
               {props.auto ? Ico.pause : Ico.play}<span>{label1}</span>
             </button>
             <button type="button" disabled={busy || props.auto} aria-label="Next minute" className="btn-hard btn-ghost ms-dbtn" onClick={() => props.go(1)}>
@@ -615,7 +630,16 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
 
   // Crowd murmur under the match. It follows the noise level and is silenced by the mute switch.
   const bedVol = lm ? (crowdVolume(lm) - (lm.minute - lastGoalMinute(lm) >= 30 && lm.minute > 0 ? 12 : 0)) : 0;
-  useEffect(() => { startCrowd(0.3); return () => stopCrowd(); }, []);
+  useEffect(() => { const back = holdMusic(); startCrowd(0.3); readyLines(MATCH_LINES); return () => { stopCrowd(); back(); }; }, []);
+  // The commentator calls the biggest of whatever has just happened.
+  const called = useRef(lm?.events.length ?? 0);
+  const eventCount = lm?.events.length ?? 0;
+  useEffect(() => {
+    const line = lm ? callFor(lm.events.slice(called.current)) : null;
+    called.current = eventCount;
+    if (line) say(line, 0.15);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventCount]);
   useEffect(() => { setCrowd(Math.max(0.05, Math.min(1, bedVol / 100))); }, [bedVol]);
   // The crowd draws breath for new chances.
   const chances = lm ? lm.events.filter((e) => e.kind === "chance").length : 0;
@@ -708,7 +732,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   // Advance, giving the final whistle its own beat before the result banks.
   const go = (mins: number) => {
     if (ft) return;
-    if (lm.minute === 0) play("kickoff");
+    if (lm.minute === 0) { play("kickoff"); say("kickoff", 0.9); }
     if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
     setPulse(true);
     pulseTimer.current = window.setTimeout(() => setPulse(false), mins === 1 ? 2200 : 3000);
@@ -718,7 +742,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
       finish();
     } else act((cc) => M.advanceLiveMatch(cc, mins));
   };
-  const finish = () => { setAuto(false); setFt(true); play("fulltime"); fire({ kind: "roar", side: "all" }, 2600);
+  const finish = () => { setAuto(false); setFt(true); play("fulltime"); say("full", 1.5); fire({ kind: "roar", side: "all" }, 2600);
     ftTimer.current = window.setTimeout(() => actRef.current((cc) => M.advanceLiveMatch(cc, 1)), 1800); };
   goRef.current = go;
   const sim = () => { setAuto(false); play("fulltime"); act((cc) => M.advanceLiveMatch(cc, 90)); };

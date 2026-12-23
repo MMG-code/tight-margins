@@ -66,4 +66,12 @@
 
 .sound-toggle { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); box-shadow: var(--elev-sm); cursor: pointer; color: var(--text); padding: 0; }
 .sound-toggle:active { transform: translateY(1px); }
-.sound-toggle[aria-pressed="true"] { background: var(--surface); color: var(--dim); }
+.sound-toggle[data-muted="true"] { background: var(--surface); color: var(--dim); }
+.sound-box { position: relative; flex: none; }
+.sound-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 208px; padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
+.sound-row { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: normal; text-transform: none; cursor: pointer; }
+.sound-row:disabled { opacity: 0.4; cursor: default; }
+.sound-row i { width: 40px; height: 24px; border-radius: 12px; background: var(--border); position: relative; transition: background 0.15s; }
+.sound-row i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.sound-row[aria-checked="true"] i { background: #1f9d62; }
+.sound-row[aria-checked="true"] i::after { transform: translateX(16px); }

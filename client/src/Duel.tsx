@@ -62,7 +62,8 @@ import { LeagueBadge } from "./Crest";
 import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES, TAGLINE } from "./lib";
 import { BrandLogo } from "./BrandLogo";
-import { play } from "./sound";
+import { play, say } from "./sound";
+import { SoundToggle } from "./SoundToggle";
 import { awardMany, evaluateDuel } from "./achievements";
 import { ValueSparkline } from "./DataVisuals";
 
@@ -232,6 +233,7 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
         } catch { /* the daily record never blocks the game */ }
       }
       play(won ? "win" : vsCpu ? "lose" : "whistle");
+      if (won) say("win", 0.5); else if (vsCpu) say("lose", 0.5);
     }
     gameRef.current = g;
     setGame(g);
@@ -470,7 +472,8 @@ function Setup(props: {
       <header className="du-bar">
         <button type="button" onClick={props.onBack} className="btn-hard btn-ghost du-back" aria-label="Back to the hub">← Hub</button>
         <h1 className="headline du-bar-title">Match setup</h1>
-        <button type="button" onClick={props.onRules} className="btn-hard btn-ghost du-back">How to play</button>
+        <button type="button" onClick={props.onRules} className="btn-hard btn-ghost du-back" aria-label="How to play">?</button>
+        <SoundToggle />
       </header>
 
       <button type="button" className="ticket" onClick={startDaily} aria-label="Play today's Daily Duel"
@@ -776,6 +779,7 @@ function GameScreen(props: {
           {game.leagues.map((l) => l).join("+")} · {game.mode === "classic" ? "Classic" : "One a season"} · {game.teamSize ?? 7}-a-side · {seasonLabel(game.spanStart)}–{seasonLabel(game.spanStart + 6)} · budget {money(game.budget)}
         </p>
         <button type="button" onClick={props.onRules} className="btn-hard btn-ghost du-back" aria-label="How to play">?</button>
+        <SoundToggle />
       </div>
       {props.saveError && <p role="alert" className="mt-2 text-sm font-bold text-[var(--loss)]">{props.saveError}</p>}
 
@@ -814,7 +818,7 @@ function GameScreen(props: {
         <DraftBoard
           game={game}
           disabled={!!game.reveal || cpuTurn}
-          onPick={(i) => { play("sign"); setGame(applyPick(game, i)); }}
+          onPick={(i) => { play("sign"); if (Math.random() < 0.4) say("sign", 0.2); setGame(applyPick(game, i)); }}
           onBuyClue={(i, category) => setGame(applyBuyClue(game, i, category))}
         />
       )}
