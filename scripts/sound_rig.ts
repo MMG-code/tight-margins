@@ -121,6 +121,67 @@ await new Promise((r) => setTimeout(r, 60));
 const b1 = created.osc + created.buf; S.play("click"); const clickOnly = created.osc + created.buf - b1;
 ok(one <= clickOnly, `click plus tap made ${one} nodes, a click alone makes ${clickOnly}`);
 
+// ---- recorded music and commentary, with a stand-in for the files
+{
+  const { existsSync, readFileSync, readdirSync, statSync } = await import("node:fs");
+  const dir = "client/src/audio";
+  const files = readdirSync(dir).filter((f) => f.endsWith(".mp3"));
+  const src = readFileSync("client/src/sound.ts", "utf8");
+  const wanted = new Set([...src.matchAll(/"((?:fx|music)-[a-z]+|crowd)"/g)].map((m) => m[1]!).concat([...src.slice(src.indexOf("const LINES")).matchAll(/"([a-z]+\d)"/g)].map((m) => `say-${m[1]}`)));
+  ok(wanted.size > 30, `only ${wanted.size} clips found in sound.ts`);
+  for (const w of wanted) ok(existsSync(`${dir}/${w}.mp3`), `${w}.mp3 is missing`);
+  for (const f of files) ok(wanted.has(f.replace(".mp3", "")), `${f} is never used`);
+  const kb = files.reduce((n, f) => n + statSync(`${dir}/${f}`).size, 0) / 1024;
+  ok(kb < 1700, `audio is ${Math.round(kb)} KB, over the 1700 KB budget`);
+
+  let fetched: string[] = [], started: { buffer: { name: string } | null; loop: boolean; stopped: boolean }[] = [];
+  const live = () => started.filter((x) => !x.stopped);
+  const music = () => live().filter((x) => x.loop && x.buffer?.name?.startsWith("music"));
+  const voices = () => started.filter((x) => x.buffer?.name?.startsWith("say"));
+  const proto = FakeCtx.prototype as unknown as Record<string, unknown>;
+  proto.decodeAudioData = (b: { name: string }) => Promise.resolve({ name: b.name, duration: 2 });
+  proto.createBufferSource = () => { const n = { buffer: null, loop: false, stopped: false, playbackRate: param(), connect() {}, start() { started.push(n); }, stop() { n.stopped = true; } }; return n; };
+  globalThis.fetch = ((u: string) => { const name = String(u).split("/").at(-1)!.replace(".mp3", ""); fetched.push(name); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve({ name }) }); }) as unknown as typeof fetch;
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+
+  S.setMusic("hub"); await tick();
+  ok(S.musicOn() && music().length === 1, "hub music did not start");
+  S.setMusic("mode"); await tick();
+  ok(music().length === 1, "changing screen restarted or doubled the music");
+  const back = S.holdMusic();
+  ok(!S.musicOn(), "music played through a match");
+  back(); back(); await tick();
+  ok(S.musicOn(), "music did not return after the match");
+  S.setMusicEnabled(false); ok(!S.musicOn() && !S.musicEnabled(), "music switch did not stop it");
+  S.setMusicEnabled(true); await tick(); ok(S.musicOn(), "music switch did not bring it back");
+  S.setMuted(true); ok(!S.musicOn(), "mute left the music on");
+  ok(!S.say("goal"), "commentary took a line while muted");
+  S.setMuted(false); await tick(); ok(S.musicOn(), "music did not return after unmute");
+  S.setMusic(null); ok(!S.musicOn() && music().length === 0, "music played over the intro");
+
+  ok(S.say("tackle"), "commentary refused a line"); await tick();
+  ok(S.talkingNow() && voices().length === 1, "the line did not play");
+  ok(!S.say("save"), "a small moment talked over a small moment");
+  ok(S.say("goal"), "a goal did not cut in"); await tick();
+  ok(voices().filter((v) => !v.stopped).length === 1, "two lines at once");
+  ok(!S.say("concede"), "a second goal cut the first off mid-word");
+  S.play("goal"); await tick(); S.play("goal"); S.play("concede"); S.play("goal");
+  ok(live().filter((x) => /^fx-(roar|groan)/.test(x.buffer?.name ?? "")).length <= 1, "crowd reactions piled up");
+  ok(!S.say("yellow"), "a booking talked over a goal");
+  S.setCommentaryEnabled(false);
+  ok(!S.talkingNow() && !S.say("goal"), "the commentary switch did not stop it");
+  S.setCommentaryEnabled(true);
+  let last = "";
+  for (let i = 0; i < 12; i++) { S.setMuted(true); S.setMuted(false); S.say("yellow"); await tick(); const now = voices().at(-1)!.buffer!.name; ok(now !== last, `${now} twice running`); last = now; }
+  for (const n of S.LINE_NAMES) { S.setMuted(true); S.setMuted(false); ok(S.say(n), `no line for ${n}`); await tick(); ok(S.talkingNow(), `${n} did not play`); }
+  // The recorded crowd replaces the stand-in once it has loaded.
+  S.setMuted(true); S.setMuted(false);
+  S.startCrowd(0.5); await tick(); await tick();
+  ok(live().some((x) => x.loop && x.buffer?.name === "crowd"), "the recorded crowd never took over");
+  S.stopCrowd();
+  ok(fetched.length === new Set(fetched).size, "a file was downloaded twice");
+}
+
 console.log(`sound rig: ${checks} checks, ${issues.length} issues`);
 for (const m of issues) console.log(" -", m);
 process.exit(issues.length ? 1 : 0);

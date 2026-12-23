@@ -6,7 +6,8 @@ import { CLUB_LEAGUES, PLAYERS, TEAM_PACKS, ERA_PACKS, EXTRA_LEAGUES, LEAGUE_LAB
 import { ICONS } from "./icons";
 import { loadProfiles } from "./profiles";
 import { awardMany, recordDistinct, recordMetric, recordMetrics, recordPlayedToday } from "./achievementStore";
-import { play } from "./sound";
+import { play, say } from "./sound";
+import { SoundToggle } from "./SoundToggle";
 import {
   ALL_ERAS, addDaily, addGame, addRound, buildGame, buildIndex, dailyCfg, dailyRound, gameAchievements, giveUp, guessName, loadDaily, loadStats,
   norm, poolOf, pointsFor, revealNext, roundAchievements, saveDaily, saveStats, search, shareDaily, shareGame, shareTwo, startRound, todayIso,
@@ -53,6 +54,7 @@ function TopBar(props: { title: string; onBack: () => void; back?: string; right
       <button type="button" className="chip gw-iconbtn" onClick={props.onBack} aria-label={props.back ?? "Back"}>&lsaquo; {props.back ?? "Back"}</button>
       <h1 className="headline">{props.title}</h1>
       {props.right}
+      <SoundToggle />
     </div>
   );
 }
@@ -362,13 +364,13 @@ function Solo(props: { kind: RoundKind; cfg: PoolCfg; rounds: Round[]; onMenu: (
     saveStats(after);
     awardMany(roundAchievements({ won: next.won, shown: next.shown, streak: after.streak, difficulty: cfg.difficulty }));
     recordGuessMetrics(next, cfg.difficulty, after.streak);
-    play(next.won ? (next.shown <= 3 ? "goal" : "win") : "lose");
+    play(next.won ? (next.shown <= 3 ? "goal" : "win") : "lose"); say(next.won ? "right" : "again", 0.3);
   };
   const onGuess = (name: string) => {
     const g = guessName(rs, name);
     setRs(g.rs);
     if (g.result === "correct" || (g.result === "wrong" && g.rs.done)) finishRound(g.rs);
-    else if (g.result === "wrong") play("error");
+    else if (g.result === "wrong") { play("error"); say("wrong", 0.2); }
     return guessMessage(g.result, g.rs.done);
   };
   const onNext = () => {
@@ -446,13 +448,13 @@ function Daily(props: { onMenu: () => void }) {
     awardMany(roundAchievements({ won: n.won, shown: n.shown, streak: stats.streak, difficulty: "medium", daily: true }));
     recordGuessMetrics(n, "medium", stats.streak, true);
     recordMetric("guess.bestDailyStreakDays", next.best);
-    play(n.won ? "win" : "lose");
+    play(n.won ? "win" : "lose"); say(n.won ? "right" : "again", 0.3);
   };
   const onGuess = (name: string) => {
     const g = guessName(rs, name);
     setRs(g.rs);
     if (g.result === "correct" || (g.result === "wrong" && g.rs.done)) finish(g.rs);
-    else if (g.result === "wrong") play("error");
+    else if (g.result === "wrong") { play("error"); say("wrong", 0.2); }
     return guessMessage(g.result, g.rs.done);
   };
 
@@ -493,7 +495,7 @@ function Two(props: { cfg: PoolCfg; rounds: Round[]; onMenu: () => void; onAgain
   const onGuess = (name: string) => {
     const g = twoGuess(t, name);
     setT(g.t);
-    if (g.result === "correct") { play("win"); return `Correct! ${who(t.turn)} scores ${g.t.rs.points}.`; }
+    if (g.result === "correct") { play("win"); say("right", 0.3); return `Correct! ${who(t.turn)} scores ${g.t.rs.points}.`; }
     if (g.result === "repeat") return "Already tried. Pick someone else.";
     play("error");
     return g.t.rs.done ? "Nobody got it." : `Not him. ${who(g.t.turn)} is up.`;

@@ -97,7 +97,7 @@ export type Mentality = "defensive" | "balanced" | "attacking";
 export type Pressing = "low" | "normal" | "high";
 export type Training = "light" | "normal" | "intense";
 export interface LiveEvent {
-  minute: number; kind: "goal" | "chance" | "injury" | "sub" | "info";
+  minute: number; kind: "goal" | "chance" | "injury" | "sub" | "info" | "card" | "tackle";
   text: string; side?: "user" | "opp";
 }
 /** A match being watched live, in 15-minute phases. The manager can
@@ -1054,6 +1054,20 @@ export function advanceLiveMatch(c: Career, minutes = 15): string {
           lm.events.push({ minute: lm.minute, kind: "injury", side: isUser ? "user" : "opp",
             text: `${lm.minute}' ${p?.name} is down hurt${isUser ? " — he needs to come off" : ""}.` });
         }
+      }
+    }
+    // Bookings and big tackles bring the feed to life. They don't change the result. Cup ties
+    // settle their own bookings and bans after the match, so none are shown for those.
+    for (const [ps, side] of [[userPlayers, "user"], [oppPlayers, "opp"]] as [MPlayer[], "user" | "opp"][]) {
+      const out = ps.filter((p) => p.pos !== "G" && !lm.injuredIds.includes(p.id));
+      if (!lm.cup && Math.random() < 0.018) {
+        const p = out[irnd(0, out.length - 1)];
+        if (p && !lm.events.some((e) => e.kind === "card" && e.text.includes(p.name)))
+          lm.events.push({ minute: lm.minute, kind: "card", side, text: `${lm.minute}' ${p.name} is booked for a late challenge.` });
+      }
+      if (Math.random() < 0.016) {
+        const ds = out.filter((p) => p.pos !== "F"), p = ds[irnd(0, ds.length - 1)];
+        if (p) lm.events.push({ minute: lm.minute, kind: "tackle", side, text: `${lm.minute}' ${p.name} wins it back with a great tackle.` });
       }
     }
     drainEnergy(c, lm, lm.userXI, true);
