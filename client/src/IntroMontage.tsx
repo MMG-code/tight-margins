@@ -3,9 +3,9 @@ import "./intro.css";
 import { LOGO_SRC } from "./BrandLogo";
 import { play } from "./sound";
 
-const KEY = "tm-intro-manager-v5";
-const SRC = `${import.meta.env.BASE_URL}media/intro-manager-v5.mp4`;
-const POSTER = `${import.meta.env.BASE_URL}media/intro-manager-v5-poster.jpg`;
+const KEY = "tm-intro-manager-v6";
+const SRC = `${import.meta.env.BASE_URL}media/intro-manager-v5.mp4?v=6`;
+const POSTER = `${import.meta.env.BASE_URL}media/intro-manager-v5-poster.jpg?v=6`;
 const FADE_MS = 420;
 
 export function introSeen(): boolean {
@@ -122,8 +122,8 @@ export function IntroMontage(props: { onDone: () => void }) {
   const onTime = () => {
     const video = videoRef.current;
     if (!video || slamDone.current) return;
-    // Final line lands ~20-21s; slam the canonical crest in over the tunnel
-    // negative space just after "won by tight margins", with crowd swell.
+    // v6 video ending is clean (no baked-in logo): stamp the canonical crest
+    // into the tunnel negative space on the final line, with crowd cheer.
     if (video.currentTime >= 20.7) {
       slamDone.current = true;
       setSlammed(true);

@@ -93,7 +93,7 @@
   .mode-wipe { display: none; }
 }
 
-.intro-slam{position:absolute;z-index:1;left:50%;top:6%;transform:translateX(-50%);pointer-events:none;animation:tm-slam .55s cubic-bezier(.16,1.4,.3,1) both}
+.intro-slam{position:absolute;z-index:1;left:50%;top:6%;transform:translateX(-50%);pointer-events:none;animation:tm-stamp .6s cubic-bezier(.16,1.4,.3,1) both}
 .intro-slam img{width:min(74vw,430px);height:auto;display:block;filter:drop-shadow(0 18px 40px rgba(0,0,0,.7))}
-@keyframes tm-slam{0%{opacity:0;transform:translateX(-50%) scale(1.9)}55%{opacity:1;transform:translateX(-50%) scale(.96)}72%{transform:translateX(calc(-50% + 3px)) scale(1.01)}86%{transform:translateX(calc(-50% - 2px)) scale(1)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes tm-stamp{0%{opacity:0;transform:translateX(-50%) scale(2.3) rotate(-5deg)}45%{opacity:1;transform:translateX(-50%) scale(.94) rotate(1deg)}62%{transform:translateX(calc(-50% + 3px)) scale(1.02) rotate(0)}78%{transform:translateX(calc(-50% - 2px)) scale(.99)}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(0)}}
 @media (prefers-reduced-motion: reduce){.intro-slam{animation:none}}
