@@ -61,8 +61,8 @@ function checkTruth(round: W.Round, tag: string) {
         if (r) {
           const g = (re: RegExp) => Number(c.text.match(re)?.[1] ?? 0);
           ok(g(/(\d+) games?/) === r[2], `${tag} stat apps`);
-          if (p.p !== "G") ok(g(/(\d+) goals?/) === r[3] && g(/(\d+) assists?/) === (p.p === "D" ? r[4] : r[4]), `${tag} stat g/a`);
-          if (p.p === "G") ok(g(/(\d+) clean sheets?/) === r[5], `${tag} stat clean sheets`);
+          if (p.p !== "G") ok(g(/(\d+) goals?/) === r[3] && (r[4] == null ? !/assists?/.test(c.text) : g(/(\d+) assists?/) === r[4]), `${tag} stat g/a`);
+          if (p.p === "G") ok(r[5] == null ? !/clean sheets?/.test(c.text) : g(/(\d+) clean sheets?/) === r[5], `${tag} stat clean sheets`);
         }
         break;
       }

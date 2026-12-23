@@ -31,7 +31,7 @@ const EXPECTED: Record<ManagerPackLeague, number> = {
   CH: 69,
   L1: 56,
   L2: 52,
-  GR: 65,
+  GR: 66,
 };
 
 for (const league of Object.keys(RANGE) as ManagerPackLeague[]) {

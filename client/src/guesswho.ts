@@ -207,14 +207,18 @@ function pickRow(p: PlayerRec, rows: [number, Row][], avoidClub?: string): [numb
 function statClue(p: PlayerRec, season: number, r: Row): Clue | null {
   const apps = num(r[2]);
   if (apps < 1) return null;
-  const g = num(r[3]), a = num(r[4]), cs = num(r[5]), sv = num(r[15]);
+  const g = num(r[3]), sv = num(r[15]);
+  const a = r[4] == null ? null : num(r[4]); // unknown assists are not 0
+  const cs = r[5] == null ? null : num(r[5]); // unknown clean sheets are not 0
   let tail: string;
   if (p.p === "G") {
-    tail = `${plural(apps, "game")} and ${plural(cs, "clean sheet")}${sv > 0 ? `, ${plural(sv, "save")}` : ""}`;
+    tail = cs == null ? `${plural(apps, "game")}${sv > 0 ? ` and ${plural(sv, "save")}` : ""}`
+      : `${plural(apps, "game")} and ${plural(cs, "clean sheet")}${sv > 0 ? `, ${plural(sv, "save")}` : ""}`;
   } else if (p.p === "D") {
-    tail = `${plural(apps, "game")}, ${plural(g, "goal")} and ${plural(a, "assist")}${cs > 0 ? `, ${plural(cs, "clean sheet")}` : ""}`;
+    tail = `${plural(apps, "game")}, ${plural(g, "goal")}${a == null ? "" : ` and ${plural(a, "assist")}`}${cs != null && cs > 0 ? `, ${plural(cs, "clean sheet")}` : ""}`;
   } else {
-    tail = `${plural(g, "goal")} and ${plural(a, "assist")} in ${plural(apps, "game")}`;
+    tail = a == null ? `${plural(g, "goal")} in ${plural(apps, "game")}`
+      : `${plural(g, "goal")} and ${plural(a, "assist")} in ${plural(apps, "game")}`;
   }
   // Copy contract (guesswho_rig): stat clues start "In YYYY/YY at Club: ".
   return { kind: "stat", label: "One season", text: `In ${seasonLabel(season)} at ${r[1]}: ${tail}.`, clubs: [r[1]] };
