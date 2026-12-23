@@ -63,7 +63,7 @@ import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
 import { LEAGUE_TONES, TAGLINE } from "./lib";
 import { BrandLogo } from "./BrandLogo";
 import { play } from "./sound";
-import { awardMany, evaluateDuel } from "./achievements";
+import { awardMany, evaluateDuel, recordDuelMetrics } from "./achievements";
 import { ValueSparkline } from "./DataVisuals";
 
 import "./duel.css";
@@ -218,6 +218,16 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
       const margin = Math.abs(f[0].profit - f[1].profit);
       try {
         awardMany(evaluateDuel({ won, vsCpu, margin, teamSize: (g.teamSize ?? 7) as 7 | 11, mode: g.mode }));
+        recordDuelMetrics({
+          won: vsCpu ? won : f[0].total > f[1].total, vsCpu, margin, profit: f[0].profit,
+          teamSize: g.teamSize ?? 7, mode: g.mode, daily: !!g.daily,
+          teamValueM: f[0].team, playersSold: g.sides[0].soldHistory.length,
+          team: g.sides[0].squad.filter(Boolean).map((sg) => {
+            const rec = PLAYERS.get(sg!.playerId);
+            const row = rec?.s[String(sg!.boughtSeason)];
+            return { pid: sg!.playerId, name: rec?.n ?? "", club: row?.[1] ?? "", league: row?.[10], season: sg!.boughtSeason, nat: rec?.c, age: rec ? ageAt(rec, sg!.boughtSeason) : undefined };
+          }),
+        });
       } catch { /* achievements never block the game */ }
       if (g.daily) {
         try {

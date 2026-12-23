@@ -9,7 +9,7 @@ import {
   BOOSTS, FORMATIONS, LEVELS, TOTAL_ROUNDS, boostById, chemistryOf, newCup, packSize, pickCard, playRound, rand, rateTeam,
   leaguesOf, reroll, roundName, seedFromString, startingRerolls, usesExtraLeagues, userGoals, userMatches, userOpponent,
   type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team, decodeCup, encodeCup } from "./draftcup";
-import { awardMany, evaluateCup, unlockedIds } from "./achievements";
+import { awardMany, evaluateCup, recordCupMetrics, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import { ART } from "./art";
 import { cupBeat } from "./beats";
@@ -875,6 +875,7 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
     if (stamp.current) return;
     stamp.current = true;
     awardMany(evaluateCup(cup));
+    try { recordCupMetrics(cup); } catch { /* metrics never block */ }
     pushHist({ id: `${cup.cfg.seed}-${cup.cfg.level}-${cup.cfg.size}-${cup.results.length}`, at: new Date().toISOString(), level: cup.cfg.level, size: cup.cfg.size, result: resultLabel(cup), won });
     if (cup.cfg.daily) {
       try { recordDaily(cup.cfg.daily, "cup", { won, label: resultLabel(cup) }); } catch { /* record never blocks */ }

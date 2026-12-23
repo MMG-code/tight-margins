@@ -4,6 +4,7 @@
 // there. Foreign leagues are a data-only transfer market. Pure
 // engine: the UI and the headless rig drive the same functions.
 import { DATA, PLAYERS, ageAt, money as gameMoney, seasonLabel as gameSeasonLabel, valueAt, type PlayerRec } from "./game";
+import { applyRatingCaps, iconFloor } from "./icons";
 import champData from "./data/championship.json";
 import leaguesData from "./data/leagues.json";
 import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
@@ -279,7 +280,8 @@ function makePlayer(rec: PlayerRec, club: string, league: LeagueId | "OUT", seas
   // Championship where values lag performance (Bielsa's Leeds problem).
   if (league === "CH") rating = clamp(rating + (apps >= 35 ? 4 : apps >= 25 ? 2.5 : apps >= 15 ? 1 : 0), 46, 92);
   const age = ageAt(rec, season);
-  const potential = potentialFor(rec, rating, age, season);
+  rating = applyRatingCaps(rec.i, pos, season, rating, age, league === "OUT" ? undefined : league);
+  const potential = Math.max(potentialFor(rec, rating, age, season), iconFloor(rec.i, season) ?? 0);
   return {
     id: rec.i, name: rec.n, pos, dob: rec.d, nat: rec.c, club,
     rating, potential, value: valueFor(rating, age, potential, season),

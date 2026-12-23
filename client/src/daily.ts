@@ -13,6 +13,7 @@
 // data (plan, status, streak, share text) behind existing ticket/panel
 // styling. Nothing here assumes a theme.
 
+import { recordMetric } from "./achievementStore";
 export type DailyMode = "duel" | "cup" | "guess";
 export const DAILY_MODES: DailyMode[] = ["duel", "cup", "guess"];
 export const DAILY_MODE_LABEL: Record<DailyMode, string> = {
@@ -193,7 +194,19 @@ export function saveRecord(rec: DailyRecord): void {
 /** Load, record (first result sticks), save. Returns the stored record. */
 export function recordDaily(date: string, mode: DailyMode, result: DailyResult): DailyRecord {
   const { rec, recorded } = recordResult(loadRecord(), date, mode, result);
-  if (recorded) saveRecord(rec);
+  if (recorded) {
+    saveRecord(rec);
+    try {
+      const stats = dailyStats(rec, date);
+      recordMetric("daily.bestPlayStreakDays", stats.bestStreak);
+      if (mode === "duel") {
+        recordMetric("daily.played", 1, {}, "add");
+        if (result.won) recordMetric("daily.wins", 1, {}, "add");
+      }
+      const day = rec.days[date] ?? {};
+      if (day.duel && day.guess) recordMetric("daily.bothModesSameDay", 1, {}, "add");
+    } catch { /* metrics never block */ }
+  }
   return rec;
 }
 

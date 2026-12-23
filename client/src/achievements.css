@@ -67,3 +67,9 @@
 .sound-toggle { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); box-shadow: var(--elev-sm); cursor: pointer; color: var(--text); padding: 0; }
 .sound-toggle:active { transform: translateY(1px); }
 .sound-toggle[aria-pressed="true"] { background: var(--surface); color: var(--dim); }
+.ach-filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 4px; }
+.ach-filters input[type="text"], .ach-filters input:not([type]), .ach-filters select {
+  min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface2);
+  color:var(--text); padding:8px 10px; font:inherit; }
+.ach-filters input:not([type]) { flex:1 1 160px; }
+.ach-filters label { display:flex; gap:6px; align-items:center; min-height:44px; font-weight:700; }
