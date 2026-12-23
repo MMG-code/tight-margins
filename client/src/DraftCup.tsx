@@ -9,7 +9,7 @@ import {
   BOOSTS, FORMATIONS, LEVELS, TOTAL_ROUNDS, boostById, chemistryOf, newCup, packSize, pickCard, playRound, rand, rateTeam,
   leaguesOf, reroll, roundName, seedFromString, startingRerolls, usesExtraLeagues, userGoals, userMatches, userOpponent,
   type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team, decodeCup, encodeCup } from "./draftcup";
-import { awardMany, evaluateCup, recordCupMetrics, unlockedIds } from "./achievements";
+import { awardMany, evaluateCup, recordCupMetrics, recordMetric, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import { ART } from "./art";
 import { cupBeat } from "./beats";
@@ -920,7 +920,7 @@ function Final(props: { cup: CupState; onNew: () => void; onAgain: () => void; o
         <p className="dc-cap" style={{ margin: "0 0 6px" }}>Share card</p>
         <div className="dc-share">{text}</div>
         <button type="button" className="btn-hard btn-navy dc-btn" style={{ marginTop: 8 }} aria-label="Copy share card to clipboard"
-          onClick={async () => { const ok = await copyText(text); setCopied(ok); play(ok ? "sign" : "error"); }}>{copied ? "Copied" : "Copy share card"}</button>
+          onClick={async () => { const ok = await copyText(text); if (ok) { try { recordMetric("global.resultsShared", 1, {}, "add"); if (cup.cfg.daily) recordMetric("daily.resultsShared", 1, {}, "add"); } catch { /* ignore */ } } setCopied(ok); play(ok ? "sign" : "error"); }}>{copied ? "Copied" : "Copy share card"}</button>
         <button type="button" className="btn-hard btn-ghost dc-btn" style={{ marginTop: 8 }} aria-label="Copy a link to this exact cup so a friend can play it"
           onClick={async () => { const ok = await copyText(`${text}\n${linkFor({ ...cup.cfg, fair: true })}`); setLinkCopied(ok); play(ok ? "sign" : "error"); }}>{linkCopied ? "Link copied" : "Challenge a friend: copy link"}</button>
         <p className="dc-hint" style={{ margin: "6px 0 0" }}>Same settings, same packs for each pick, same opponents. Your friend plays it on their own phone.</p>

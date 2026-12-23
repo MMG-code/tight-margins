@@ -218,15 +218,26 @@ export function DuelMode(props: { onBack: () => void; resumeId?: number | null }
       const margin = Math.abs(f[0].profit - f[1].profit);
       try {
         awardMany(evaluateDuel({ won, vsCpu, margin, teamSize: (g.teamSize ?? 7) as 7 | 11, mode: g.mode }));
+        const member = (sg: NonNullable<(typeof g.sides)[0]["squad"][number]>) => {
+          const rec = PLAYERS.get(sg.playerId);
+          const row = rec?.s[String(sg.boughtSeason)];
+          return { pid: sg.playerId, name: rec?.n ?? "", club: row?.[1] ?? "", league: row?.[10], season: sg.boughtSeason, nat: rec?.c, age: rec ? ageAt(rec, sg.boughtSeason) : undefined, boughtM: sg.boughtPrice, finalValueM: rec ? (valueAt(rec, g.spanStart + 7) ?? undefined) : undefined };
+        };
         recordDuelMetrics({
           won: vsCpu ? won : f[0].total > f[1].total, vsCpu, margin, profit: f[0].profit,
           teamSize: g.teamSize ?? 7, mode: g.mode, daily: !!g.daily,
           teamValueM: f[0].team, playersSold: g.sides[0].soldHistory.length,
-          team: g.sides[0].squad.filter(Boolean).map((sg) => {
-            const rec = PLAYERS.get(sg!.playerId);
-            const row = rec?.s[String(sg!.boughtSeason)];
-            return { pid: sg!.playerId, name: rec?.n ?? "", club: row?.[1] ?? "", league: row?.[10], season: sg!.boughtSeason, nat: rec?.c, age: rec ? ageAt(rec, sg!.boughtSeason) : undefined };
-          }),
+          cluesBought: g.log.filter((l) => l.text.startsWith(`${g.sides[0].name} pays`) && l.text.includes("extra clue")).length,
+          heldFullTerm: g.sides[0].squad.filter((sg) => sg && sg.boughtSeason <= g.spanStart).length,
+          bargains: g.sides[0].squad.filter((sg) => {
+            if (!sg) return false;
+            const rec = PLAYERS.get(sg.playerId);
+            const fin = rec ? valueAt(rec, g.spanStart + 7) : null;
+            return fin !== null && sg.boughtPrice < fin / 2;
+          }).length,
+          trailedLate: g.history.length >= 2 && (g.history[g.history.length - 2]?.net[0] ?? 0) < (g.history[g.history.length - 2]?.net[1] ?? 0),
+          team: g.sides[0].squad.filter(Boolean).map((sg) => member(sg!)),
+          oppTeam: g.sides[1].squad.filter(Boolean).map((sg) => member(sg!)),
         });
       } catch { /* achievements never block the game */ }
       if (g.daily) {

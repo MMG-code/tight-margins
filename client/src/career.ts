@@ -5,6 +5,8 @@
 // engine: the UI and the headless rig drive the same functions.
 import { DATA, PLAYERS, ageAt, money as gameMoney, seasonLabel as gameSeasonLabel, valueAt, type PlayerRec } from "./game";
 import { applyRatingCaps, iconFloor } from "./icons";
+import { buildGameRatings, ratingKey } from "./gamerating";
+import { recordMetric } from "./achievementStore";
 import champData from "./data/championship.json";
 import leaguesData from "./data/leagues.json";
 import { cupSlot, closeSeasonCups, ensureCups, finishCupLive, startCupLive, startSeasonCups, userCupFixture } from "./cups";
@@ -156,33 +158,47 @@ const eraScale = (season: number) => Math.exp(0.062 * (season - 2012));
 export function valueFor(rating: number, age: number, potential: number, season: number): number {
   const ageF = age <= 21 ? 1.25 : age <= 25 ? 1.15 : age <= 28 ? 1 : age <= 31 ? 0.72 : age <= 34 ? 0.42 : 0.2;
   const potF = 1 + Math.max(0, potential - rating) * 0.035;
-  const raw = Math.exp((rating - 72) * 0.21) * 6 * ageF * potF * eraScale(season);
+  // Calibrated to the true overall scale (gamerating.ts): a prime 90 in
+  // 2012 money is ~£72m, an 85 ~£32m, a 75 ~£6.5m, a 65 ~£1.3m.
+  const raw = Math.exp((rating - 72) * 0.16) * 3.5 * ageF * potF * eraScale(season);
   const cap = 150 * eraScale(season);
   return round2(Math.max(0.05, raw > cap ? cap + (raw - cap) * 0.25 : raw));
 }
 const wageFor = (rating: number, league: LeagueId | "OUT", season: number) => {
   const tier = league === "OUT" ? 3.8 : LEAGUE_TIER[league];
-  return round2(Math.max(0.5, Math.exp((rating - 70) * 0.17) * Math.exp((tier - 3.4) * 0.85) * 7 * eraScale(season)));
+  // £k/week on the true overall scale: a 90 in the Premier League in
+  // 2012 money is ~£245k, an 80 ~£78k, a 70 ~£25k.
+  return round2(Math.max(0.5, Math.exp((rating - 70) * 0.115) * Math.exp((tier - 3.4) * 0.45) * 12 * eraScale(season)));
 };
 export const wageDemand = (p: MPlayer, league: LeagueId, season: number) =>
   round2(wageFor(p.rating, league, season) * rnd(0.95, 1.2));
 
+/** Fallback only, for a man with no rated season in the dataset. The
+ *  old scale put prime Beckham at 73 and Nedved at 73; this one puts a
+ *  £30m-in-2012-money player at ~85 and a £5m player at ~74. */
 function ratingFromValue(value: number, apps: number, goals: number, pos: Pos, season = 2012): number {
   const adj = value / eraScale(season);
-  let r = 53 + 14.5 * Math.log10(Math.max(0.1, adj) + 0.3);
+  let r = 66 + 13 * Math.log10(Math.max(0.1, adj) + 0.2);
   if (apps >= 30) r += 2; else if (apps < 10) r -= 2;
   if ((pos === "F" || pos === "M") && goals >= 15) r += 2;
-  return clamp(Math.round(r + rnd(-1.5, 1.5)), 48, 94);
+  return clamp(Math.round(r + rnd(-1.5, 1.5)), 46, 94);
 }
+// One rating everywhere: the Long Haul uses the same season overall as
+// the duel and the cup (gamerating.ts), so an elite is elite in every
+// mode and a veteran's decline is already in his number. Built once.
+let ratingsCache: ReturnType<typeof buildGameRatings> | null = null;
+const overallOf = (id: string, season: number): number | undefined => {
+  ratingsCache ??= buildGameRatings(DATA.players);
+  return ratingsCache.get(ratingKey(id, season))?.overall;
+};
 function potentialFor(rec: PlayerRec | null, rating: number, age: number, season: number): number {
   let pot = rating + (age <= 19 ? irnd(4, 12) : age <= 22 ? irnd(2, 8) : age <= 25 ? irnd(0, 4) : 0);
   if (rec) {
-    // The dataset's future peak hints at what he could become; the
-    // career itself decides whether he gets there.
+    // His future rated peak hints at what he could become; the career
+    // itself decides whether he gets there.
     let peak = 0;
-    for (let y = season; y <= Math.min(2026, season + 12); y++) peak = Math.max(peak, valueAt(rec, y) ?? 0);
-    const peakRating = 53 + 14.5 * Math.log10(Math.max(0.1, peak / eraScale(season)) + 0.3);
-    pot = Math.round((pot + clamp(peakRating + 2, rating, 96)) / 2);
+    for (let y = season; y <= Math.min(2026, season + 12); y++) peak = Math.max(peak, overallOf(rec.i, y) ?? 0);
+    if (peak > 0) pot = Math.round((pot + clamp(peak + 2, rating, 96)) / 2);
   }
   return clamp(Math.max(pot, rating), rating, 96);
 }
@@ -192,7 +208,7 @@ const LAST = ["Smith","Jones","Taylor","Brown","Williams","Wilson","Johnson","Da
 let genCounter = 0;
 function generatedPlayer(club: string, league: LeagueId, pos: Pos, season: number, centre?: number): MPlayer {
   const age = irnd(19, 32);
-  const rating = clamp(Math.round((centre ?? (52 + LEAGUE_TIER[league] * 3)) + rnd(-6, 6)), 44, 86);
+  const rating = clamp(Math.round((centre ?? (54 + LEAGUE_TIER[league] * 3)) + rnd(-6, 6)), 44, 86);
   const potential = clamp(rating + (age < 24 ? irnd(0, 7) : 0), rating, 90);
   return {
     id: `gen${season}-${genCounter++}`, name: `${FIRST[irnd(0, FIRST.length-1)]} ${LAST[irnd(0, LAST.length-1)]}`,
@@ -275,10 +291,12 @@ function makePlayer(rec: PlayerRec, club: string, league: LeagueId | "OUT", seas
     }
     value = value ?? 0.4;
   }
-  let rating = ratingFromValue(value, apps, goals, pos, season);
+  const rated = overallOf(rec.i, season);
+  let rating = rated ?? ratingFromValue(value, apps, goals, pos, season);
   // Regulars in a good side outrun their price tag, especially in the
   // Championship where values lag performance (Bielsa's Leeds problem).
-  if (league === "CH") rating = clamp(rating + (apps >= 35 ? 4 : apps >= 25 ? 2.5 : apps >= 15 ? 1 : 0), 46, 92);
+  // Only on the fallback: a rated overall already counts his club.
+  if (rated === undefined && league === "CH") rating = clamp(rating + (apps >= 35 ? 4 : apps >= 25 ? 2.5 : apps >= 15 ? 1 : 0), 46, 92);
   const age = ageAt(rec, season);
   rating = applyRatingCaps(rec.i, pos, season, rating, age, league === "OUT" ? undefined : league);
   const potential = Math.max(potentialFor(rec, rating, age, season), iconFloor(rec.i, season) ?? 0);
@@ -420,14 +438,14 @@ function playerFromRecord(pid: string, rec: { n: string; c: string; d: string; p
   const main = PLAYERS.get(pid);
   if (main) {
     const m = makePlayer(main, club, league, season, apps, goals, assists, cs);
-    m.rating = clamp(m.rating + (CLUB_PRESTIGE[club] ?? 0), 44, 94);
+    // No prestige bump: a rated overall already counts his club.
     m.potential = clamp(Math.max(m.potential, m.rating), m.rating, 96);
     return m;
   }
   const pos = rec.p as Pos;
   const age = season - Number(rec.d.slice(0, 4));
-  const base = 50 + LEAGUE_TIER[league] * 2.2;
-  const rating = clamp(Math.round(base + apps * 0.22 + goals * 0.5 + (CLUB_PRESTIGE[club] ?? 0) + rnd(-3, 3)), 44, 88);
+  const base = 54 + LEAGUE_TIER[league] * 2.4;
+  const rating = clamp(Math.round(base + apps * 0.3 + goals * 0.5 + (CLUB_PRESTIGE[club] ?? 0) + rnd(-3, 3)), 44, 88);
   const potential = clamp(rating + (age < 23 ? irnd(1, 8) : 0), rating, 92);
   return {
     id: pid, name: rec.n, pos, dob: rec.d, nat: rec.c, club, rating, potential,
@@ -616,8 +634,8 @@ function simMatch(c: Career, f: Fixture): string {
   const homeXI = f.home === c.userClub ? c.xi.map((id) => c.players[id]).filter(Boolean) as MPlayer[] : pickAI(c, f.home);
   const awayXI = f.away === c.userClub ? c.xi.map((id) => c.players[id]).filter(Boolean) as MPlayer[] : pickAI(c, f.away);
   const H = teamRatings(homeXI), A = teamRatings(awayXI);
-  let xgH = clamp(1.32 + (H.att - A.def) * 0.11 + 0.28, 0.15, 4.2);
-  let xgA = clamp(1.18 + (A.att - H.def) * 0.11, 0.12, 4.0);
+  let xgH = clamp(1.32 + (H.att - A.def) * 0.08 + 0.28, 0.15, 4.2);
+  let xgA = clamp(1.18 + (A.att - H.def) * 0.08, 0.12, 4.0);
   // Your mentality/pressing shape quick-sim matches too, not just live.
   const attMult = c.mentality === "attacking" ? 1.24 : c.mentality === "defensive" ? 0.76 : 1;
   const defMult = c.mentality === "attacking" ? 1.2 : c.mentality === "defensive" ? 0.78 : 1;
@@ -936,8 +954,8 @@ function liveStrengths(c: Career, lm: LiveMatch) {
     if (oppGoals < userGoals) { oppAtt = 1.25; oppDef = 1.18; }
     else if (oppGoals > userGoals) { oppAtt = 0.8; oppDef = 0.85; }
   }
-  const xgUser = clamp((1.25 + (U.att - O.def) * 0.11 + (lm.userHome ? 0.28 : 0)) * userAtt * oppDef, 0.1, 4.4);
-  const xgOpp = clamp((1.25 + (O.att - U.def) * 0.11 + (lm.userHome ? 0 : 0.28)) * oppAtt * userDef, 0.1, 4.4);
+  const xgUser = clamp((1.25 + (U.att - O.def) * 0.08 + (lm.userHome ? 0.28 : 0)) * userAtt * oppDef, 0.1, 4.4);
+  const xgOpp = clamp((1.25 + (O.att - U.def) * 0.08 + (lm.userHome ? 0 : 0.28)) * oppAtt * userDef, 0.1, 4.4);
   return { xgUser, xgOpp, userPlayers, oppPlayers };
 }
 
@@ -1249,7 +1267,7 @@ function workOutPower(c: Career, clubName: string): number {
   const size = Math.max(1, table.length);
   const elite = FOREIGN_POWER[clubName] ?? 0;
   const strength = clubStrength(c, clubName);
-  const blended = LEAGUE_TIER[club.league] * 0.72 + (strength - 58) * 0.045
+  const blended = LEAGUE_TIER[club.league] * 0.72 + (strength - 66) * 0.04
     + 0.25 * (1 - (rank - 1) / size) + (CLUB_PRESTIGE[clubName] ?? 0) * 0.08;
   return Math.max(elite, blended);
 }
@@ -1414,6 +1432,10 @@ function completeSigning(c: Career, bid: PendingBid): void {
   if (c.clubs[p.club]) (c.clubs[p.club] as MClub).balance = round2((c.clubs[p.club] as MClub).balance + bid.fee);
   buyer.balance = round2(buyer.balance - bid.fee);
   noteTransfer(c, -bid.fee);
+  try {
+    recordMetric("career.bestSigningFeeM", bid.fee);
+    localStorage.setItem("tm-career-signing-season", String(c.season));
+  } catch { /* metrics never block */ }
   p.club = c.userClub; p.marketClub = undefined; p.wage = bid.wage;
   p.contract = bid.years; p.morale = irnd(70, 88); p.wantaway = false;
   p.listed = false; p.listReason = undefined;
@@ -1565,6 +1587,13 @@ export function acceptOffer(c: Career, inboxId: number): string {
   const club = c.clubs[c.userClub] as MClub;
   club.balance = round2(club.balance + item.offer.fee);
   noteTransfer(c, item.offer.fee);
+  try {
+    recordMetric("career.sales", 1, {}, "add");
+    recordMetric("career.bestSaleProfitM", Math.max(0, item.offer.fee - p.value));
+    const top = Math.max(0, ...Object.values(c.players).filter((x) => x.club === c.userClub).map((x) => x.seasonGoals));
+    if (p.seasonGoals > 0 && p.seasonGoals >= top)
+      localStorage.setItem("tm-career-sold-top-scorer-season", String(c.season));
+  } catch { /* metrics never block */ }
   const buyerClub = c.clubs[item.offer.from];
   if (buyerClub) { buyerClub.balance = round2(buyerClub.balance - item.offer.fee); p.club = item.offer.from; }
   else { p.club = "MARKET"; p.marketClub = item.offer.from; }

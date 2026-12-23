@@ -20,3 +20,17 @@ Long Haul rating/wage/value):
 Rigs: `scripts/achievements_rig.ts` (400, tiers, categories, metric engine) and
 `scripts/gamerating_rig.ts` (icon floors/caps, top peaks, age caps, jumps, late-career
 decline, rating bands) — both already listed in `scripts/check.mjs`.
+
+Wired count: 400/400 catalogue metrics have a live emitter (checked by scanning
+client source for every catalogue metric). Two are proxies: career sale profit
+is fee minus current value (purchase price is not stored), and
+title-without-signings reads the last-signing-season flag set by the transfer
+hook. Career streaks/margins diff the club W/D/L snapshot after each manager
+action; comebacks/late winners need a watched live match's goal events.
+
+Long Haul ratings now use the same season overall as duel/cup
+(`buildGameRatings`, cached in career.ts), replacing the old value-derived
+scale that put prime Beckham and Nedved at 73 (seeded transfer rig failure:
+Nedved Lazio -> Bristol Rovers). Value/wage curves, xG slope and club-power
+centre recalibrated to the true overall scale; fallback value-derived rating
+rescaled for men with no rated season.

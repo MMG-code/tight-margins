@@ -3,7 +3,7 @@
 // saved unlocks and the toast live in achievementStore.ts. The Long Haul has
 // its own file, careerAchievements.ts, so other modes skip the career data.
 import type { CupState, MatchResult } from "./draftcup";
-import { eraOfSeason, userMatches, userGoals } from "./draftcup";
+import { eraOfSeason, startingRerolls, userMatches, userGoals } from "./draftcup";
 
 export * from "./achievementStore";
 
@@ -72,8 +72,16 @@ export function evaluateDuel(o: { won: boolean; vsCpu: boolean; margin: number; 
 }
 
 // ---------------------------------------------------------- metric recording
-import { recordDistinct, recordMetric, recordMetrics } from "./achievementStore";
+import { recordDistinct, recordMetric, recordMetrics, recordPlayedToday } from "./achievementStore";
 import { ICONS } from "./icons";
+import { DATA } from "./game";
+import { buildGameRatings, ratingKey, ratingTier } from "./gamerating";
+let ratingsCache: ReturnType<typeof buildGameRatings> | null = null;
+const overallOf = (pid: string, season?: number): number | undefined => {
+  if (season === undefined) return undefined;
+  ratingsCache ??= buildGameRatings(DATA.players);
+  return ratingsCache.get(ratingKey(pid, season))?.overall;
+};
 const CLUB_ALIASES: Record<string, string> = {
   "Leeds": "Leeds United", "Man Utd": "Manchester United", "Man City": "Manchester City",
   "Spurs": "Tottenham Hotspur", "Milan": "AC Milan", "Bayern": "Bayern Munich",
@@ -83,9 +91,17 @@ const canon = (club: string) => CLUB_ALIASES[club] ?? club;
 const ICON_LABEL: Record<string, string> = {
   "3140": "Ronaldo Nazário", "3111": "Zinedine Zidane",
 };
-export interface TeamMember { pid: string; name: string; club: string; league?: string; season?: number; age?: number; rating?: number; tier?: string; nat?: string }
-export function recordTeamMetrics(team: TeamMember[], won: boolean): void {
-  if (!team.length) return;
+export interface TeamMember { pid: string; name: string; club: string; league?: string; season?: number; age?: number; rating?: number; tier?: string; nat?: string; boughtM?: number; finalValueM?: number }
+export function recordTeamMetrics(teamIn: TeamMember[], won: boolean): void {
+  if (!teamIn.length) return;
+  // Fill rating/tier from the season overall where the mode did not pass
+  // them (the duel), so rating achievements work in every mode.
+  const team = teamIn.map((m) => {
+    const rating = m.rating ?? overallOf(m.pid, m.season);
+    return { ...m, rating, tier: m.tier ?? (rating !== undefined ? ratingTier(rating) : undefined) };
+  });
+  if (team.some((m) => (m.rating ?? 0) >= 88 && m.boughtM !== undefined && m.finalValueM !== undefined && m.boughtM < m.finalValueM / 2))
+    recordMetric("global.bargainEliteOwned", 1, {}, "add");
   const clubs = new Map<string, number>();
   for (const m of team) clubs.set(canon(m.club), (clubs.get(canon(m.club)) ?? 0) + 1);
   for (const [club, n] of clubs) {
@@ -101,6 +117,8 @@ export function recordTeamMetrics(team: TeamMember[], won: boolean): void {
     recordMetric("global.iconOwned", 1, { player: ICON_LABEL[m.pid] ?? spec.name }, "add");
   }
   if (ownedIcons.length) recordDistinct("global.distinctIconsOwned", ownedIcons.map((m) => m.pid));
+  if (["3111", "3140", "3373"].every((id) => team.some((m) => m.pid === id)))
+    recordDistinct("global.distinctIconsOwned", ["3111", "3140", "3373"], { players: ["Zinedine Zidane", "Ronaldo Nazário", "Ronaldinho"] });
   const names = new Set(team.map((m) => m.name));
   if (names.has("Lionel Messi") && names.has("Cristiano Ronaldo"))
     recordMetric("global.iconPairOwned", 1, { players: ["Lionel Messi", "Cristiano Ronaldo"] }, "add");
@@ -164,7 +182,11 @@ export function recordCupMetrics(s: CupState): void {
     ["global.totalWins", wins.length, {}, "add"],
     ["global.totalGoals", ms.reduce((a, r) => a + userGoals(r)[0], 0), {}, "add"],
     ["global.totalCleanSheets", ms.filter((r) => userGoals(r)[1] === 0).length, {}, "add"],
+    ["cup.boostsUsed", s.userBoostsUsed.length, {}, "add"],
+    // One pack per drafted slot plus every reroll pack opened.
+    ["cup.packsOpened", s.team.length + Math.max(0, startingRerolls(s.cfg) - s.rerolls), {}, "add"],
   ]);
+  recordPlayedToday();
   const me = s.teams["you"]?.rating.overall;
   if (me !== undefined) {
     const upsets = wins.map((r) => (s.teams[r.home === "you" ? r.away : r.home]?.rating.overall ?? me) - me);
@@ -176,8 +198,25 @@ export function recordCupMetrics(s: CupState): void {
 
 export function recordDuelMetrics(o: {
   won: boolean; vsCpu: boolean; margin: number; profit?: number; teamSize: number; mode: string;
-  team?: TeamMember[]; teamValueM?: number; playersSold?: number; daily?: boolean;
+  team?: TeamMember[]; oppTeam?: TeamMember[]; teamValueM?: number; playersSold?: number; daily?: boolean;
+  cluesBought?: number; heldFullTerm?: number; bargains?: number; trailedLate?: boolean;
 }): void {
+  recordPlayedToday();
+  if (o.won) {
+    recordMetrics([
+      ["duel.winsNoClue", o.cluesBought === 0 ? 1 : 0, {}, "add"],
+      ["duel.bargainWins", o.bargains ?? 0, {}, "add"],
+      ["duel.comebackWins", o.trailedLate ? 1 : 0, {}, "add"],
+    ]);
+    const avg = (t?: TeamMember[]) => {
+      const rs = (t ?? []).map((m) => m.rating ?? overallOf(m.pid, m.season) ?? 0).filter(Boolean);
+      return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : undefined;
+    };
+    const mine = avg(o.team), theirs = avg(o.oppTeam);
+    if (mine !== undefined && theirs !== undefined && mine < theirs)
+      recordMetric("duel.underdogWins", 1, {}, "add");
+  }
+  recordMetric("duel.playersHeldFullTerm", o.heldFullTerm ?? 0);
   const mode = o.mode === "progressive" ? "one-a-season" : "classic";
   if (o.won) {
     recordMetrics([
@@ -202,9 +241,9 @@ export function recordDuelMetrics(o: {
     ["duel.winsByUnder1M", o.won && o.margin < 1 ? 1 : 0, {}, "add"],
   ]);
   if (o.team?.length) {
-    const ratings = o.team.map((m) => m.rating ?? 0).filter(Boolean);
+    const ratings = o.team.map((m) => m.rating ?? overallOf(m.pid, m.season) ?? 0).filter(Boolean);
     if (ratings.length) recordMetric("duel.bestTeamRating", ratings.reduce((a, b) => a + b, 0) / ratings.length);
-    recordMetric("duel.bestIconsInTeam", o.team.filter((m) => m.tier === "icon").length);
+    recordMetric("duel.bestIconsInTeam", o.team.filter((m) => (m.tier ?? ratingTier(m.rating ?? overallOf(m.pid, m.season) ?? 0)) === "icon").length);
     const clubs = new Map<string, number>();
     for (const m of o.team) clubs.set(m.club, (clubs.get(m.club) ?? 0) + 1);
     recordMetric("duel.bestSameClub", Math.max(0, ...clubs.values()));
@@ -223,7 +262,7 @@ export function recordDuelMetrics(o: {
       ["daily.bestMarginM", o.won ? o.margin : 0],
     ]);
     if (o.team?.length) {
-      const ratings = o.team.map((m) => m.rating ?? 0).filter(Boolean);
+      const ratings = o.team.map((m) => m.rating ?? overallOf(m.pid, m.season) ?? 0).filter(Boolean);
       if (ratings.length) recordMetric("daily.bestTeamRating", ratings.reduce((a, b) => a + b, 0) / ratings.length);
     }
   }

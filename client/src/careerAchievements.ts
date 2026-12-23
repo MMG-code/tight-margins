@@ -33,7 +33,20 @@ export function evaluateCareer(c: Career): string[] {
   return out;
 }
 
-import { recordDistinct, recordMetrics } from "./achievementStore";
+import { recordDistinct, recordMetric, recordMetrics, recordPlayedToday } from "./achievementStore";
+const COUNTRY: Record<string, string> = {
+  PL: "England", CH: "England", L1: "England", L2: "England", ES: "Spain",
+  DE: "Germany", IT: "Italy", FR: "France", NL: "Netherlands", SC: "Scotland",
+};
+const SIZE: Record<string, number> = { PL: 20, CH: 24, L1: 24, L2: 24, ES: 20, DE: 18, IT: 20, FR: 20, NL: 18, SC: 12 };
+const DERBIES: [string, string][] = [
+  ["Man Utd", "Man City"], ["Liverpool", "Everton"], ["Arsenal", "Spurs"], ["Chelsea", "Fulham"],
+  ["Leeds", "Man Utd"], ["Newcastle", "Sunderland"], ["Aston Villa", "Birmingham"],
+  ["West Ham", "Millwall"], ["Sheff Utd", "Sheffield Wednesday"], ["Celtic", "Rangers"],
+  ["Real Madrid", "Barcelona"], ["Real Madrid", "Atlético Madrid"], ["Barcelona", "Espanyol"],
+  ["Milan", "Inter"], ["Roma", "Lazio"], ["Juventus", "Torino"], ["Bayern Munich", "Borussia Dortmund"],
+  ["Ajax", "Feyenoord"], ["PSV Eindhoven", "Ajax"],
+];
 /** Snapshot metrics from career state. Best/set only, so calling after every
  *  action never inflates counters. */
 export function recordCareerMetrics(c: Career): void {
@@ -75,4 +88,86 @@ export function recordCareerMetrics(c: Career): void {
   recordDistinct("career.distinctClubsManaged", hist.map((h) => h.club));
   recordDistinct("career.distinctLeaguesManaged", hist.map((h) => h.league));
   recordDistinct("global.distinctModesPlayed", ["career"]);
+  recordPlayedToday();
+  // Countries, doubles/trebles (trophies carry their season label),
+  // clean-sheet seasons and relegation escapes from history.
+  recordDistinct("career.distinctCountriesManaged", hist.map((h) => COUNTRY[h.league]).filter(Boolean) as string[]);
+  const perSeason = new Map<string, number>();
+  for (const t of c.trophies ?? []) {
+    const label = t.slice(-7);
+    perSeason.set(label, (perSeason.get(label) ?? 0) + 1);
+  }
+  recordMetrics([
+    ["career.doubles", [...perSeason.values()].filter((n) => n >= 2).length, {}, "set"],
+    ["career.trebles", [...perSeason.values()].filter((n) => n >= 3).length, {}, "set"],
+    ["career.bestCleanSheetsSeason", squad.filter((p) => p.pos === "G").reduce((a, p) => a + p.cs, 0)],
+    ["career.relegationEscapes", hist.filter((h, i) =>
+      h.pos > (SIZE[h.league] ?? 20) - 3 && hist[i + 1]?.league === h.league).length, {}, "set"],
+  ]);
+  // Title without a signing that season / title the season after
+  // selling the top scorer: flags set by the transfer hooks in career.ts.
+  try {
+    const signingSeason = Number(localStorage.getItem("tm-career-signing-season"));
+    const soldSeason = Number(localStorage.getItem("tm-career-sold-top-scorer-season"));
+    const titleSeasons = hist.filter((h) => h.pos === 1).map((h) => h.season);
+    if (titleSeasons.some((y) => y > signingSeason))
+      recordMetric("career.titlesNoSignings", 1);
+    if (soldSeason && titleSeasons.includes(soldSeason + 1))
+      recordMetric("career.titlesAfterSellingTopScorer", 1);
+  } catch { /* storage unavailable */ }
+  recordMatchMetrics(c);
+}
+
+/** Win/unbeaten streaks, big margins, comebacks and late winners.
+ *  Called after every manager action; a small snapshot in localStorage
+ *  diffs the club's W/D/L so each league result counts once. Live-match
+ *  goal events give comebacks/late winners; quick-simmed games only
+ *  give the margin from the results lines. */
+function recordMatchMetrics(c: Career): void {
+  const club = c.clubs?.[c.userClub];
+  if (!club || typeof localStorage === "undefined") return;
+  const key = "tm-career-match-snapshot";
+  const id = `${c.managerName}|${c.startSeason}`;
+  type Snap = { id: string; season: number; w: number; d: number; l: number; win: number; unbeaten: number; sig: string };
+  let snap: Snap | null = null;
+  try { snap = JSON.parse(localStorage.getItem(key) ?? "null") as Snap | null; } catch { snap = null; }
+  if (!snap || snap.id !== id || snap.season !== c.season)
+    snap = { id, season: c.season, w: club.w, d: club.d, l: club.l, win: 0, unbeaten: 0, sig: "" };
+  const dw = club.w - snap.w, dd = club.d - snap.d, dl = club.l - snap.l;
+  if (dw + dd + dl > 0) {
+    if (dl > 0) { snap.win = 0; snap.unbeaten = 0; }
+    else {
+      snap.unbeaten += dw + dd;
+      snap.win = dd > 0 ? 0 : snap.win + dw;
+    }
+    if (dw === 1 && dd === 0 && dl === 0) {
+      // One new result: read its margin, and its goals if watched live.
+      const line = (c.lastResults?.lines ?? []).find((l) => l.includes(c.userClub));
+      const m = line?.match(/(\d+)-(\d+)/);
+      if (m && line) {
+        const mine = line.startsWith(c.userClub) ? Number(m[1]) : Number(m[2]);
+        const theirs = line.startsWith(c.userClub) ? Number(m[2]) : Number(m[1]);
+        recordMetric("career.bestGoalMargin", mine - theirs);
+        const opp = line.replace(c.userClub, "").replace(/\d+-\d+/, "").trim();
+        if (DERBIES.some(([a, b]) => (a === c.userClub && b === opp) || (b === c.userClub && a === opp)))
+          recordMetric("career.derbyWins", 1, {}, "add");
+      }
+      const goals = (c.lastMatchEvents ?? []).filter((e) => e.kind === "goal" && e.side);
+      const sig = `${c.season}|${c.week}|${goals.map((g) => `${g.minute}${g.side}`).join(",")}`;
+      if (goals.length && sig !== snap.sig) {
+        snap.sig = sig;
+        let me = 0, them = 0, trailed = false, lateWinner = false;
+        for (const g of [...goals].sort((a, b) => a.minute - b.minute)) {
+          if (g.side === "user") { me++; if (g.minute >= 85 && me === them + 1) lateWinner = true; }
+          else { them++; if (them > me) trailed = true; }
+        }
+        if (trailed && me > them) recordMetric("career.comebackWins", 1, {}, "add");
+        if (lateWinner && me > them) recordMetric("career.lateWinners", 1, {}, "add");
+      }
+    }
+    recordMetric("career.bestWinStreak", snap.win);
+    recordMetric("career.bestUnbeatenRun", snap.unbeaten);
+  }
+  snap.w = club.w; snap.d = club.d; snap.l = club.l;
+  try { localStorage.setItem(key, JSON.stringify(snap)); } catch { /* ignore */ }
 }

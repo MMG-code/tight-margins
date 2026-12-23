@@ -83,8 +83,13 @@ export function award(id: string): boolean {
   m[id] = new Date().toISOString(); save(m);
   for (const fn of [...listeners]) { try { fn(a); } catch { /* listener never breaks game */ } }
   // Collection follows from unlock count / modes / boosts.
-  recordMetric("global.unlocked", Object.keys(m).length, {}, "best", false);
-  for (const g of evaluateGlobal(Object.keys(m))) if (!m[g]) award(g);
+  const have = Object.keys(m);
+  recordMetric("global.unlocked", have.length, {}, "best", false);
+  recordMetric("global.unlockedExcludingSelf", have.filter((i) => i !== "completionist").length, {}, "set", false);
+  recordMetric("global.boostUnlocks", BOOST_UNLOCKS.filter((i) => m[i]).length, {}, "set", false);
+  const cats = new Set(have.map((i) => BY_ID.get(i)?.category));
+  recordMetric("global.modesWithUnlock", ["duel", "cup", "career"].filter((c) => cats.has(c as AchievementCategory)).length, {}, "set", false);
+  for (const g of evaluateGlobal(have)) if (!m[g]) award(g);
   return true;
 }
 export function awardMany(ids: string[]): string[] {
@@ -147,6 +152,10 @@ export function recordMetrics(rows: [string, number, MetricFilter?, ("add"|"best
   const out: string[] = [];
   for (const [metric, value, filter, kind] of rows) out.push(...recordMetric(metric, value, filter ?? {}, kind ?? "best"));
   return out;
+}
+/** Distinct calendar days with a finished game in any mode. */
+export function recordPlayedToday(): void {
+  try { recordDistinct("global.distinctDaysPlayed", [new Date().toISOString().slice(0, 10)]); } catch { /* ignore */ }
 }
 /** Distinct-value set metric (players owned, leagues, nations...), persisted
  *  as a JSON list under a side key; awards on the distinct count. */
