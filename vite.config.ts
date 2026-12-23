@@ -50,11 +50,13 @@ function introMediaPlugin(): Plugin {
       const parts = readdirSync(dir).filter((f) => f.startsWith("intro-manager-v5.mp4.b64.")).sort();
       return Buffer.from(parts.map((f) => readFileSync(join(dir, f), "utf8")).join(""), "base64");
     }
+    if (name.endsWith(".webp")) return Buffer.from(readFileSync(join(dir, "tight-margins-logo.webp.b64"), "utf8"), "base64");
     return Buffer.from(readFileSync(join(dir, "intro-manager-v5-poster.jpg.b64"), "utf8"), "base64");
   };
   const files: Record<string, string> = {
     "media/intro-manager-v5.mp4": "video/mp4",
     "media/intro-manager-v5-poster.jpg": "image/jpeg",
+    "media/tight-margins-logo.webp": "image/webp",
   };
   return {
     name: "tm-intro-media",
