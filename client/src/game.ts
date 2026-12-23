@@ -118,7 +118,7 @@ export const ALL_PACK_IDS = ERA_PACKS.map((p) => p.id);
 //  saves?, tackles?, interceptions?, bigChances?, penGoals?, conceded?,
 //  euApps?, euGoals?, euAssists?]  (CL / EL / UEFA Cup / Conference)
 export type SeasonRow = [
-  string, string, number, number, number, number, number | null, number | null,
+  string, string, number, number, number | null, number | null, number | null, number | null,
   number | null, number | null, string,
   ...(number | null | undefined)[],
 ];
@@ -290,8 +290,8 @@ function mergeTeamPack(
     const rows: Record<string, SeasonRow> = {};
     const values: Record<string, number> = {};
     for (const [season, r] of Object.entries(lp.seasons)) {
-      rows[season] = [r.pos, pack.club, r.apps, r.goals ?? 0, r.assists ?? 0,
-        r.cleanSheets ?? 0, r.yellow, r.red, null, r.minutes, pack.id];
+      rows[season] = [r.pos, pack.club, r.apps, r.goals ?? 0, r.assists,
+        r.cleanSheets, r.yellow, r.red, null, r.minutes, pack.id];
       if (r.valueM != null && r.valueM > 0) values[season] = r.valueM;
     }
     const i = at.get(id);
@@ -852,17 +852,17 @@ export function statValue(p: PlayerRec, season: number, key: string): string {
     case "club": return row[1] || "—";
     case "apps": return String(row[2]);
     case "goals": return String(row[3]);
-    case "assists": return String(row[4]);
-    case "cs": return String(row[5]);
+    case "assists": return row[4] == null ? "—" : String(row[4]);
+    case "cs": return row[5] == null ? "—" : String(row[5]);
     case "yc": return row[6] == null ? "—" : String(row[6]);
     case "wins": return row[8] == null ? "—" : String(row[8]);
     case "mins": return row[9] == null ? "—" : row[9].toLocaleString("en-GB");
     case "rc": return row[7] == null ? "—" : String(row[7]);
     case "cards": return row[6] == null || row[7] == null ? "—" : String(row[6] + row[7]);
-    case "ga": return String(row[3] + row[4]);
+    case "ga": return row[4] == null ? "—" : String(row[3] + row[4]);
     case "goalsPerApp": return row[2] ? (row[3] / row[2]).toFixed(2) : "—";
     case "minsPerApp": return row[9] != null && row[2] ? String(Math.round(row[9] / row[2])) : "—";
-    case "csRate": return row[2] ? `${Math.round((row[5] / row[2]) * 100)}%` : "—";
+    case "csRate": return row[5] != null && row[2] ? `${Math.round((row[5] / row[2]) * 100)}%` : "—";
     case "winRate": return row[8] != null && row[2] ? `${Math.round((row[8] / row[2]) * 100)}%` : "—";
     case "g90": case "a90": case "xg90": case "xa90": case "kp90": case "bc90": {
       if (row[9] == null || row[9] < 270) return "—";

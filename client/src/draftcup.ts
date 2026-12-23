@@ -86,7 +86,8 @@ function curve(p: number): number {
 export const tierOf = (rating: number): Tier =>
   rating >= 90 ? "icon" : rating >= 80 ? "star" : rating >= 70 ? "rare" : "common";
 
-function production(pos: Pos, apps: number, goals: number, assists: number, cs: number, mins: number | null): number {
+function production(pos: Pos, apps: number, goals: number, assists: number | null, cs: number | null, mins: number | null): number {
+  assists ??= 0; cs ??= Math.round(apps * 0.28); // unknown: league-average clean-sheet rate, not 0
   const games = Math.max(apps, 1);
   const per90 = (mins ?? apps * 75) / 90 || 1;
   if (pos === "F") return (goals + 0.55 * assists) / Math.max(per90, 1);
@@ -114,7 +115,7 @@ export function allCards(): Card[] {
       const val = valueAt(p, season);
       if (val == null) continue;
       const reliab = apps / (apps + 8);
-      const prod = production(pos, apps, row[3] as number, row[4] as number, row[5] as number, (row[9] as number | null) ?? null) * reliab;
+      const prod = production(pos, apps, row[3] as number, row[4] as number | null, row[5] as number | null, (row[9] as number | null) ?? null) * reliab;
       const key = `${season}|${pos}`;
       const raw: Raw = {
         card: {
@@ -194,7 +195,7 @@ export function extraCards(): Card[] {
       if (val == null) continue;
       const ref = REF.get(`${season}|${pos}`);
       if (!ref) continue;
-      const prod = production(pos, apps, row[3] as number, row[4] as number, row[5] as number, (row[9] as number | null) ?? null) * (apps / (apps + 8));
+      const prod = production(pos, apps, row[3] as number, row[4] as number | null, row[5] as number | null, (row[9] as number | null) ?? null) * (apps / (apps + 8));
       const blend = 0.58 * frac(ref.val, val) + 0.3 * frac(ref.prod, prod) + 0.12 * frac(ref.apps, apps);
       const rating = Math.round(curve(frac(ref.blend, blend)));
       out.push({
