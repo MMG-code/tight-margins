@@ -64,7 +64,10 @@ function loadSave(): CupState | null {
   } catch { return null; }
 }
 function writeSave(s: CupState | null) {
-  try { if (s) localStorage.setItem(SAVE_KEY, JSON.stringify(s)); else localStorage.removeItem(SAVE_KEY); } catch { /* storage full or blocked */ }
+  try {
+    if (s) localStorage.setItem(SAVE_KEY, JSON.stringify({ ...s, savedAt: Date.now() }));
+    else localStorage.removeItem(SAVE_KEY);
+  } catch { /* storage full or blocked */ }
 }
 interface HistItem { id: string; at: string; level: Level; size: number; result: string; won: boolean }
 function loadHist(): HistItem[] {
@@ -110,6 +113,11 @@ function narrativeOf(s: CupState) {
     const scorers = new Map<string, number>();
     for (const e of m.goalEvents) if (e.side === side) scorers.set(e.scorer, (scorers.get(e.scorer) ?? 0) + 1);
     const top = [...scorers.entries()].sort((a, b) => b[1] - a[1])[0];
+    // Match logs store boost and strength from the home/away sides, not
+    // from the user's seat. Flip both when the player is the away team.
+    const userBoostId = side === 0 ? m.boost : m.oppBoost;
+    const userStr = side === 0 ? m.userStrength : m.oppStrength;
+    const oppStr = side === 0 ? m.oppStrength : m.userStrength;
     return {
       roundName: roundName(s.cfg.size, m.round),
       opponent: s.teams[oppId]?.name ?? "the opposition",
@@ -118,8 +126,8 @@ function narrativeOf(s: CupState) {
       extraTime: m.extraTime,
       goalOrder: [...m.goalEvents].sort((a, b) => a.min - b.min).map((e) => (e.side === side ? 0 : 1) as 0 | 1),
       topScorer: top?.[0], topScorerGoals: top?.[1],
-      boostLabel: m.boost ? boostById(m.boost)?.label : undefined,
-      strengthGap: m.oppStrength !== undefined && m.userStrength !== undefined ? m.oppStrength - m.userStrength : undefined,
+      boostLabel: userBoostId ? boostById(userBoostId)?.label : undefined,
+      strengthGap: oppStr !== undefined && userStr !== undefined ? oppStr - userStr : undefined,
     };
   });
   return cupNarrative({
@@ -933,7 +941,7 @@ function incomingCup(): CupConfig | undefined {
 // ------------------------------------------------------------------ root
 type Screen = "setup" | "draft" | "bracket" | "boost" | "match" | "final";
 
-export function DraftCupMode(props: { onBack: () => void }) {
+export function DraftCupMode(props: { onBack: () => void; autoResume?: boolean }) {
   const [cup, setCup] = useState<CupState | null>(() => loadSave());
   const cupRef = useRef<CupState | null>(cup);
   const [screen, setScreen] = useState<Screen>("setup");
@@ -979,6 +987,14 @@ export function DraftCupMode(props: { onBack: () => void }) {
       if (s.phase !== "draft") open(); else setBusy("Offline, retry");
     });
   }, [go]);
+  const autoResumed = useRef(false);
+  useEffect(() => {
+    if (!props.autoResume || autoResumed.current) return;
+    const s = cupRef.current;
+    if (!s || s.phase === "done") return;
+    autoResumed.current = true;
+    resume();
+  }, [props.autoResume, resume]);
   const toMenu = useCallback(() => { setHist(loadHist()); setTwoSaved(twoPSummary()); go("setup"); }, [go]);
 
   const onPick = useCallback((i: number) => {

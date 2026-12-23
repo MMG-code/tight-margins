@@ -36,7 +36,7 @@
 .intro-skip,
 .intro-unmute {
   position: absolute; z-index: 2;
-  min-height: 40px; padding: 0 14px; border-radius: 999px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
   border: 1px solid rgba(255,255,255,.35);
   background: rgba(5, 7, 12, .62);
   color: #fff;

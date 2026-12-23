@@ -71,6 +71,7 @@ export function App() {
   const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : deepPhotos ? "photos" : takeRetryView(VIEWS) ?? "hub"));
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
+  const [cupResume, setCupResume] = useState(false);
   const [intro, setIntro] = useState(() => !deepCup && !deepPhotos && !introSeen());
   const [phase, setPhase] = useState<TransitionPhase>("idle");
   const [accent, setAccent] = useState(ACCENT.hub);
@@ -159,7 +160,7 @@ export function App() {
     case "draftcup":
       body = (
         <Suspense fallback={fallback("Laying the cup draw")}>
-          <DraftCup onBack={back} />
+          <DraftCup onBack={back} autoResume={cupResume} />
         </Suspense>
       );
       break;
@@ -205,7 +206,7 @@ export function App() {
           introReady={!intro}
           onReplay={() => setIntro(true)}
           onDuel={(id) => { setDuelResume(id ?? null); go("duel"); }}
-          onCup={() => go("draftcup")}
+          onCup={(resume) => { setCupResume(!!resume); go("draftcup"); }}
           onGuess={() => go("guesswho")}
           onCareer={(id) => { setCareerResume(id ?? null); go("manager"); }}
           onTrophies={() => go("achievements")}
@@ -230,12 +231,25 @@ export function App() {
   );
 }
 
+/** Peek at a saved in-progress Draft Cup without loading the cup engine. */
+function savedDraftCup(): { title: string; detail: string; at: number } | null {
+  try {
+    const raw = localStorage.getItem("tm-draftcup-v1");
+    if (!raw) return null;
+    const s = JSON.parse(raw) as { v?: number; phase?: string; slotIdx?: number; savedAt?: number; cfg?: { size?: number } };
+    if (!s || s.v !== 1 || !s.cfg || (s.phase !== "draft" && s.phase !== "bracket")) return null;
+    const title = s.phase === "draft" ? `Drafting ${s.slotIdx ?? 0} of 11` : "Knockout rounds";
+    const detail = s.cfg.size ? `${s.cfg.size}-team cup` : "Saved cup";
+    return { title, detail, at: typeof s.savedAt === "number" ? s.savedAt : 0 };
+  } catch { return null; }
+}
+
 // ------------------------------------------------------------------ hub
 function Hub(props: {
   introReady: boolean;
   onReplay: () => void;
   onDuel: (resumeId?: number) => void;
-  onCup: () => void;
+  onCup: (resume?: boolean) => void;
   onGuess: () => void;
   onCareer: (id?: number) => void;
   onTrophies: () => void;
@@ -245,19 +259,24 @@ function Hub(props: {
 }) {
   const matches = useQuery({ queryKey: ["matches"], queryFn: () => api.listMatches({ limit: 50 }) });
   const careers = useQuery({ queryKey: ["careers"], queryFn: () => api.listCareers({ limit: 5 }) });
+  const savedCup = useMemo(savedDraftCup, []);
 
   const cont = useMemo(() => {
+    const stamp = (v: string | number) => (typeof v === "number" ? v : Date.parse(v) || 0);
     const m = matches.data?.matches.find((x) => x.status === "playing");
     const c = careers.data?.careers[0];
-    if (m && (!c || m.updatedAt >= c.updatedAt)) {
+    const picks: { kind: "duel" | "career" | "cup"; id?: number; title: string; detail: string; label: string; at: number }[] = [];
+    if (m) {
       const detail = `${seasonLabel(m.spanStart)} span · ${m.mode === "progressive" ? "One a season" : "Classic"} · ${m.teamSize === 11 ? "11" : "7"}-a-side`;
-      return { kind: "duel" as const, id: m.id, title: `${m.player1} v ${m.player2}`, detail, label: "Sealed-card duel" };
+      picks.push({ kind: "duel", id: m.id, title: `${m.player1} v ${m.player2}`, detail, label: "Sealed-card duel", at: stamp(m.updatedAt) });
     }
     if (c) {
-      return { kind: "career" as const, id: c.id, title: `${c.managerName} at ${c.club}`, detail: `Season ${seasonLabel(c.season)}`, label: "The Long Haul" };
+      picks.push({ kind: "career", id: c.id, title: `${c.managerName} at ${c.club}`, detail: `Season ${seasonLabel(c.season)}`, label: "The Long Haul", at: stamp(c.updatedAt) });
     }
-    return null;
-  }, [matches.data, careers.data]);
+    if (savedCup) picks.push({ ...savedCup, kind: "cup", label: "Draft Cup", at: savedCup.at });
+    picks.sort((a, b) => b.at - a.at);
+    return picks[0] ?? null;
+  }, [matches.data, careers.data, savedCup]);
 
   const offline = useOfflineStatus();
   const warm = (k: keyof typeof loaders) => () => { loaders[k]().catch(() => { /* the mode itself reports it */ }); };
@@ -314,8 +333,13 @@ function Hub(props: {
         <button
           type="button"
           className="hb-continue rise-in"
-          onClick={() => { play("tap"); cont.kind === "duel" ? props.onDuel(cont.id) : props.onCareer(cont.id); }}
-          onPointerEnter={warm(cont.kind === "duel" ? "duel" : "career")}
+          onClick={() => {
+            play("tap");
+            if (cont.kind === "duel") props.onDuel(cont.id);
+            else if (cont.kind === "career") props.onCareer(cont.id);
+            else props.onCup(true);
+          }}
+          onPointerEnter={warm(cont.kind === "duel" ? "duel" : cont.kind === "career" ? "career" : "cup")}
         >
           <span className="hb-continue-main">
             <span className="hb-kicker">CONTINUE · {cont.label.toUpperCase()}</span>
@@ -326,7 +350,7 @@ function Hub(props: {
         </button>
       )}
 
-      <DailyStrip onDuel={() => props.onDuel()} onCup={props.onCup} onGuess={props.onGuess} warm={warm} />
+      <DailyStrip onDuel={() => props.onDuel()} onCup={() => props.onCup()} onGuess={props.onGuess} warm={warm} />
 
       <h2 className="hb-section">Choose your game</h2>
       <div className="hb-cards">
@@ -338,7 +362,7 @@ function Hub(props: {
         <ModeCard
           tone="green" no="02" tag="NEW" isNew title="Draft Cup"
           body="Draft a side from any era, then fight a knockout cup against AI of every difficulty."
-          art={ART.draftcup} onClick={props.onCup} onWarm={warm("cup")}
+          art={ART.draftcup} onClick={() => props.onCup()} onWarm={warm("cup")}
         />
         <ModeCard
           tone="mustard" no="03" tag="NEW · QUIZ" isNew title="Who Am I?"

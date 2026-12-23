@@ -345,9 +345,25 @@ function Setup(props: {
   const videoOk = starts.includes(2016);
   const chosenStart =
     era === "video" && videoOk ? 2016 : era === "choose" && starts.includes(startYear) ? startYear : null;
-  const previewSpan = chosenStart ?? starts[Math.floor(starts.length / 2)] ?? null;
   const budgetFor = (span: number, mult: number) => tierBudget(eraBudget(span, leagues, formation), mult);
-  const previewBudget = previewSpan ? budgetFor(previewSpan, tier.mult) : null;
+  // A random span is drawn at kick-off, so the setup preview must not quote
+  // one era's budget as if it were the starting figure.
+  const budgetRange = (mult: number): { min: number; max: number } | null => {
+    if (chosenStart != null) {
+      const n = budgetFor(chosenStart, mult);
+      return { min: n, max: n };
+    }
+    if (!starts.length) return null;
+    const vals = starts.map((s) => budgetFor(s, mult));
+    return { min: Math.min(...vals), max: Math.max(...vals) };
+  };
+  const previewRange = budgetRange(tier.mult);
+  const formatBudgetRange = (mult: number) => {
+    const range = budgetRange(mult);
+    if (!range) return "—";
+    return range.min === range.max ? money(range.min) : `${money(range.min)}–${money(range.max)}`;
+  };
+  const previewBudgetLabel = previewRange ? formatBudgetRange(tier.mult) : null;
 
   // Era-pack player-season counts for the current leagues (one pass, memoised).
   const eraCounts = useMemo(() => {
@@ -444,7 +460,7 @@ function Setup(props: {
     `${teamSize}-a-side`,
     `${leagues.length === ALL_LEAGUES.length ? `All ${ALL_LEAGUES.length} leagues` : leagues.length ? leagues.join(" + ") : "No league"} · ${packs.length === 5 ? "all eras" : `${packs.length} era${packs.length === 1 ? "" : "s"}`}`,
     era === "random" ? "Random span" : era === "video" ? "Video era 2016/17" : chosenStart ? `${seasonLabel(chosenStart)} start` : "Choose",
-    previewBudget ? `${tier.label} ${money(previewBudget)}` : tier.label,
+    previewBudgetLabel ? `${tier.label} ${previewBudgetLabel}` : tier.label,
   ];
   const next = (i: number) => { play("tap"); setOpen(i + 1); };
   const pick = (fn: () => void) => () => { play("tap"); fn(); };
@@ -460,7 +476,7 @@ function Setup(props: {
       <button type="button" className="ticket" onClick={startDaily} aria-label="Play today's Daily Duel"
         style={{ display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", padding: "10px 14px", marginBottom: 12 }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Daily Duel &middot; {dailyPlan.date}{dailyStreak > 1 ? ` &middot; ${dailyStreak}-day streak` : ""}</span><br />
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Daily Duel &middot; {dailyPlan.date}{dailyStreak > 1 ? ` \u00B7 ${dailyStreak}-day streak` : ""}</span><br />
           <b className="headline" style={{ fontSize: 18 }}>
             {dailyPlan.mode === "progressive" ? "One a season" : "Classic"} &middot; {dailyPlan.teamSize}-a-side &middot; {dailyPlan.leagues.join(" + ")} &middot; {dailyPlan.tierLabel} budget
           </b><br />
@@ -591,12 +607,12 @@ function Setup(props: {
             {TIERS.map((t) => (
               <button key={t.id} type="button" aria-pressed={tier.id === t.id} onClick={pick(() => setTier(t))} className={`du-tier ${tier.id === t.id ? "du-tier-on" : ""}`}>
                 <span className="du-tier-name">{t.label}</span>
-                <span className="du-tier-amt">{previewSpan ? money(budgetFor(previewSpan, t.mult)) : "—"}</span>
+                <span className={`du-tier-amt ${chosenStart == null && starts.length ? "du-tier-amt-range" : ""}`}>{formatBudgetRange(t.mult)}</span>
                 <span className="du-tier-note">{t.note}</span>
               </button>
             ))}
           </div>
-          <p className="du-hint">Budgets scale with the era{previewBudget && previewSpan ? `: about ${money(previewBudget)} each around ${seasonLabel(previewSpan)}` : ""}. Everything is judged against it at full time.</p>
+          <p className="du-hint">Budgets scale with the era{previewRange && chosenStart != null ? `: ${money(previewRange.min)} each for a ${seasonLabel(chosenStart)} start` : previewRange && previewRange.min !== previewRange.max ? `: ${money(previewRange.min)}–${money(previewRange.max)} each, set by the span drawn at kick-off` : previewRange ? `: ${money(previewRange.min)} each` : ""}. Everything is judged against it at full time.</p>
         </Step>
       </div>
 
