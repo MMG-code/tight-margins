@@ -9,8 +9,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A new screen eases up into place. Runs when the screen mounts, never on re-render. */
-  #root main > * { animation: mx-screen 0.34s var(--mx-ease) both; }
+  /* A new screen eases up into place. Skip the lazy-load skeleton so the real screen does not restart it. */
+  #root main > *:not([role="status"]) { animation: mx-screen 0.34s var(--mx-ease) both; }
   @keyframes mx-screen { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
   /* Panels and tickets rise in one after another. */

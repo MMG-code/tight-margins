@@ -62,22 +62,23 @@
 }
 
 .mode-stage { position: relative; min-height: 100%; }
-.mode-stage.is-turning {
-  transform-origin: left center;
-  animation: page-turn 0.32s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes page-turn {
-  0% { transform: perspective(1200px) rotateY(-18deg); opacity: 0.35; }
-  100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
-}
+.mode-stage.is-busy { pointer-events: none; }
 .mode-wipe {
-  position: fixed; inset: 0; z-index: 70; pointer-events: none;
-  background: linear-gradient(115deg, transparent 0 38%, var(--wipe, #19c37d) 46%, #f4f7fb 50%, transparent 58%);
-  animation: mode-slash 0.32s ease-out both;
+  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 86%, var(--wipe, #19c37d) 86% 90%, #f4f7fb 90% 93%, transparent 93%),
+    #0b1f3a;
+  transform: translateX(-101%);
 }
-@keyframes mode-slash {
-  from { transform: translateX(-70%); opacity: 0.95; }
-  to { transform: translateX(70%); opacity: 0; }
+.mode-stage.is-cover .mode-wipe { animation: mode-cover 0.28s cubic-bezier(.2,.7,.2,1) both; }
+.mode-stage.is-reveal .mode-wipe { animation: mode-reveal 0.28s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes mode-cover {
+  from { transform: translateX(-101%); }
+  to { transform: translateX(0); }
+}
+@keyframes mode-reveal {
+  from { transform: translateX(0); }
+  to { transform: translateX(101%); }
 }
 
 @media (max-width: 430px) {
@@ -89,5 +90,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .intro-video { transition: none; }
-  .mode-stage.is-turning, .mode-wipe { animation: none !important; }
+  .mode-wipe { display: none; }
 }

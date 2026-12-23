@@ -1,15 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { AchievementToaster } from "./AchievementToaster";
-import { ScreenWipe } from "./Motion";
 import { SoundToggle } from "./SoundToggle";
 import { play } from "./sound";
 import { SaveHealthBanner } from "./SaveHealth";
 import { ScreenSkeleton } from "./Art";
 import { ART } from "./art";
 import { IntroMontage, introSeen } from "./IntroMontage";
-import { ModeTransition } from "./ModeTransition";
+import { COVER_MS, ModeTransition, REVEAL_MS, type TransitionPhase } from "./ModeTransition";
 import { TAGLINE, seasonLabel } from "./lib";
 import { BrandLogo } from "./BrandLogo";
 import { TICKER_LEAGUES, tickerLogoUrl } from "./leagueTicker";
@@ -25,6 +24,7 @@ const loaders = {
   trophies: () => import("./AchievementsScreen"),
   guess: () => import("./GuessWho"),
   info: () => import("./Info"),
+  photos: () => import("./PlayerFaces"),
 };
 const Duel = lazy(() => loaders.duel().then((m) => ({ default: m.DuelMode })));
 const DraftCup = lazy(() => loaders.cup().then((m) => ({ default: m.DraftCupMode })));
@@ -32,7 +32,7 @@ const Manager = lazy(() => loaders.career().then((m) => ({ default: m.ManagerMod
 const Trophies = lazy(() => loaders.trophies().then((m) => ({ default: m.AchievementsScreen })));
 const GuessWho = lazy(() => loaders.guess().then((m) => ({ default: m.GuessWhoMode })));
 const Info = lazy(loaders.info);
-const PlayerFaces = lazy(() => import("./PlayerFaces").then((m) => ({ default: m.PlayerFaces })));
+const PlayerFaces = lazy(() => loaders.photos().then((m) => ({ default: m.PlayerFaces })));
 
 type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data" | "photos";
 
@@ -50,6 +50,20 @@ const ACCENT: Record<View, string> = {
 
 const VIEWS = Object.keys(ACCENT) as View[];
 
+const VIEW_LOAD: Partial<Record<View, () => Promise<unknown>>> = {
+  duel: loaders.duel,
+  draftcup: loaders.cup,
+  guesswho: loaders.guess,
+  manager: loaders.career,
+  achievements: loaders.trophies,
+  rules: loaders.info,
+  data: loaders.info,
+  photos: loaders.photos,
+};
+
+const wait = (ms: number) => new Promise<void>((resolve) => { window.setTimeout(resolve, ms); });
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function App() {
   // A shared Draft Cup link (#cup=...) opens the cup screen straight away.
   const deepCup = location.hash.startsWith("#cup=");
@@ -58,8 +72,54 @@ export function App() {
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
   const [intro, setIntro] = useState(() => !deepCup && !deepPhotos && !introSeen());
-  const [wipe, setWipe] = useState(0);
+  const [phase, setPhase] = useState<TransitionPhase>("idle");
   const [accent, setAccent] = useState(ACCENT.hub);
+  const viewRef = useRef(view);
+  const busyRef = useRef(false);
+  const queuedRef = useRef<View | null>(null);
+  const runRef = useRef<(next: View, hist: "push" | "replace" | "none") => Promise<void>>(async () => {});
+
+  runRef.current = async (next, hist) => {
+    if (busyRef.current) {
+      queuedRef.current = next;
+      // Extra taps rewrite the in-flight destination instead of stacking history.
+      if (hist === "push" || hist === "replace") history.replaceState({ v: next }, "");
+      return;
+    }
+    if (next === viewRef.current) {
+      if (hist === "push") history.pushState({ v: next }, "");
+      return;
+    }
+    busyRef.current = true;
+    if (hist === "push") history.pushState({ v: next }, "");
+    else if (hist === "replace") history.replaceState({ v: next }, "");
+    setAccent(ACCENT[next]);
+    const skipMotion = reducedMotion();
+    if (!skipMotion) {
+      setPhase("cover");
+      await wait(COVER_MS);
+    }
+    try { await VIEW_LOAD[next]?.(); } catch { /* the screen itself reports a failed chunk */ }
+    viewRef.current = next;
+    setView(next);
+    window.scrollTo({ top: 0 });
+    if (!skipMotion) {
+      // Keep the wipe shut until the lazy screen has replaced its skeleton.
+      const start = performance.now();
+      while (performance.now() - start < 2500) {
+        await wait(16);
+        if (!document.querySelector("#root main .sk-ball")) break;
+      }
+      await wait(32);
+      setPhase("reveal");
+      await wait(REVEAL_MS);
+      setPhase("idle");
+    }
+    busyRef.current = false;
+    const queued = queuedRef.current;
+    queuedRef.current = null;
+    if (queued && queued !== viewRef.current) await runRef.current(queued, "none");
+  };
 
   // Once the hub is up and the intro is out of the way, quietly save the
   // rest of the game so every mode opens without a connection.
@@ -72,25 +132,18 @@ export function App() {
   // Browser/Android back returns to the hub instead of leaving the game.
   useEffect(() => {
     const onPop = () => {
-      setAccent(ACCENT.hub);
-      setWipe((n) => n + 1);
-      setView((history.state?.v as View | undefined) ?? "hub");
+      const next = (history.state?.v as View | undefined) ?? "hub";
+      void runRef.current(next, "none");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const go = useCallback((v: View) => {
-    history.pushState({ v }, "");
-    setAccent(ACCENT[v]);
-    setWipe((n) => n + 1);
-    setView(v);
-    window.scrollTo({ top: 0 });
+    void runRef.current(v, busyRef.current ? "replace" : "push");
   }, []);
   const back = useCallback(() => {
-    setAccent(ACCENT.hub);
-    setWipe((n) => n + 1);
     if (history.state?.v) history.back();
-    else setView("hub");
+    else void runRef.current("hub", "none");
   }, []);
 
   const fallback = (label: string) => <ScreenSkeleton label={label} />;
@@ -167,12 +220,11 @@ export function App() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {intro && <IntroMontage onDone={() => setIntro(false)} />}
       <SaveHealthBanner />
-      <ModeTransition token={wipe} accent={accent}>
+      <ModeTransition phase={phase} accent={accent}>
         <main className={view === "hub" ? "hub-shell" : "mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6"}>
           <ErrorScreen key={view} view={view} onHub={back}>{body}</ErrorScreen>
         </main>
       </ModeTransition>
-      <ScreenWipe view={view} />
       <AchievementToaster />
     </div>
   );
