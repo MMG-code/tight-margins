@@ -39,12 +39,49 @@ function offlinePlugin(): Plugin {
   };
 }
 
+
+/** Emits the approved manager intro (stored as base64 parts in assets-src/
+ *  because the GitHub connector cannot push binary files) as real media
+ *  files in dist/media/, and serves them decoded in dev. */
+function introMediaPlugin(): Plugin {
+  const dir = resolve(__dirname, "assets-src");
+  const read = (name: string) => {
+    if (name.endsWith(".mp4")) {
+      const parts = readdirSync(dir).filter((f) => f.startsWith("intro-manager-v5.mp4.b64.")).sort();
+      return Buffer.from(parts.map((f) => readFileSync(join(dir, f), "utf8")).join(""), "base64");
+    }
+    return Buffer.from(readFileSync(join(dir, "intro-manager-v5-poster.jpg.b64"), "utf8"), "base64");
+  };
+  const files: Record<string, string> = {
+    "media/intro-manager-v5.mp4": "video/mp4",
+    "media/intro-manager-v5-poster.jpg": "image/jpeg",
+  };
+  return {
+    name: "tm-intro-media",
+    generateBundle() {
+      for (const fileName of Object.keys(files)) {
+        this.emitFile({ type: "asset", fileName, source: read(fileName) });
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = (req.url ?? "").replace(/^\//, "").split("?")[0] ?? "";
+        if (!(name in files)) return next();
+        const body = read(name);
+        res.setHeader("Content-Type", files[name] ?? "application/octet-stream");
+        res.setHeader("Content-Length", body.length);
+        res.end(body);
+      });
+    },
+  };
+}
+
 // base "./" so the build works from any path, including GitHub Pages
 // project sites (https://user.github.io/repo/).
 export default defineConfig({
   root: "client",
   base: "./",
-  plugins: [react(), tailwindcss(), offlinePlugin()],
+  plugins: [react(), tailwindcss(), introMediaPlugin(), offlinePlugin()],
   build: {
     outDir: "../dist",
     emptyOutDir: true,
