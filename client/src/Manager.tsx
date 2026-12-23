@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import * as M from "./career";
 import { ClubBadge, ClubTag } from "./Badge";
+import { PlayerPhoto } from "./PlayerPhoto";
 import { ClubFacts, LeagueBadge } from "./Crest";
 import { FixtureHeader, LiveMatchScreen } from "./MatchScene";
 import { CupsTab } from "./Cups";
@@ -651,6 +652,7 @@ function PlayerRow(props: {
   const noBadgeClub = props.showClub === "Free agent" || props.showClub === "Abroad";
   const inner = (
     <>
+      <PlayerPhoto name={p.name} pos={p.pos} club={p.club} variant="avatar" size={36} />
       <span className={`pos-badge pos-${p.pos}`}>{POS_LABEL[p.pos]}</span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
