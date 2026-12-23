@@ -133,6 +133,11 @@ def main():
               "names_filled": 0, "splits_merged": 0, "split_rows_folded": 0}
 
     # --- D04: fold pl* records into their Transfermarkt record ---
+    # The seasons stay in the file they came from. The Long Haul and the
+    # default pools read players.json alone, so a Premier League season moved
+    # to an extra-league file would vanish there. When the Transfermarkt record
+    # lives in another file, the pl* record stays put under the new id and
+    # game.ts joins the two by id. The old id is kept in "was" for old saves.
     by_id = {}
     for path, data in datasets.items():
         for p in data["players"]:
@@ -140,8 +145,18 @@ def main():
     for pl_id, tm_id in splits.items():
         if pl_id not in by_id or tm_id not in by_id:
             continue
-        tm = by_id[tm_id][0][1]
+        tm_any = by_id[tm_id][0][1]
         for path, pl in by_id[pl_id]:
+            tm = next((p for f, p in by_id[tm_id] if f == path), None)
+            if tm is None:
+                for k in ("i", "n", "c", "d", "p"):
+                    pl[k] = tm_any[k] or pl[k]
+                for season in pl["v"]:
+                    pl["v"][season] = tm_any["v"].get(season, pl["v"][season])
+                pl["was"] = [pl_id]
+                by_id[tm_id].append((path, pl))
+                counts["split_rows_folded"] += len(pl["s"])
+                continue
             for season, row in pl["s"].items():
                 if season not in tm["s"]:
                     tm["s"][season] = row
@@ -149,6 +164,7 @@ def main():
             for season, v in pl["v"].items():
                 tm["v"].setdefault(season, v)
             tm["lv"] = max(tm["lv"], pl["lv"])
+            tm["was"] = sorted({*tm.get("was", []), pl_id})
             datasets[path]["players"] = [p for p in datasets[path]["players"] if p["i"] != pl_id]
         counts["splits_merged"] += 1
 
@@ -212,6 +228,17 @@ def main():
                 if r.get("cleanSheets") == 0:
                     r["cleanSheets"] = None
         leeds.setdefault("meta", {})["minutesFix"] = "mpg-v1"
+        save(leeds_path, leeds)
+    # D04 again: a split player listed here under both ids would come back twice.
+    doubled = [i for i in leeds["players"] if splits.get(i) in leeds["players"]]
+    for pl_id in doubled:
+        old = leeds["players"].pop(pl_id)
+        for season, row in old["seasons"].items():
+            leeds["players"][splits[pl_id]]["seasons"].setdefault(season, row)
+        for squad in leeds["bySeason"].values():
+            squad["playerIds"] = [splits[pl_id] if i == pl_id else i for i in squad["playerIds"]]
+        leeds["meta"]["uniquePlayers"] = len(leeds["players"])
+    if doubled:
         save(leeds_path, leeds)
     print(json.dumps(counts, indent=1))
 
