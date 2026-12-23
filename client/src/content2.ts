@@ -6,6 +6,7 @@
 // pages — with no real-world claims. Pack 1 lives in hub.ts/complexity.ts;
 // this module only adds variety on top and never overrides it.
 import { ageOf, squadOf, tableOf, type Career, type MPlayer } from "./career";
+import { CUP_POOLS, GUESS_POOLS } from "./beats";
 import { hubOf, squadHub, type DiscourseEvent, type HubState, type NewsItem } from "./hub";
 
 interface Content2State extends HubState {
@@ -21,13 +22,10 @@ function seeded(c: Career, salt: number): () => number {
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 const pick = <T,>(rng: () => number, arr: readonly T[]): T => arr[Math.floor(rng() * arr.length)] as T;
-const hash = (s: string): number => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return h >>> 0;
-};
-const pickSeeded = <T,>(seed: string, arr: readonly T[]): T => arr[hash(seed) % arr.length] as T;
 const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th"}`;
+
+// Quiz and cup lines live in beats.ts, so those modes skip the career data.
+export * from "./beats";
 
 // ---------------------------------------------------------------- manager news
 // Each pool is [headline, body] templates over a shared context. A story only
@@ -232,118 +230,6 @@ export function maybeDiscourse2(c: Career): DiscourseEvent | null {
   };
   st.discourse = [ev, ...st.discourse].slice(0, 40);
   return ev;
-}
-
-// ------------------------------------------------------------------ Guess Who
-export interface Beat { kicker: string; line: string }
-const GUESS_EARLY = [
-  "First clue, first instincts. The studio desk is watching.",
-  "One clue in and the silhouette already looks familiar.",
-  "Under the lights, every guess is a statement.",
-  "The floodlights are on. Trust the first name that came to mind?",
-];
-const GUESS_MID = [
-  "Halfway through the clues. The picture is sharpening.",
-  "The trail is warm now — one club badge could crack it.",
-  "Somewhere in your memory, this career is filed away.",
-  "The desk is split. This is where good players earn it.",
-];
-const GUESS_LATE = [
-  "Last clues, last chances. Name him or lose him.",
-  "The silhouette is nearly a face. Say the name.",
-  "Everything is on the table now — no hiding place.",
-  "Final stretch under the lights. Commit.",
-];
-const GUESS_WON_FAST = [
-  "Solved in a flash. That is elite recall.",
-  "Barely needed the clues. The desk applauds.",
-  "Instant recognition — a proper football brain.",
-];
-const GUESS_WON = [
-  "Got him. The clues fell into place.",
-  "Correct — patience and memory win the day.",
-  "Named under the lights. Well played.",
-];
-const GUESS_WON_LATE = [
-  "At the death! The last clue did the heavy lifting.",
-  "Scraped home, but they all count.",
-  "Down to the wire — and you held your nerve.",
-];
-const GUESS_LOST = [
-  "The silhouette keeps its secret this time.",
-  "So close, yet the name stayed hidden.",
-  "The desk got it. You will get the next one.",
-];
-const GUESS_GAVE_UP = [
-  "White flag raised. Some silhouettes are just cruel.",
-  "You waved it through — the reveal still stings.",
-];
-export const GUESS_POOLS = { GUESS_EARLY, GUESS_MID, GUESS_LATE, GUESS_WON_FAST, GUESS_WON, GUESS_WON_LATE, GUESS_LOST, GUESS_GAVE_UP };
-
-/** Narrative beat for a Guess Who round, from clue count and outcome only. */
-export function guessBeat(o: {
-  shown: number; total: number; done: boolean; won: boolean; gaveUp?: boolean; seed: string;
-}): Beat {
-  const s = `${o.seed}|${o.shown}|${o.done}|${o.won}`;
-  if (o.done && o.won)
-    return { kicker: "Full time · solved",
-      line: pickSeeded(s, o.shown <= 3 ? GUESS_WON_FAST : o.shown >= o.total - 1 ? GUESS_WON_LATE : GUESS_WON) };
-  if (o.done)
-    return { kicker: o.gaveUp ? "Full time · waved through" : "Full time · unsolved",
-      line: pickSeeded(s, o.gaveUp ? GUESS_GAVE_UP : GUESS_LOST) };
-  const frac = o.total > 0 ? o.shown / o.total : 0;
-  return frac >= 0.75
-    ? { kicker: "Final clues", line: pickSeeded(s, GUESS_LATE) }
-    : frac >= 0.4
-      ? { kicker: "The trail warms", line: pickSeeded(s, GUESS_MID) }
-      : { kicker: "Under the lights", line: pickSeeded(s, GUESS_EARLY) };
-}
-
-// ------------------------------------------------------------------ Draft Cup
-const CUP_WON = [
-  "Champions under the lights. Drafted, built, delivered.",
-  "The trophy lift, studio lights blazing. What a run.",
-  "From first pick to final whistle — a masterclass in squad building.",
-  "Silverware secured. The desk is calling it a drafting clinic.",
-];
-const CUP_FINAL_LOSS = [
-  "So close to the trophy. The final is the cruellest round.",
-  "Beaten at the last hurdle — but what a cup run.",
-  "Runners-up under the lights. Draft again and finish the job.",
-];
-const CUP_DEEP = [
-  "A deep run, ended by fine margins. The bracket is merciless.",
-  "Knocked out late on. One more scorer and who knows?",
-  "The dream dies in the latter rounds — margins, always margins.",
-];
-const CUP_EARLY = [
-  "Out early. The draft board giveth, the bracket taketh away.",
-  "A short cup story this time. Rebuild and go again.",
-  "First hurdles are the slipperiest. Shake it off.",
-];
-const CUP_BLOWOUT_WIN = [
-  "A rout on the road to glory — goals everywhere.",
-  "Clinical. The opposition never laid a glove on you.",
-];
-const CUP_SHUTOUT = [
-  "Clean sheets win cups. Your back line was a wall.",
-  "Nothing got past that defence all tournament.",
-];
-export const CUP_POOLS = { CUP_WON, CUP_FINAL_LOSS, CUP_DEEP, CUP_EARLY, CUP_BLOWOUT_WIN, CUP_SHUTOUT };
-
-/** Narrative beat for a finished Draft Cup run, from results only. */
-export function cupBeat(o: {
-  won: boolean; played: number; totalRounds: number; gf: number; ga: number; seed: string;
-}): Beat {
-  const s = `${o.seed}|${o.played}|${o.gf}|${o.ga}`;
-  if (o.won && o.ga === 0 && o.played >= 3)
-    return { kicker: "Champions · shutout run", line: pickSeeded(s, CUP_SHUTOUT) };
-  if (o.won && o.played > 0 && o.gf / o.played >= 3)
-    return { kicker: "Champions · goal rush", line: pickSeeded(s, CUP_BLOWOUT_WIN) };
-  if (o.won) return { kicker: "Champions", line: pickSeeded(s, CUP_WON) };
-  if (o.played >= o.totalRounds) return { kicker: "Beaten finalists", line: pickSeeded(s, CUP_FINAL_LOSS) };
-  if (o.played >= Math.max(2, o.totalRounds - 1)) return { kicker: "Deep run", line: pickSeeded(s, CUP_DEEP) };
-  return { kicker: "Early exit", line: pickSeeded(s, CUP_EARLY) };
 }
 
 // --------------------------------------------------------------------- counts

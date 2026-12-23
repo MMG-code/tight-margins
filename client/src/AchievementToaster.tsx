@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { subscribe } from "./achievements";
-import type { Achievement, AchievementMode } from "./achievements";
+import { subscribe } from "./achievementStore";
+import type { Achievement, AchievementMode } from "./achievementStore";
 import { play } from "./sound";
 import "./achievements.css";
 
