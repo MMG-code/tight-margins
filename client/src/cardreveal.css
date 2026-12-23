@@ -45,7 +45,8 @@
   top: 66px; bottom: 0; border-radius: 4px 4px 16px 16px; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
 }
-.cr-pack-brand { font-size: 22px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); }
+.cr-pack-brand { display: flex; justify-content: center; }
+.cr-pack-brand .tm-crest { width: 36px; height: 36px; }
 .cr-pack-sub { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; color: #d7e3f7; }
 .cr-pack-foil {
   position: absolute; inset: 10px; border-radius: 10px;

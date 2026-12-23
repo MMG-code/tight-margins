@@ -9,6 +9,7 @@ import {
 import { LeaguePicker, sameLeagues, useLeagueData, useLeaguePool } from "./LeaguePicker";
 import { BoostScreen, Draft, ERA_LABEL, FormationDots, MatchCore, ModeToggle, Section, TopBar, copyText, rnd, surname, type DraftView } from "./DraftCup";
 import { play } from "./sound";
+import { BrandLogo } from "./BrandLogo";
 import "./draftcup2p.css";
 
 const SAVE_KEY = "tm-draftcup-2p-v1";
@@ -40,6 +41,7 @@ function Cover(props: { name: string; line: string; onGo: () => void; onMenu: ()
   useEffect(() => { btn.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, []);
   return (
     <div className="dc2-cover" role="dialog" aria-label={`Pass the phone to ${props.name}`}>
+      <div className="dc2-cover-brand"><BrandLogo variant="mark" /></div>
       <p className="dc2-cover-cap dc-condensed">TIGHT MARGINS &middot; NO PEEKING</p>
       <p className="dc2-cover-pass headline dc-condensed">Pass the phone to</p>
       <p className="dc2-cover-name headline dc-condensed">{props.name}</p>

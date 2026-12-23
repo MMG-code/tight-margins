@@ -2,6 +2,7 @@
 export const seasonLabel = (start: number) =>
   `${start}/${String((start + 1) % 100).padStart(2, "0")}`;
 export const HEADLINE = { players: 22000, rows: 103872 } as const;
+export const TAGLINE = "Inches decide seasons.";
 export const LEAGUE_NAME: Record<string, string> = {
   PL: "Premier League",
   ES: "La Liga",

@@ -24,7 +24,7 @@ function offlinePlugin(): Plugin {
       const later = assets.filter((f) => !start.includes(f)).sort((a, b) => order(a) - order(b) || a.localeCompare(b));
       const cache = "tight-margins-assets";
       writeFileSync(join(out, "offline.json"), JSON.stringify({ cache, files: later.map((f) => [f, statSync(join(out, f)).size]) }));
-      const shell = ["index.html", "offline.json", "icon.webp", "manifest.webmanifest",
+      const shell = ["index.html", "offline.json", "favicon.svg", "icon.webp", "manifest.webmanifest",
         ...files.filter((f) => /^art\/[^/]+\.webp$/.test(f) || f.startsWith("art/badges/leagues/"))];
       const swPath = join(out, "sw.js");
       const sw = readFileSync(swPath, "utf8");
