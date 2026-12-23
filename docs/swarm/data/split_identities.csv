@@ -1,0 +1,108 @@
+type,pl_id,pl_name,pl_dob,tm_id,tm_name,tm_dob,name_ratio,clash_seasons,pl_span,tm_span,pl_clubs,tm_clubs
+same_dob,pl2878,Abdoulaye Diagne-Faye,1978-02-26,6107,Abdoulaye Faye,1978-02-26,0.8,0,2005-2010,2002-2012,Bolton Wanderers|Stoke City,FC Istres Ouest Provence|Hull City|Lens|West Ham
+same_dob,pl13279,Abdul Baba,1994-07-02,224884,Abdul Rahman Baba,1994-07-02,0.74,0,2015-2015,2012-2025,Chelsea,FC Augsburg|PAOK Thessaloniki|Panthessalonikios Athlitikos Omilos Konstantinoupoliton|Reading|Schalke|SpVgg Greuther Für
+same_dob,pl127644,Abdul Fatawu Issahaku,2004-03-08,864121,Abdul Fatawu,2004-03-08,0.73,0,2024-2024,2022-2023,Leicester City,Leicester City|Sporting CP
+same_dob,pl2837,Alexandre Song,1987-09-09,27394,Alex Song,1987-09-09,0.78,0,2005-2015,2004-2013,Arsenal|West Ham,Barcelona|SC Bastia
+same_dob,pl2871,Ali Al Habsi,1981-12-30,26633,Ali Al-Habsi,1981-12-30,1.0,0,2007-2012,2013-2016,Bolton Wanderers|Wigan Athletic,Reading|Wigan Athletic
+same_dob,pl51703,Ali Al Hamadi,2002-03-01,610581,Ali Al-Hamadi,2002-03-01,1.0,0,2024-2024,2022-2024,Ipswich Town,AFC Wimbledon|Stoke City
+same_dob,pl2838,Aliaksandr Hleb,1981-05-01,597,Aleksandr Hleb,1981-05-01,0.9,0,2005-2010,2000-2015,Arsenal|Birmingham City,Barcelona|Genclerbirligi Ankara|Konyaspor|Stuttgart
+same_dob,pl20559,Alisson Becker,1992-10-02,105470,Alisson,1992-10-02,0.67,0,2018-2025,2017-2017,Liverpool,Roma
+same_dob,pl71744,Altay Bayindir,1998-04-14,336077,Altay Bayındır,1998-04-14,1.0,0,2025-2025,2018-2022,Man Utd,Fenerbahce|MKE Ankaragücü
+same_dob,pl324,Andrei Kanchelskis,1969-01-23,3742,Andrey Kanchelskis,1969-01-23,0.94,0,1992-2000,1996-2001,Everton|Man City|Man Utd,AC Fiorentina|Rangers
+same_dob,pl725,Andrew Cole,1971-10-15,3238,Andy Cole,1971-10-15,0.8,0,1993-2007,2006-2008,Blackburn Rovers|Fulham|Man City|Man Utd|Newcastle|Sunderland,Birmingham City|Burnley|Nottingham Forest
+same_dob,pl356,Andrew Todd,1974-09-21,3103,Andy Todd,1974-09-21,0.8,0,1995-2007,2008-2010,Blackburn Rovers|Bolton Wanderers|Charlton Athletic|Derby County,Northampton Town|Oldham Athletic
+same_dob,pl3421,Andrey Voronin,1979-07-21,1075,Andriy Voronin,1979-07-21,0.93,0,2007-2009,1997-2012,Liverpool,1.FC Köln|Fortuna Düsseldorf|Gladbach|Hertha Berlin|Leverkusen
+same_dob,pl6389,Andrii Yarmolenko,1989-10-23,69015,Andriy Yarmolenko,1989-10-23,0.94,0,2018-2021,2017-2017,West Ham,Dortmund
+same_dob,pl136505,Andy Irving,2000-05-13,430310,Andrew Irving,2000-05-13,0.83,0,2024-2025,2019-2019,West Ham,Heart of Midlothian
+same_dob,pl10458,Andy Robertson,1994-03-11,234803,Andrew Robertson,1994-03-11,0.87,0,2014-2025,2013-2015,Hull City|Liverpool,Dundee United|Hull City
+same_dob,pl2901,Andy van der Meijde,1979-09-30,3772,Andy van der Meyde,1979-09-30,0.92,0,2005-2006,1999-2004,Everton,Ajax Amsterdam|Inter|Twente Enschede
+same_dob,pl14242,Ben Brereton,1999-04-18,426192,Ben Brereton Díaz,1999-04-18,0.83,0,2023-2024,2016-2024,Sheffield United|Southampton,Blackburn Rovers|Nottingham Forest|Sheffield United|Villarreal
+same_dob,pl1240,Benito Carbone,1971-08-14,3389,Benny Carbone,1971-08-14,0.81,0,1996-2001,1993-2003,Aston Villa|Bradford City|Derby County|Sheffield Wednesday,AC Parma|Como Calcio|Inter|Napoli|Torino Calcio
+same_dob,pl4898,Bojan,1990-08-28,44675,Bojan Krkic,1990-08-28,0.62,0,2014-2016,2007-2020,Stoke City,Ajax Amsterdam|Barcelona|Deportivo Alavés|Mainz|Milan|Montreal Impact|Roma|Stoke City
+same_dob,pl1947,Bradley Jones,1982-03-19,4042,Brad Jones,1982-03-19,0.87,0,2004-2012,2004-2017,Liverpool|Middlesbrough,Blackpool|Derby County|Feyenoord Rotterdam|Middlesbrough|NEC Nijmegen|Sheffield Wednesday
+same_dob,pl133612,Charly Alcaraz,2002-11-30,748319,Carlos Alcaraz,2002-11-30,0.86,0,2022-2025,2023-2023,Everton|Southampton,Southampton
+same_dob,pl3843,Christopher McCann,1987-07-21,36896,Chris McCann,1987-07-21,0.8,0,2009-2009,2005-2019,Burnley,Atlanta United|Burnley|Coventry|Oldham Athletic|Wigan|Wigan Athletic
+same_dob,pl9651,Dan Bentley,1993-07-13,136401,Daniel Bentley,1993-07-13,0.88,0,2023-2023,2012-2022,Wolves,Brentford|Bristol City|Southend United
+same_dob,pl2701,Daniel Fox,1986-05-29,31553,Danny Fox,1986-05-29,0.74,0,2009-2012,2005-2019,Burnley|Southampton,Burnley|Celtic|Coventry City|Nottingham Forest|Southampton|Walsall|Wigan Athletic
+same_dob,pl112581,Datro Fofana,2002-12-22,787232,David Datro Fofana,2002-12-22,0.8,0,2023-2023,2023-2025,Burnley,1.FC Union Berlin|Fatih Karagümrük|Göztepe
+same_dob,pl19591,Dimitris Giannoulis,1995-10-17,295630,Dimitrios Giannoulis,1995-10-17,0.97,0,2021-2021,2015-2025,Norwich City,Atromitos Athens|FC Augsburg|Norwich City|PAE Veria|PAOK Thessaloniki
+same_dob,pl3135,Dirk Kuijt,1980-07-22,4010,Dirk Kuyt,1980-07-22,0.84,0,2006-2011,1998-2016,Liverpool,FC Utrecht|Fenerbahce|Feyenoord Rotterdam
+same_dob,pl3318,Eduardo da Silva,1983-02-25,24633,Eduardo,1983-02-25,0.61,0,2007-2009,2017-2017,Arsenal,Legia Warszawa
+same_dob,pl1250,Egil Ostenstad,1972-01-02,3705,Egil Østenstad,1972-01-02,1.0,0,1996-2002,2003-2003,Blackburn Rovers|Southampton,Rangers
+same_dob,pl2289,El Hadji Diouf,1981-01-15,3604,El-Hadji Diouf,1981-01-15,1.0,0,2002-2010,1998-2013,Blackburn Rovers|Bolton Wanderers|Liverpool,Doncaster Rovers|FC Sochaux-Montbéliard|Leeds|Lens|Rangers|Stade Rennais
+same_dob,pl11191,Eric Choupo-Moting,1989-03-23,45660,Eric-Maxim Choupo-Moting,1989-03-23,0.86,0,2017-2017,2007-2025,Stoke City,1.FC Nuremberg|Bayern Munich|Hamburg|Mainz|New York Red Bulls|PSG|Schalke
+same_dob,pl4335,Ezekiel Fryers,1992-09-09,141655,Zeki Fryers,1992-09-09,0.88,0,2013-2016,2012-2020,Crystal Palace|Spurs,Barnsley|Rotherham United|Standard Liège|Swindon Town
+same_dob,pl1139,Fernando Nélson,1971-11-05,106821,Nélson,1971-11-05,0.57,0,1996-1997,1993-2002,Aston Villa,FC Porto|Sporting CP|Vitória Setúbal
+same_dob,pl75989,Filip Jörgensen,2002-04-16,585323,Filip Jørgensen,2002-04-16,1.0,0,2024-2025,2023-2023,Chelsea,Villarreal
+same_dob,pl3747,Filipe Andrade Teixeira,1980-10-02,5568,Filipe Teixeira,1980-10-02,0.79,0,2008-2008,2002-2009,West Bromwich Albion,Académica Coimbra|Barnsley|PSG|UD Leiria|West Bromwich Albion
+same_dob,pl1594,Georgios Charalambos Georgiadis,1972-03-08,9678,Georgios Georgiadis,1972-03-08,0.76,0,1998-1998,1992-2007,Newcastle,Iraklis Thessaloniki|Olympiacos Piraeus|PAOK Thessaloniki|Panathinaikos
+same_dob,pl2316,Geremi Sorele Nijtap Fotso,1978-12-20,3374,Njitap Geremi,1978-12-20,0.31,0,2002-2008,1997-2010,Chelsea|Middlesbrough|Newcastle,AE Larisa|Genclerbirligi Ankara|MKE Ankaragücü|Real Madrid
+same_dob,pl4515,Giorgos Karagounis,1977-03-06,6106,Georgios Karagounis,1977-03-06,0.92,0,2012-2013,1996-2011,Fulham,Apollon Athens|Inter|Panathinaikos|SL Benfica
+same_dob,pl3192,Gregory Halford,1984-12-08,42062,Greg Halford,1984-12-08,0.89,0,2007-2009,2004-2020,Sunderland|Wolves,Brighton|Cardiff City|Charlton Athletic|Colchester United|Nottingham Forest|Portsmouth|Rotherham United|Sheffield United
+same_dob,pl4619,Guly do Prado,1981-12-31,22801,Guly,1981-12-31,0.47,0,2012-2013,2003-2015,Southampton,AC Perugia|Chicago Fire|Southampton
+same_dob,pl3274,Hameur Bouazza,1985-02-22,36793,Hamer Bouazza,1985-02-22,0.96,0,2006-2007,2004-2011,Fulham|Watford,Blackpool|Charlton Athletic|Millwall|Swindon Town|Watford
+same_dob,pl68593,Hannibal Mejbri,2003-01-21,607224,Hannibal,2003-01-21,0.7,0,2023-2025,2022-2024,Burnley|Man Utd,Birmingham City|Burnley|Sevilla
+same_dob,pl3097,Henrique Hilário,1975-10-21,13886,Hilário,1975-10-21,0.61,0,2006-2006,1996-2005,Chelsea,Académica Coimbra|CD Nacional|Clube Futebol Estrela da Amadora|FC Porto|Varzim SC
+same_dob,pl20337,Hwang Hee-Chan,1996-01-26,292246,Hee-chan Hwang,1996-01-26,0.57,0,2021-2025,2020-2020,Wolves,Leipzig
+same_dob,pl3969,Ilan Araujo,1980-09-18,17244,Ilan,1980-09-18,0.53,0,2009-2009,2004-2013,West Ham,AC Ajaccio|AS Saint-Étienne|FC Sochaux-Montbéliard|SC Bastia
+same_dob,pl67546,Illia Zabarnyi,2002-09-01,659089,Ilya Zabarnyi,2002-09-01,0.89,0,2022-2024,2025-2025,Bournemouth,PSG
+same_dob,pl4674,Isaiah Brown,1997-01-07,245805,Izzy Brown,1997-01-07,0.64,0,2017-2017,2015-2020,Brighton,Luton Town|Rotherham United|Sheffield Wednesday|Vitesse Arnhem
+same_dob,pl2209,Jay Jay Okocha,1973-08-14,3708,Jay-Jay Okocha,1973-08-14,1.0,0,2002-2005,1992-2007,Bolton Wanderers,Fenerbahce|Frankfurt|Hull City|PSG
+same_dob,pl7013,Jean Seri,1991-07-19,178614,Jean Michaël Seri,1991-07-19,0.69,0,2018-2018,2013-2023,Fulham,FC Girondins Bordeaux|FC Paços de Ferreira|Fulham|Galatasaray|Hull City|Nice
+same_dob,pl1863,Jesper Grønkjaer,1977-08-12,3137,Jesper Grønkjær,1977-08-12,1.0,0,2000-2004,1998-2005,Birmingham City|Chelsea,Ajax Amsterdam|Atlético Madrid|Stuttgart
+same_dob,pl4397,Ji Dong-Won,1991-05-28,164265,Dong-won Ji,1991-05-28,0.73,0,2011-2013,2012-2020,Sunderland,FC Augsburg|Mainz
+same_dob,pl13240,Jonathan Adjo Kodjia,1989-10-22,88971,Jonathan Kodjia,1989-10-22,0.86,0,2019-2019,2015-2018,Aston Villa,Aston Villa|Bristol City
+same_dob,pl1215,Jonathan Macken,1977-09-07,4080,Jon Macken,1977-09-07,0.8,0,2002-2004,2005-2011,Man City,Barnsley|Crystal Palace|Ipswich Town|Walsall
+same_dob,pl20277,Jonny,1994-03-03,175446,Jonny Otto,1994-03-03,0.67,0,2018-2022,2012-2025,Wolves,Celta de Vigo|Deportivo Alavés|PAOK Thessaloniki
+same_dob,pl4355,Jonny Howson,1988-05-21,45395,Jonathan Howson,1988-05-21,0.81,0,2011-2015,2006-2024,Norwich City,Leeds|Middlesbrough|Norwich City
+same_dob,pl2647,Joseph O'Brien,1986-02-17,34672,Joey O'Brien,1986-02-17,0.85,0,2005-2014,2004-2011,|Bolton Wanderers|West Ham,Sheff Wed|West Ham
+same_dob,pl4836,José Cañas,1987-05-27,69609,José Alberto Cañas,1987-05-27,0.71,0,2013-2013,2011-2022,Swansea City,Espanyol|Ionikos Nikeas|PAOK Thessaloniki|Real Betis
+same_dob,pl5713,José Holebas,1984-06-27,41112,Jose Cholevas,1984-06-27,0.88,0,2015-2019,2010-2020,Watford,Olympiacos Piraeus|Roma
+same_dob,pl10604,Jota,1991-06-16,176591,Jota Peleteiro,1991-06-16,0.44,0,2019-2019,2014-2020,Aston Villa,Birmingham City|Brentford|Deportivo Alavés|SD Eibar
+same_dob,pl1502,Kanu,1976-08-01,3133,Nwankwo Kanu,1976-08-01,0.5,0,1998-2009,1993-2011,Arsenal|Portsmouth|West Bromwich Albion,Ajax Amsterdam|Inter|Portsmouth
+same_dob,pl3282,Kepa,1984-01-13,34494,Kepa Blanco,1984-01-13,0.53,0,2006-2006,2005-2009,West Ham,Getafe|Sevilla
+same_dob,pl4656,Ki Sung-Yueng,1989-01-24,81796,Sung-yueng Ki,1989-01-24,0.77,0,2012-2018,2009-2011,Newcastle|Sunderland|Swansea City,Celtic
+same_dob,pl4734,Kim Bo-Kyung,1989-10-06,128375,Bo-kyung Kim,1989-10-06,0.67,0,2013-2013,2012-2014,Cardiff City,Cardiff City|Wigan Athletic
+same_dob,pl16006,Kostas Tsimikas,1996-05-12,338070,Konstantinos Tsimikas,1996-05-12,0.83,0,2021-2024,2017-2025,Liverpool,Associazione Sportiva Roma|Olympiacos Piraeus|Willem II Tilburg
+same_dob,pl3830,Lee Chung-Yong,1988-07-02,81801,Chung-yong Lee,1988-07-02,0.71,0,2009-2017,2012-2014,Bolton Wanderers|Crystal Palace,Bolton Wanderers
+same_dob,pl2988,Lee Young-Pyo,1977-04-23,6156,Young-pyo Lee,1977-04-23,0.69,0,2005-2007,2002-2013,Spurs,Dortmund|PSV Eindhoven|Vancouver Whitecaps
+same_dob,pl1959,Lomana Lua Lua,1980-12-28,3458,Lomana LuaLua,1980-12-28,0.96,0,2000-2006,2007-2015,Newcastle|Portsmouth,Akhisar Belediyespor|Blackpool|Kardemir DC Karabükspor|Kardemir Karabükspor|Olympiacos Piraeus
+same_dob,pl25540,Mads Bech,1999-01-07,372240,Mads Bech Sørensen,1999-01-07,0.67,0,2021-2021,2018-2022,Brentford,AFC Wimbledon|Brentford|FC Groningen
+same_dob,pl3921,Magnus Eikrem,1990-08-08,54775,Magnus Wolff Eikrem,1990-08-08,0.81,0,2013-2013,2013-2018,Cardiff City,SC Heerenveen|Seattle Sounders
+same_dob,pl52053,Manuel Benson,1997-03-28,322702,Benson Manuel,1997-03-28,0.46,0,2023-2023,2014-2022,Burnley,Burnley|KRC Genk|Lierse SK (-2018)|PEC Zwolle|Royal Antwerp|Royal Excel Mouscron (-2022)
+same_dob,pl3985,Marcelo Moreno,1987-06-18,54162,Marcelo Moreno Martins,1987-06-18,0.78,0,2009-2009,2009-2009,Wigan Athletic,Werder Bremen
+same_dob,pl1131,Matt Upson,1979-04-18,3273,Matthew Upson,1979-04-18,0.87,0,1997-2014,2006-2013,Arsenal|Birmingham City|Leicester City|Stoke City|West Ham,Birmingham City|Brighton
+same_dob,pl4061,Matthew Gilks,1982-06-04,48254,Matt Gilks,1982-06-04,0.87,0,2010-2010,2004-2020,Blackpool,Blackpool|Bolton|Fleetwood Town|Lincoln City|Rochdale|Scunthorpe United|Wigan Athletic
+same_dob,pl4000,Matthew Jarvis,1986-05-22,15921,Matt Jarvis,1986-05-22,0.88,0,2009-2015,2004-2018,Norwich City|West Ham|Wolves,Gillingham|Walsall|Wolves
+same_dob,pl16130,Max Wöber,1998-02-04,263361,Maximilian Wöber,1998-02-04,0.72,0,2022-2022,2017-2024,Leeds,Ajax Amsterdam|Gladbach|Leeds
+same_dob,pl20490,Mbwana Samatta,1992-12-23,182201,Ally Samatta,1992-12-23,0.69,0,2019-2019,2015-2025,Aston Villa,Fenerbahce|KRC Genk|Le Havre AC|PAOK Thessaloniki|Royal Antwerp
+same_dob,pl4822,Muniesa,1992-03-27,74228,Marc Muniesa,1992-03-27,0.74,0,2013-2016,2017-2018,Stoke City,Girona
+same_dob,pl3584,Mustapha Riga,1981-10-10,4433,Riga Mustapha,1981-10-10,0.62,0,2008-2008,1999-2007,Bolton Wanderers,Levante|RBC Roosendaal|Vitesse Arnhem
+same_dob,pl8107,Oliver McBurnie,1996-06-04,298477,Oli McBurnie,1996-06-04,0.89,0,2016-2023,2013-2024,Sheffield United|Swansea City,Barnsley|Bradford|Bristol Rovers|Sheffield United|Swansea City|UD Las Palmas
+same_dob,pl2940,Park Ji-Sung,1981-02-25,4592,Ji-sung Park,1981-02-25,0.58,0,2005-2012,2002-2013,Man Utd|Queens Park Rangers,PSV Eindhoven
+same_dob,pl4854,Pelly Mpanzu,1994-03-22,244338,Pelly Ruddock Mpanzu,1994-03-22,0.75,0,2023-2023,2014-2024,Luton Town,Luton|Luton Town|Rotherham
+same_dob,pl3330,Rafael Schmitz,1980-12-17,5640,Rafael,1980-12-17,0.6,0,2007-2007,2001-2010,Birmingham City,Lille|Valenciennes
+same_dob,pl4158,Robert Brady,1992-01-14,128229,Robbie Brady,1992-01-14,0.83,0,2013-2020,2011-2024,Burnley|Hull City|Norwich City,AFC Bournemouth|Hull City|Norwich City|Preston North End
+same_dob,pl2214,Robert Elliot,1986-04-30,39037,Rob Elliot,1986-04-30,0.87,0,2012-2017,2006-2010,Newcastle,Accrington Stanley|Charlton|Charlton Athletic
+same_dob,pl2758,Robert Green,1980-01-18,11680,Rob Green,1980-01-18,0.86,0,2004-2014,2005-2016,Norwich City|Queens Park Rangers|West Ham,Leeds|Norwich City|Queens Park Rangers|West Ham
+same_dob,pl2830,Robert Hulse,1979-10-25,9980,Rob Hulse,1979-10-25,0.86,0,2004-2006,2004-2012,Sheffield United|West Bromwich Albion,Charlton Athletic|Derby County|Leeds|Queens Park Rangers|Sheffield United
+same_dob,pl1388,Robert Kozluk,1977-08-05,13525,Rob Kozluk,1977-08-05,0.87,0,1997-2006,2004-2011,Derby County|Sheffield United,Barnsley|Bradford|Sheffield United
+same_dob,pl4909,Roberto Jiménez,1986-02-10,37403,Roberto,1986-02-10,0.64,0,2019-2019,2009-2020,West Ham,Deportivo Alavés|Málaga|Olympiacos Piraeus|Real Valladolid|SL Benfica|Zaragoza
+same_dob,pl2117,Ruud van Nistelrooij,1976-07-01,3407,Ruud van Nistelrooy,1976-07-01,0.92,0,2001-2005,1997-2011,Man Utd,Hamburg|Málaga|PSV Eindhoven|Real Madrid|SC Heerenveen
+same_dob,pl8417,Sam Szmodics,1995-09-24,292139,Sammie Szmodics,1995-09-24,0.89,0,2024-2024,2013-2025,Ipswich Town,Blackburn Rovers|Colchester United|Ipswich Town|Peterborough United
+same_dob,pl4999,Son Heung-Min,1992-07-08,91845,Heung-min Son,1992-07-08,0.69,0,2015-2024,2010-2025,Spurs,Hamburg|Leverkusen|Los Angeles
+same_dob,pl3900,Sotirios Kyrgiakos,1979-07-23,9706,Sotiris Kyrgiakos,1979-07-23,0.97,0,2009-2010,2001-2011,Liverpool,AEK Athens|Frankfurt|Panathinaikos|Rangers|Wolfsburg
+same_dob,pl1612,Steven Haslam,1979-09-06,13411,Steve Haslam,1979-09-06,0.96,0,1999-1999,2007-2011,Sheffield Wednesday,Bury|Hartlepool United
+same_dob,pl126943,Sávio,2004-04-10,743591,Savinho,2004-04-10,0.83,0,2024-2025,2022-2023,Man City,Girona|PSV Eindhoven
+same_dob,pl2656,Tiago,1981-05-02,8538,Tiago Mendes,1981-05-02,0.59,0,2004-2004,1999-2016,Chelsea,Atlético Madrid|Juventus|Lyon|SC Braga|SL Benfica
+same_dob,pl67454,Trincão,1999-12-29,412669,Francisco Trincão,1999-12-29,0.58,0,2021-2021,2018-2025,Wolves,Barcelona|SC Braga|Sporting CP
+same_dob,pl63257,Valentín Castellanos,1998-10-03,522784,Taty Castellanos,1998-10-03,0.78,0,2025-2025,2018-2025,West Ham,Girona|Lazio|New York City|Società Sportiva Lazio S.p.A.
+same_dob,pl3438,Valeri Emilov Bozhinov,1986-02-15,4176,Valeri Bozhinov,1986-02-15,0.81,0,2008-2008,2003-2011,Man City,Fiorentina|Parma|US Lecce
+same_dob,pl2688,Vassilis Lakis,1976-09-10,9863,Vasilios Lakis,1976-09-10,0.93,0,2004-2004,1993-2009,Crystal Palace,AEK Athens|AO Kavala|FAS Naousa|PAOK Thessaloniki|Paniliakos Pyrgos
+same_dob,pl3571,Vince Grella,1979-10-05,6021,Vincenzo Grella,1979-10-05,0.89,0,2008-2010,1998-2007,Blackburn Rovers,FC Empoli|Parma|Torino
+same_dob,pl69865,Vinicius Souza,1999-06-17,663581,Vini Souza,1999-06-17,0.83,0,2023-2023,2021-2025,Sheffield United,Espanyol|KV Mechelen|Sheffield United|Wolfsburg
+same_dob,pl15580,Wesley,1996-11-24,381362,Wesley Moraes,1996-11-24,0.63,0,2019-2019,2016-2023,Aston Villa,Club Brugge KV|Stoke City
+same_dob,pl8175,William Buckley,1989-11-21,77329,Will Buckley,1989-11-21,0.89,0,2014-2014,2007-2019,Sunderland,Birmingham City|Bolton|Bolton Wanderers|Brighton|Rochdale|Sheffield Wednesday|Watford
+same_dob,pl2553,Yakubu,1982-11-22,8559,Yakubu Aiyegbeni,1982-11-22,0.55,0,2003-2011,2010-2015,Blackburn Rovers|Everton|Middlesbrough|Portsmouth,Kayserispor|Leicester City|Reading
+same_dob,pl3096,Zheng Zhi,1980-08-20,21556,Zhi Zheng,1980-08-20,0.56,0,2006-2006,2007-2009,Charlton Athletic,Celtic|Charlton Athletic
+same_dob,pl1839,Özalan Alpay,1973-05-29,3504,Alpay Özalan,1973-05-29,0.5,0,2000-2003,1992-2005,Aston Villa,1.FC Köln|Altay SK|Besiktas JK|Fenerbahce

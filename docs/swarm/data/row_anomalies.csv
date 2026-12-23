@@ -1,0 +1,543 @@
+check,id,name,season,league,club,files,detail
+minutes_over,92571,Aaron Cresswell,2020,PL,West Ham,players|players-extra|players-lower,3697/36
+minutes_over,427568,Aaron Ramsdale,2020,PL,Sheffield United,players|players-lower,4050/38
+minutes_over,477758,Aaron Wan-Bissaka,2020,PL,Man Utd,players,3531/34
+minutes_over,127187,Abdoulaye Doucouré,2020,PL,Everton,players,2957/29
+minutes_over,290951,Aboubakar Kamara,2018,PL,Yeni Malatyaspor,players|players-extra|players-extra2,1391/13
+minutes_over,212847,Adam Webster,2020,PL,Brighton,players|players-extra|players-lower,3135/29
+minutes_over,93145,Adama Diomande,2018,MLS,Los Angeles,players|players-extra|players-mls,1890/18
+age_high,3768,Alan Smith,2005,PL,Man Utd,players|players-extra|players-lower,42.8
+age_high,3768,Alan Smith,2006,PL,Man Utd,players|players-extra|players-lower,43.8
+age_high,3768,Alan Smith,2007,PL,Newcastle,players|players-extra|players-lower,44.8
+age_high,3768,Alan Smith,2008,PL,Newcastle,players|players-extra|players-lower,45.8
+age_high,3768,Alan Smith,2009,CH,Newcastle,players|players-extra|players-lower,46.8
+age_high,3768,Alan Smith,2010,PL,Newcastle,players|players-extra|players-lower,47.8
+age_high,3768,Alan Smith,2011,L1,Milton Keynes Dons,players|players-extra|players-lower,48.8
+age_high,3768,Alan Smith,2012,L1,Milton Keynes Dons,players|players-extra|players-lower,49.8
+age_high,3768,Alan Smith,2013,L1,Milton Keynes Dons,players|players-extra|players-lower,50.8
+age_high,3768,Alan Smith,2014,L1,Notts County,players|players-extra|players-lower,51.8
+age_high,3768,Alan Smith,2015,L2,Notts County,players|players-extra|players-lower,52.8
+age_high,3768,Alan Smith,2016,L2,Notts County,players|players-extra|players-lower,53.8
+age_high,3768,Alan Smith,2017,L2,Notts County,players|players-extra|players-lower,54.8
+minutes_over,88067,Alejandro Faurlin,2012,PL,Queens Park Rangers,players,1086/11
+minutes_tiny,51152,Aleksandar Mitrovic,2021,CH,Fulham,players|players-extra,89/44
+minutes_over,95976,Alex McCarthy,2020,PL,Southampton,players|players-extra|players-lower,3240/30
+minutes_over,255755,Alex Telles,2020,PL,Man Utd,players|players-extra,1372/9
+minutes_tiny,238407,Alexander Sørloth,2024,ES,Atlético Madrid,players|players-extra,78/35
+minutes_tiny,93720,Alexandre Lacazette,2016,FR,Lyon,players,86/30
+minutes_over,77737,Alfred N'Diaye,2012,PL,Sunderland,players|players-extra,2474/16
+minutes_over,57515,Aly Cissokho,2015,PL,Aston Villa,players|players-extra,1769/18
+minutes_over,44327,Andrea Ranocchia,2016,PL,Hull City,players,1710/16
+minutes_over,196948,Andreas Christensen,2020,PL,Chelsea,players,1686/17
+minutes_over,9650,Andrés Mendoza,2010,MLS,Columbus Crew,players|players-extra|players-mls,816/8
+minutes_over,48002,Angelo Ogbonna,2020,PL,West Ham,players|players-extra,3120/28
+minutes_over,3698,Anton Ferdinand,2012,PL,Queens Park Rangers,players|players-extra|players-lower,1485/13
+minutes_tiny,6031,Antonio Di Natale,2009,IT,Udinese Calcio,players,104/35
+minutes_tiny,6031,Antonio Di Natale,2010,IT,Udinese Calcio,players,105/36
+minutes_over,86202,Antonio Rüdiger,2020,PL,Chelsea,players,2115/19
+minutes_over,91317,Ashley Westwood,2020,PL,Burnley,players|players-extra|players-lower|players-mls,3951/38
+def_goals12,14086,Ashley Young,2005,CH,Watford,players|players-extra,13/39
+minutes_over,176553,Aymeric Laporte,2020,PL,Man City,players,1766/16
+minutes_tiny,516,Aílton,2003,DE,Werder Bremen,players|players-extra,93/33
+minutes_tiny,56331,Bas Dost,2011,NL,SC Heerenveen,players|players-extra,93/34
+goals_gt_apps_any,56331,Bas Dost,2016,PT,Sporting CP,players|players-extra,34/31
+minutes_tiny,56331,Bas Dost,2016,PT,Sporting CP,players|players-extra,80/31
+minutes_over,192765,Ben Davies,2020,PL,Spurs,players,1961/20
+minutes_over,343475,Ben Godfrey,2020,PL,Everton,players|players-extra|players-lower,3313/31
+goals_gt_apps_any,3091,Benni McCarthy,2001,PT,FC Porto,players|players-extra,12/11
+minutes_over,463603,Benoît Badiashile,2022,PL,Chelsea,players,1743/11
+minutes_over,28813,Bradley Wright-Phillips,2016,MLS,New York Red Bulls,players|players-extra|players-lower|players-mls,3910/34
+minutes_over,412366,Brenner,2022,MLS,FC Cincinnati,players|players-mls,3335/29
+minutes_over,240306,Bruno Fernandes,2020,PL,Man Utd,players|players-extra,3620/37
+goals_gt_apps_any,34987,Burak Yilmaz,2011,TR,Trabzonspor,players|players-extra,32/30
+minutes_tiny,34987,Burak Yilmaz,2011,TR,Trabzonspor,players|players-extra,84/30
+goals_gt_apps_any,35773,Carlos Vela,2019,MLS,Los Angeles,players|players-mls,34/31
+minutes_over,35773,Carlos Vela,2020,MLS,Los Angeles,players|players-mls,742/7
+minutes_over,50935,Chicharito,2021,MLS,Los Angeles Galaxy,players|players-mls,2142/21
+minutes_over,52495,Chris Basham,2020,PL,Sheffield United,players|players-extra|players-lower,3131/31
+minutes_over,50201,Christian Benteke,2024,MLS,D.C. United,players|players-extra|players-mls,3390/30
+goals_gt_apps_any,5797,Christian Vieri,2002,IT,Inter,players,24/23
+minutes_tiny,105521,Ciro Immobile,2017,IT,Lazio,players|players-extra,93/33
+minutes_tiny,105521,Ciro Immobile,2019,IT,Lazio,players|players-extra,88/37
+minutes_over,434675,Cody Gakpo,2022,PL,Liverpool,players|players-extra,2591/21
+minutes_over,107,Conor Casey,2008,MLS,Colorado Rapids,players|players-mls,2499/21
+minutes_over,107,Conor Casey,2015,MLS,Philadelphia Union,players|players-mls,1582/14
+minutes_over,128901,Conor Coady,2020,PL,Wolves,players|players-extra|players-lower,3844/37
+minutes_over,121477,Craig Dawson,2020,PL,West Ham,players|players-extra|players-lower,2466/22
+minutes_tiny,59323,Cristhian Stuani,2023,ES,Girona,players|players-extra,87/31
+yellow18,25942,Cristian Săpunaru,2012,ES,Zaragoza,players|players-extra,19
+goals_gt_apps_any,8198,Cristiano Ronaldo,2010,ES,Real Madrid,players|players-extra,40/34
+minutes_tiny,8198,Cristiano Ronaldo,2010,ES,Real Madrid,players|players-extra,73/34
+goals_gt_apps,8198,Cristiano Ronaldo,2011,ES,Real Madrid,players|players-extra,46/38
+minutes_tiny,8198,Cristiano Ronaldo,2011,ES,Real Madrid,players|players-extra,73/38
+minutes_tiny,8198,Cristiano Ronaldo,2012,ES,Real Madrid,players|players-extra,80/34
+goals_gt_apps_any,8198,Cristiano Ronaldo,2013,ES,Real Madrid,players|players-extra,31/30
+minutes_tiny,8198,Cristiano Ronaldo,2013,ES,Real Madrid,players|players-extra,82/30
+goals_gt_apps,8198,Cristiano Ronaldo,2014,ES,Real Madrid,players|players-extra,48/35
+minutes_tiny,8198,Cristiano Ronaldo,2014,ES,Real Madrid,players|players-extra,65/35
+minutes_tiny,8198,Cristiano Ronaldo,2015,ES,Real Madrid,players|players-extra,91/36
+minutes_tiny,8198,Cristiano Ronaldo,2019,IT,Juventus,players|players-extra,94/33
+minutes_tiny,8198,Cristiano Ronaldo,2020,IT,Juventus,players|players-extra,97/33
+minutes_over,343463,Cyle Larin,2015,MLS,Orlando City SC,players|players-extra|players-mls,2997/27
+minutes_over,112988,Cédric Soares,2018,PL,Southampton,players|players-extra,1754/18
+minutes_over,112988,Cédric Soares,2020,PL,Arsenal,players|players-extra,995/10
+minutes_over,57500,César Azpilicueta,2020,PL,Chelsea,players,2821/26
+minutes_over,44855,Dame N'Doye,2015,PL,Trabzonspor,players,1310/11
+minutes_over,823231,Dango Ouattara,2022,PL,FC Lorient,players,2798/19
+minutes_tiny,546543,Darwin Núñez,2021,PT,SL Benfica,players|players-extra,78/28
+age_high,3646,David James,2012,L1,Bournemouth,players|players-extra|players-lower,42.1
+minutes_over,46741,David Luiz,2020,PL,Arsenal,players|players-extra,1996/20
+age_high,34978,David Robertson,2011,SC,St. Johnstone,players|players-extra,42.9
+age_high,34978,David Robertson,2012,SC,St. Johnstone,players|players-extra,43.9
+age_high,93118,David Smith,2013,SC,Heart of Midlothian,players|players-extra,42.7
+minutes_over,7980,David Villa,2017,MLS,New York City,players|players-mls,3596/31
+minutes_over,59377,David de Gea,2020,PL,Man Utd,players,2835/26
+minutes_over,341429,Davinson Sánchez,2020,PL,Spurs,players|players-extra,1847/18
+minutes_over,258919,Dean Henderson,2020,PL,Man Utd,players|players-extra|players-lower,1755/13
+minutes_over,357662,Declan Rice,2020,PL,West Ham,players,3510/32
+age_high,1944,Deniz Dogan,2013,DE,Eintracht Braunschweig,players,43.7
+xg_gap,339314,Deniz Undav,2025,DE,Stuttgart,players|players-extra,xg0.2 g19
+minutes_over,329145,Diego Carlos,2024,PL,Aston Villa,players|players-extra,1010/10
+minutes_tiny,3408,Diego Forlán,2008,ES,Atlético Madrid,players,88/33
+minutes_over,246291,Diego Llorente,2020,PL,Leeds,players,1736/15
+minutes_tiny,7504,Diego Tristán,2001,ES,Deportivo,players,100/34
+minutes_over,65,Dimitar Berbatov,2013,PL,Fulham,players|players-extra2,2335/18
+minutes_over,37647,Dimitri Payet,2016,PL,West Ham,players,2764/18
+minutes_over,306024,Dominic Calvert-Lewin,2020,PL,Everton,players|players-lower,3414/33
+minutes_over,326029,Donyell Malen,2025,PL,Associazione Sportiva Roma,players|players-extra,2123/21
+minutes_over,447661,Douglas Luiz,2020,PL,Aston Villa,players,3325/33
+minutes_tiny,56416,Dries Mertens,2016,IT,Napoli,players|players-extra,91/35
+minutes_tiny,196522,Dwight Gayle,2016,CH,Newcastle,players|players-extra|players-lower,93/32
+minutes_over,584769,Dwight McNeil,2020,PL,Burnley,players,3612/36
+minutes_over,238223,Ederson,2020,PL,Man City,players|players-extra,3870/36
+minutes_tiny,28396,Edin Dzeko,2016,IT,Roma,players|players-extra,105/37
+minutes_tiny,48280,Edinson Cavani,2016,FR,PSG,players,85/36
+minutes_tiny,48280,Edinson Cavani,2017,FR,PSG,players,92/32
+minutes_over,184528,Emil Krafth,2020,PL,Newcastle,players,1746/16
+minutes_over,111873,Emiliano Martínez,2020,PL,Aston Villa,players|players-extra,4050/38
+minutes_over,683895,Emmanuel Agbadou,2024,PL,Wolves,players|players-extra,2671/16
+minutes_over,683895,Emmanuel Agbadou,2025,PL,Wolves,players|players-extra,2191/14
+minutes_over,85706,Enda Stevens,2020,PL,Sheffield United,players|players-extra|players-lower,3330/30
+minutes_tiny,139503,Enner Valencia,2022,TR,Fenerbahce,players|players-extra,78/31
+minutes_over,648195,Enzo Fernández,2022,PL,Chelsea,players,2940/18
+minutes_over,175722,Eric Dier,2020,PL,Spurs,players|players-extra,2790/28
+minutes_over,466794,Eric García,2020,PL,Man City,players,812/6
+goals_gt_apps_any,418560,Erling Haaland,2022,PL,Man City,players,36/35
+xg_gap,418560,Erling Haaland,2025,PL,Man City,players,xg4.9 g27
+xg_gap,461607,Estéban Lepaul,2025,FR,Stade Rennais,players,xg1.8 g21
+minutes_over,413403,Ezri Konsa,2020,PL,Aston Villa,players|players-extra|players-lower,3735/36
+age_high,299,Fabian Ernst,2012,TR,Kasimpasa,players|players-extra,42.7
+minutes_over,225693,Fabinho,2020,PL,Liverpool,players,3016/30
+minutes_over,85475,Federico Fernández,2020,PL,Newcastle,players,2712/24
+minutes_over,156501,Felipe,2022,PL,Nottingham Forest,players|players-extra,1612/16
+minutes_over,3163,Frank Lampard,2016,MLS,New York City,players|players-mls,2033/19
+def_goals12,5314,Frank Leboeuf,1992,FR,RC Strasbourg Alsace,players,12/36
+minutes_over,146690,George Baldock,2020,PL,Sheffield United,players|players-extra|players-lower,3419/32
+age_high,5023,Gianluigi Buffon,2020,IT,Juventus,players,42.6
+minutes_over,130756,Giannelli Imbula,2015,PL,Stoke City,players|players-extra,1867/14
+minutes_tiny,45693,Glenn Murray,2012,CH,Crystal Palace,players|players-extra|players-lower,124/42
+minutes_tiny,39153,Gonzalo Higuaín,2009,ES,Real Madrid,players|players-mls,89/32
+minutes_tiny,39153,Gonzalo Higuaín,2011,ES,Real Madrid,players|players-mls,78/35
+goals_gt_apps_any,39153,Gonzalo Higuaín,2015,IT,Napoli,players|players-mls,36/35
+minutes_tiny,39153,Gonzalo Higuaín,2015,IT,Napoli,players|players-mls,83/35
+minutes_over,39153,Gonzalo Higuaín,2022,MLS,Inter Miami,players|players-mls,3052/28
+minutes_over,111455,Granit Xhaka,2020,PL,Arsenal,players,3111/31
+def_goals12,9873,Grigoris Georgatos,1998,GR,Olympiacos Piraeus,players|players-extra2,12/26
+goals_gt_apps_any,3363,Hakan Sükür,1996,TR,Galatasaray,players|players-extra,38/32
+minutes_tiny,3363,Hakan Sükür,1996,TR,Galatasaray,players|players-extra,75/32
+minutes_tiny,3363,Hakan Sükür,1997,TR,Galatasaray,players|players-extra,95/34
+minutes_tiny,109256,Haris Seferovic,2018,PT,SL Benfica,players|players-extra,86/29
+minutes_over,132098,Harry Kane,2020,PL,Spurs,players|players-extra|players-lower,3716/35
+goals_gt_apps_any,132098,Harry Kane,2023,DE,Bayern Munich,players|players-extra|players-lower,36/32
+minutes_tiny,132098,Harry Kane,2023,DE,Bayern Munich,players|players-extra|players-lower,79/32
+minutes_tiny,132098,Harry Kane,2024,DE,Bayern Munich,players|players-extra|players-lower,92/31
+goals_gt_apps_any,132098,Harry Kane,2025,DE,Bayern Munich,players|players-extra|players-lower,36/31
+xg_gap,132098,Harry Kane,2025,DE,Bayern Munich,players|players-extra|players-lower,xg4.1 g36
+minutes_over,177907,Harry Maguire,2020,PL,Man Utd,players|players-extra|players-lower,3588/34
+minutes_over,290017,Hassane Kamara,2021,PL,Watford,players|players-extra,2171/19
+minutes_tiny,3514,Henrik Larsson,2000,SC,Celtic,players|players-extra,94/37
+minutes_tiny,3514,Henrik Larsson,2003,SC,Celtic,players|players-extra,105/37
+age_high,4811,Hilton,2020,FR,Montpellier HSC,players,43.0
+minutes_over,7938,Hristo Stoichkov,2000,MLS,Chicago Fire,players|players-mls,2016/18
+minutes_over,17965,Hugo Lloris,2020,PL,Spurs,players|players-mls,4050/38
+minutes_over,205503,Ibrahim Amadou,2019,PL,Norwich City,players,1114/11
+minutes_over,272622,Issa Diop,2020,PL,West Ham,players,2009/18
+minutes_tiny,251664,Ivan Toney,2020,CH,Brentford,players|players-extra|players-lower,125/45
+minutes_over,203460,Jack Grealish,2020,PL,Aston Villa,players|players-extra|players-lower,2725/26
+minutes_over,128909,Jack Robinson,2020,PL,Sheffield United,players|players-extra,1111/11
+minutes_over,163744,Jack Stephens,2020,PL,Southampton,players|players-extra|players-lower,1989/18
+minutes_over,183318,Jamaal Lascelles,2020,PL,Newcastle,players|players-extra|players-lower,1894/19
+minutes_over,346018,Jamal Lewis,2020,PL,Newcastle,players|players-extra,2464/24
+minutes_over,413220,James Justin,2020,PL,Leicester City,players|players-extra|players-lower,2700/23
+minutes_over,41416,James McArthur,2020,PL,Crystal Palace,players|players-extra,1897/18
+minutes_over,173504,James Tarkowski,2020,PL,Burnley,players|players-extra|players-lower,3780/36
+minutes_over,181579,James Ward-Prowse,2020,PL,Southampton,players,3960/38
+minutes_over,197838,Jamie Vardy,2020,PL,Leicester City,players|players-extra,3474/34
+minutes_tiny,197838,Jamie Vardy,2023,CH,Leicester City,players|players-extra,98/35
+minutes_over,162029,Javier Manquillo,2020,PL,Newcastle,players,1283/13
+minutes_over,271256,Jhonder Cádiz,2020,MLS,Nashville SC,players|players-extra|players-mls,770/7
+minutes_over,256178,Joe Gomez,2020,PL,Liverpool,players|players-extra,1175/7
+minutes_over,415970,Joe Worrall,2023,PL,Beşiktaş Jimnastik Kulübü,players|players-extra|players-lower,935/7
+minutes_tiny,173491,Joel Pohjanpalo,2016,DE,Leverkusen,players|players-extra,31/11
+minutes_over,92572,Joel Ward,2020,PL,Crystal Palace,players|players-extra|players-lower,2795/26
+minutes_over,3292,Joey Barton,2016,PL,Burnley,players,1533/14
+minutes_over,121324,John Egan,2020,PL,Sheffield United,players|players-extra|players-lower,3260/31
+minutes_over,193116,John McGinn,2020,PL,Aston Villa,players|players-extra,3839/37
+minutes_over,186590,John Stones,2020,PL,Man City,players|players-extra,2148/22
+minutes_tiny,50143,Jonas,2015,PT,SL Benfica,players|players-extra,89/34
+goals_gt_apps_any,50143,Jonas,2017,PT,SL Benfica,players|players-extra,34/30
+minutes_tiny,50143,Jonas,2017,PT,SL Benfica,players|players-extra,73/30
+minutes_over,71292,Jonjo Shelvey,2020,PL,Newcastle,players|players-extra|players-lower,3224/30
+minutes_over,42412,Jonny Evans,2020,PL,Leicester City,players|players-extra,3106/28
+def_goals12,94655,Jordan Bowery,2017,L2,Crewe Alexandra,players|players-extra|players-lower,12/45
+minutes_over,130164,Jordan Pickford,2020,PL,Everton,players|players-extra|players-lower,3373/31
+minutes_over,3270,Joseph Yobo,2013,PL,Norwich City,players|players-extra,810/8
+minutes_over,293569,Josh Brownhill,2020,PL,Burnley,players|players-extra|players-lower,3348/33
+minutes_tiny,547534,Josh Martin,2019,PL,Norwich City,players|players-extra|players-lower,1/5
+minutes_over,39378,Jozy Altidore,2006,MLS,New York Red Bulls,players|players-extra|players-mls,770/7
+minutes_over,182712,João Cancelo,2022,PL,Man City,players,2291/17
+minutes_over,462250,João Félix,2022,PL,Chelsea,players|players-extra,1591/16
+minutes_over,3278,Juan Pablo Ángel,2007,MLS,New York Red Bulls,players|players-mls,2736/24
+age_high,58124,Julian Schieber,2012,DE,Dortmund,players,42.7
+age_high,58124,Julian Schieber,2013,DE,Dortmund,players,43.7
+age_high,58124,Julian Schieber,2014,DE,Hertha Berlin,players,44.7
+age_high,58124,Julian Schieber,2015,DE,Hertha Berlin,players,45.7
+age_high,58124,Julian Schieber,2016,DE,Hertha Berlin,players,46.7
+age_high,58124,Julian Schieber,2018,DE,FC Augsburg,players,48.7
+age_high,32887,Jóhann Gudmundsson,2020,PL,Burnley,players,42.7
+age_high,32887,Jóhann Gudmundsson,2021,PL,Burnley,players,43.7
+age_high,32887,Jóhann Gudmundsson,2023,PL,Burnley,players,45.7
+minutes_over,44900,Kamani Hill,2012,MLS,Colorado Rapids,players|players-mls,2204/19
+minutes_over,16911,Kasper Schmeichel,2020,PL,Leicester City,players|players-extra|players-lower,4050/38
+minutes_over,589737,Kelvin Yeboah,2024,MLS,Minnesota United,players|players-mls,918/9
+minutes_tiny,197126,Kenan Kodro,2020,ES,Real Valladolid,players|players-extra,41/17
+goals_gt_apps_any,4750,Kenny Miller,2010,SC,Rangers,players|players-extra|players-mls,21/18
+minutes_over,192279,Kepa Arrizabalaga,2020,PL,Chelsea,players,1125/7
+minutes_over,88755,Kevin De Bruyne,2020,PL,Man City,players|players-extra,2456/25
+minutes_tiny,111114,Kevin Long,2019,PL,Burnley,players|players-extra|players-lower|players-mls,22/8
+minutes_over,111114,Kevin Long,2020,PL,Burnley,players|players-extra|players-lower|players-mls,1176/8
+minutes_over,300716,Kieran Tierney,2020,PL,Arsenal,players|players-extra,2831/27
+goals_gt_apps_any,34944,Konstantinos Mitroglou,2013,GR,Olympiacos Piraeus,players|players-extra|players-extra2,14/12
+minutes_over,233124,Kortney Hause,2020,PL,Aston Villa,players|players-extra|players-lower,824/7
+minutes_over,157509,Kurt Zouma,2020,PL,Chelsea,players,2567/24
+minutes_over,95424,Kyle Walker,2020,PL,Man City,players|players-extra|players-lower,2353/24
+minutes_over,95424,Kyle Walker,2024,PL,Man City,players|players-extra|players-lower,1625/15
+minutes_over,341051,Kyle Walker-Peters,2020,PL,Southampton,players|players-extra,3144/30
+goals_gt_apps_any,342229,Kylian Mbappé,2018,FR,PSG,players,33/29
+minutes_tiny,342229,Kylian Mbappé,2018,FR,PSG,players,71/29
+minutes_tiny,342229,Kylian Mbappé,2020,FR,PSG,players,88/31
+minutes_tiny,342229,Kylian Mbappé,2022,FR,PSG,players,97/34
+minutes_tiny,342229,Kylian Mbappé,2023,FR,PSG,players,80/29
+minutes_tiny,342229,Kylian Mbappé,2024,ES,Real Madrid,players,94/34
+def_goals12,3113,Laurent Blanc,1994,FR,AS Saint-Étienne,players,13/37
+minutes_over,144303,Lazar Markovic,2016,PL,Hull City,players|players-extra,1217/12
+def_goals12,11360,Lee McCulloch,2004,CH,Wigan Athletic,players|players-extra,14/42
+minutes_over,148153,Lewis Dunk,2020,PL,Brighton,players|players-extra|players-lower,3473/33
+minutes_tiny,28003,Lionel Messi,2009,ES,Barcelona,players|players-mls,84/35
+minutes_tiny,28003,Lionel Messi,2010,ES,Barcelona,players|players-mls,92/33
+goals_gt_apps,28003,Lionel Messi,2011,ES,Barcelona,players|players-mls,50/37
+minutes_tiny,28003,Lionel Messi,2011,ES,Barcelona,players|players-mls,65/37
+goals_gt_apps,28003,Lionel Messi,2012,ES,Barcelona,players|players-mls,46/32
+minutes_tiny,28003,Lionel Messi,2012,ES,Barcelona,players|players-mls,57/32
+minutes_tiny,28003,Lionel Messi,2013,ES,Barcelona,players|players-mls,89/31
+goals_gt_apps_any,28003,Lionel Messi,2014,ES,Barcelona,players|players-mls,43/38
+minutes_tiny,28003,Lionel Messi,2014,ES,Barcelona,players|players-mls,78/38
+goals_gt_apps_any,28003,Lionel Messi,2016,ES,Barcelona,players|players-mls,37/34
+minutes_tiny,28003,Lionel Messi,2016,ES,Barcelona,players|players-mls,77/34
+minutes_tiny,28003,Lionel Messi,2017,ES,Barcelona,players|players-mls,88/36
+goals_gt_apps_any,28003,Lionel Messi,2018,ES,Barcelona,players|players-mls,36/34
+minutes_tiny,28003,Lionel Messi,2018,ES,Barcelona,players|players-mls,75/34
+minutes_tiny,28003,Lionel Messi,2020,ES,Barcelona,players|players-mls,101/35
+goals_gt_apps_any,28003,Lionel Messi,2024,MLS,Inter Miami,players|players-mls,20/19
+minutes_tiny,480116,Lloyd Kelly,2019,PL,AFC Bournemouth,players|players-extra,8/8
+minutes_over,711969,Lorenz Assignon,2023,PL,Burnley,players,2251/15
+minutes_over,45121,Loïc Rémy,2012,PL,Queens Park Rangers,players|players-extra,1554/14
+minutes_over,126664,Lucas Digne,2020,PL,Everton,players,3293/30
+minutes_tiny,119228,Luis Muriel,2019,IT,Atalanta,players|players-mls,69/34
+minutes_tiny,119228,Luis Muriel,2020,IT,Atalanta,players|players-mls,65/36
+goals_gt_apps_any,44352,Luis Suárez,2009,NL,Ajax Amsterdam,players|players-extra|players-mls,35/33
+minutes_tiny,44352,Luis Suárez,2009,NL,Ajax Amsterdam,players|players-extra|players-mls,85/33
+goals_gt_apps_any,44352,Luis Suárez,2015,ES,Barcelona,players|players-extra|players-mls,40/35
+minutes_tiny,44352,Luis Suárez,2015,ES,Barcelona,players|players-extra|players-mls,79/35
+minutes_tiny,44352,Luis Suárez,2016,ES,Barcelona,players|players-extra|players-mls,102/35
+minutes_over,29692,Lukasz Fabianski,2020,PL,West Ham,players|players-extra3,3780/35
+minutes_tiny,72522,Luuk de Jong,2023,NL,PSV Eindhoven,players|players-extra,96/34
+minutes_over,296622,Marco Asensio,2024,PL,Aston Villa,players|players-extra,1365/13
+age_high,6034,Marco Ballotta,2006,IT,Lazio,players,42.4
+age_high,6034,Marco Ballotta,2007,IT,Lazio,players,43.4
+def_goals12,5778,Marco Materazzi,2000,IT,AC Perugia,players,12/30
+goals_gt_apps_any,139663,Marco Negri,1997,SC,Rangers,players|players-extra,32/28
+minutes_tiny,139663,Marco Negri,1997,SC,Rangers,players|players-extra,76/28
+minutes_over,147034,Marco van Ginkel,2015,PL,PSV Eindhoven,players|players-extra,1923/17
+minutes_over,112515,Marcos Alonso,2013,PL,Sunderland,players|players-extra,1598/16
+minutes_over,112515,Marcos Alonso,2020,PL,Chelsea,players|players-extra,1352/13
+def_goals12,282411,Marcos Llorente,2020,ES,Atlético Madrid,players,12/37
+minutes_over,45146,Mario Balotelli,2012,PL,Milan,players|players-extra,1734/14
+age_high,1587,Mario Eggimann,2012,DE,Hannover 96,players,42.7
+minutes_tiny,6288,Mario Gómez,2010,DE,Bayern Munich,players|players-extra,87/32
+minutes_tiny,6288,Mario Gómez,2011,DE,Bayern Munich,players|players-extra,95/33
+minutes_over,170934,Mario Lemina,2022,PL,Wolves,players|players-extra,2147/19
+minutes_over,170934,Mario Lemina,2024,PL,Wolves,players|players-extra,2165/17
+age_high,14085,Mark Wright,2005,L1,Walsall,players|players-lower,42.1
+age_high,14085,Mark Wright,2006,L2,Walsall,players|players-lower,43.1
+age_high,14085,Mark Wright,2007,L2,Milton Keynes Dons,players|players-lower,44.1
+age_high,14085,Mark Wright,2008,L1,Milton Keynes Dons,players|players-lower,45.1
+age_high,14085,Mark Wright,2009,L1,Bristol Rovers,players|players-lower,46.1
+age_high,14085,Mark Wright,2010,L2,Shrewsbury Town,players|players-lower,47.1
+age_high,14085,Mark Wright,2011,L2,Shrewsbury Town,players|players-lower,48.1
+age_high,14085,Mark Wright,2012,L1,Shrewsbury Town,players|players-lower,49.1
+def_goals12,122011,Markus Henriksen,2015,NL,AZ Alkmaar,players|players-extra,12/28
+minutes_over,74960,Martin Dúbravka,2020,PL,Newcastle,players,1800/13
+age_high,22613,Martin Scott,2010,SC,Hibernian,players|players-extra,42.7
+age_high,22613,Martin Scott,2011,SC,Hibernian,players|players-extra,43.6
+age_high,22613,Martin Scott,2012,SC,Ross County,players|players-extra,44.7
+age_high,257536,Martin Smith,2018,L2,Swindon Town,players|players-extra|players-lower,43.8
+age_high,257536,Martin Smith,2021,L2,Hartlepool United,players|players-extra|players-lower,46.8
+minutes_tiny,554903,Mateo Retegui,2024,IT,Atalanta,players,96/36
+minutes_over,128969,Mathew Ryan,2020,PL,Brighton,players|players-extra,1800/14
+minutes_over,171679,Matt Doherty,2020,PL,Spurs,players|players-extra|players-lower,1660/17
+minutes_over,92469,Matt Ritchie,2020,PL,Newcastle,players|players-extra|players-lower,1797/18
+minutes_over,250478,Matt Targett,2020,PL,Aston Villa,players|players-extra,3728/38
+minutes_over,26456,Mauro Zárate,2015,PL,West Ham,players,1485/15
+apps_over_season,28140,Max Gradel,2020,TR,Sivasspor,players|players-extra|players-lower,39>38
+minutes_over,842341,Maxime Estève,2023,PL,Burnley,players|players-extra,2310/16
+age_high,58379,Maximilian Beister,2012,DE,Hamburg,players,42.7
+age_high,58379,Maximilian Beister,2013,DE,Hamburg,players,43.7
+age_high,58379,Maximilian Beister,2014,DE,Hamburg,players,44.7
+goals_gt_apps_any,271966,Mbaye Diagne,2018,TR,Kasimpasa,players|players-extra,30/29
+minutes_over,271966,Mbaye Diagne,2020,PL,West Bromwich Albion,players|players-extra,2045/16
+minutes_over,118534,Michael Keane,2020,PL,Everton,players|players-extra,3620/35
+age_high,145846,Michael Thomas,2012,MLS,Sporting Kansas City,players|players-mls,45.0
+minutes_over,104124,Michail Antonio,2020,PL,West Ham,players|players-extra|players-lower,2544/26
+minutes_over,179184,Michy Batshuayi,2017,PL,Dortmund,players|players-extra,1191/12
+minutes_tiny,179184,Michy Batshuayi,2023,TR,Fenerbahce,players|players-extra,65/27
+minutes_over,148455,Mohamed Salah,2020,PL,Liverpool,players,3630/37
+minutes_over,177476,Nathan Aké,2020,PL,Man City,players|players-extra,1107/10
+minutes_tiny,503680,Neco Williams,2019,PL,Liverpool,players|players-extra,16/6
+age_high,4045,Neil Sullivan,2012,L2,AFC Wimbledon,players|players-extra|players-lower,42.5
+minutes_over,74683,Nemanja Matic,2013,PL,Chelsea,players|players-extra,2598/17
+age_high,45717,Nenê,2025,PT,Avs Futebol,players|players-extra,42.1
+minutes_over,192080,Nick Pope,2020,PL,Burnley,players|players-extra|players-lower,3420/32
+minutes_tiny,42936,Nils Petersen,2014,DE,Freiburg,players,56/19
+minutes_tiny,276768,Nolan Mbemba,2023,FR,Le Havre AC,players|players-extra,17/6
+age_high,31599,Norman Theuerkauf,2013,DE,Eintracht Braunschweig,players,43.7
+age_high,31599,Norman Theuerkauf,2023,DE,1.FC Heidenheim 1846,players,53.7
+minutes_tiny,3626,Nuno Gomes,1998,PT,SL Benfica,players|players-extra,97/34
+minutes_tiny,3626,Nuno Gomes,2010,PT,SL Benfica,players|players-extra,14/6
+minutes_over,5794,Obafemi Martins,2015,MLS,Seattle Sounders,players|players-mls,2520/21
+minutes_tiny,62121,Odion Ighalo,2014,CH,Watford,players|players-extra,97/35
+minutes_over,124419,Odysseas Vlachodimos,2023,PL,Nottingham Forest,players|players-extra|players-extra2,540/5
+minutes_over,137616,Okay Yokuslu,2020,PL,West Bromwich Albion,players|players-extra,2101/16
+minutes_over,236490,Ola Aina,2020,PL,Fulham,players|players-extra,3098/31
+minutes_over,232418,Ondrej Duda,2019,PL,Norwich City,players|players-extra3,1113/10
+minutes_over,289592,Orel Mangala,2023,PL,Nottingham Forest,players,1967/20
+minutes_over,66100,Oriol Romeu,2020,PL,Southampton,players,2226/21
+minutes_tiny,288230,Ousmane Dembélé,2024,FR,PSG,players,83/29
+minutes_over,817665,Pablo,2025,PL,Gil Vicente,players|players-extra,1782/14
+minutes_over,357885,Pablo Fornals,2023,PL,Real Betis,players,1573/15
+minutes_tiny,126716,Paco Alcácer,2018,DE,Dortmund,players,67/26
+minutes_over,82873,Pascal Groß,2025,PL,Brighton,players,2252/19
+minutes_over,5285,Patrice Evra,2017,PL,Marseille,players,578/5
+minutes_tiny,242086,Patrik Schick,2024,DE,Leverkusen,players,80/31
+minutes_tiny,272855,Paul Onuachu,2020,BE,KRC Genk,players|players-extra,89/33
+minutes_over,553875,Pedro Porro,2022,PL,Spurs,players|players-extra,2212/15
+age_high,7825,Pepe Reina,2024,IT,Como 1907,players,42.0
+minutes_over,53173,Philipp Wollscheid,2014,PL,Stoke City,players,1215/12
+minutes_over,4277,Philippe Senderos,2013,PL,Fulham,players|players-mls,1686/12
+minutes_tiny,58864,Pierre-Emerick Aubameyang,2016,DE,Dortmund,players,90/32
+minutes_over,58864,Pierre-Emerick Aubameyang,2020,PL,Arsenal,players,2901/29
+age_high,26847,Preki,2005,MLS,Kansas City Wizards,players|players-mls,42.2
+minutes_over,14940,Razvan Rat,2013,PL,West Ham,players|players-extra2,1968/15
+minutes_over,206040,Raúl Jiménez,2020,PL,Wolves,players|players-extra,1347/10
+minutes_tiny,627207,Ricardo Pepi,2023,NL,PSV Eindhoven,players|players-extra|players-mls,65/27
+minutes_over,378710,Richarlison,2020,PL,Everton,players,3425/34
+age_high,40685,Rob Jones,2014,L1,Doncaster Rovers,players|players-extra|players-lower,42.8
+age_high,40685,Rob Jones,2015,L2,Hartlepool United,players|players-extra|players-lower,43.8
+minutes_over,3144,Robbie Keane,2015,MLS,Los Angeles Galaxy,players|players-mls,2472/24
+minutes_tiny,38253,Robert Lewandowski,2015,DE,Bayern Munich,players|players-extra3,88/32
+minutes_tiny,38253,Robert Lewandowski,2016,DE,Bayern Munich,players|players-extra3,93/33
+minutes_tiny,38253,Robert Lewandowski,2017,DE,Bayern Munich,players|players-extra3,75/30
+goals_gt_apps_any,38253,Robert Lewandowski,2019,DE,Bayern Munich,players|players-extra3,34/31
+minutes_tiny,38253,Robert Lewandowski,2019,DE,Bayern Munich,players|players-extra3,81/31
+goals_gt_apps,38253,Robert Lewandowski,2020,DE,Bayern Munich,players|players-extra3,41/29
+minutes_tiny,38253,Robert Lewandowski,2020,DE,Bayern Munich,players|players-extra3,60/29
+goals_gt_apps_any,38253,Robert Lewandowski,2021,DE,Bayern Munich,players|players-extra3,35/34
+minutes_tiny,38253,Robert Lewandowski,2021,DE,Bayern Munich,players|players-extra3,84/34
+minutes_tiny,38253,Robert Lewandowski,2024,ES,Barcelona,players|players-extra3,99/34
+minutes_over,35035,Roland Lamah,2012,PL,Osasuna,players,927/5
+minutes_over,204198,Romain Saïss,2020,PL,Wolves,players|players-extra,2858/27
+minutes_tiny,3140,Ronaldo,1994,NL,PSV Eindhoven,players|players-extra,97/33
+minutes_tiny,3140,Ronaldo,1996,ES,Barcelona,players|players-extra,94/37
+minutes_over,202984,Roque Mesa,2017,PL,Swansea City,players,1099/11
+minutes_tiny,3994,Roy Makaay,2002,ES,Deportivo,players|players-extra,111/38
+minutes_over,45026,Rui Patrício,2020,PL,Wolves,players|players-extra,3870/37
+minutes_tiny,3407,Ruud van Nistelrooy,1998,NL,PSV Eindhoven,players|players-extra,95/34
+goals_gt_apps,3407,Ruud van Nistelrooy,1999,NL,PSV Eindhoven,players|players-extra,29/23
+minutes_tiny,3407,Ruud van Nistelrooy,1999,NL,PSV Eindhoven,players|players-extra,68/23
+minutes_over,16135,Ryan Babel,2018,PL,Fulham,players|players-extra,2290/16
+minutes_over,40611,Ryan Bertrand,2020,PL,Southampton,players|players-extra|players-lower,3049/29
+def_goals12,392775,Ryan Sessegnon,2017,CH,Fulham,players|players-extra,15/46
+minutes_over,258004,Rúben Dias,2020,PL,Man City,players|players-extra,3475/32
+minutes_tiny,4257,Samuel Eto'o,2008,ES,Barcelona,players|players-extra,98/36
+minutes_over,333014,Sander Berge,2020,PL,Sheffield United,players|players-extra,1679/15
+minutes_over,290532,Saïd Benrahma,2023,PL,Lyon,players|players-extra,1393/13
+minutes_over,62688,Scott Dann,2020,PL,Crystal Palace,players|players-extra|players-lower,1800/15
+minutes_over,102427,Sebastián Coates,2015,PL,Sunderland,players|players-extra,2327/16
+minutes_over,503883,Senne Lammens,2025,PL,Man Utd,players|players-extra,3240/32
+minutes_tiny,270541,Serhou Guirassy,2023,DE,Stuttgart,players,79/28
+minutes_over,658536,Simon Adingra,2025,PL,Monaco,players|players-extra,1520/14
+minutes_over,26831,Simon Elliott,2002,MLS,Los Angeles Galaxy,players|players-mls,2535/26
+minutes_tiny,6873,Sinan Kaloglu,2014,TR,Mersin Idmanyurdu,players|players-extra,67/24
+minutes_over,36233,Stanislav Manolev,2012,PL,Fulham,players,611/5
+minutes_over,35099,Steven Fletcher,2015,PL,Sunderland,players|players-extra|players-lower,1768/16
+minutes_over,127032,Sèrge Aurier,2020,PL,Spurs,players,2219/19
+minutes_over,504148,Tariq Lamptey,2020,PL,Brighton,players,1345/11
+minutes_over,46972,Teemu Pukki,2023,MLS,Minnesota United,players|players-extra|players-mls,1456/14
+minutes_over,152651,Terence Kongolo,2017,PL,Huddersfield Town,players|players-extra,1304/13
+minutes_over,65255,Timm Klose,2015,PL,Norwich City,players|players-extra,1483/10
+minutes_tiny,170527,Timo Werner,2019,DE,Leipzig,players,100/34
+minutes_over,262226,Timothy Castagne,2020,PL,Leicester City,players|players-extra,2977/27
+age_high,20444,Tobias Weis,2012,DE,Hoffenheim,players,42.7
+minutes_over,42710,Toby Alderweireld,2020,PL,Spurs,players|players-extra,2781/25
+age_high,8057,Tommy Wright,2008,SC,Aberdeen,players|players-extra|players-lower,42.6
+age_high,8057,Tommy Wright,2009,L2,Grimsby Town,players|players-extra|players-lower,43.6
+minutes_over,283628,Tomás Soucek,2020,PL,West Ham,players,4050/38
+minutes_over,730893,Tyrick Mitchell,2020,PL,Crystal Palace,players,1903/19
+minutes_over,253677,Tyrone Mings,2020,PL,Aston Villa,players|players-extra,3735/36
+minutes_over,20586,Urby Emanuelson,2012,PL,Milan,players|players-extra,1379/13
+goals_gt_apps_any,21175,Vedad Ibisevic,2008,DE,Hoffenheim,players,18/17
+xg_gap,256267,Vedat Muriqi,2025,ES,Mallorca,players|players-extra,xg2.3 g23
+minutes_over,64399,Vicente Guaita,2020,PL,Crystal Palace,players,3870/37
+minutes_over,184573,Victor Lindelöf,2020,PL,Man Utd,players|players-extra,3081/29
+goals_gt_apps_any,325443,Viktor Gyökeres,2024,PT,Sporting CP,players|players-extra,39/33
+minutes_tiny,325443,Viktor Gyökeres,2024,PT,Sporting CP,players|players-extra,72/33
+minutes_over,139208,Virgil van Dijk,2015,PL,Southampton,players|players-extra,3510/34
+minutes_over,139208,Virgil van Dijk,2020,PL,Liverpool,players|players-extra,1001/5
+minutes_over,253765,Wesley Hoedt,2018,PL,Southampton,players|players-extra,2063/13
+minutes_over,332697,Weston McKennie,2022,PL,Leeds,players,2498/19
+minutes_over,274839,Wilfred Ndidi,2020,PL,Leicester City,players|players-extra,2781/26
+minutes_over,145988,Wilfried Zaha,2020,PL,Crystal Palace,players|players-extra|players-mls,3154/30
+minutes_over,36787,William Kvist,2013,PL,Stuttgart,players,1528/8
+minutes_over,122155,Willian José,2020,PL,Wolves,players,2131/17
+minutes_over,142310,Willy Boly,2020,PL,Wolves,players|players-extra,2420/21
+minutes_tiny,146854,Wissam Ben Yedder,2021,FR,Monaco,players,102/37
+minutes_over,292808,Wout Faes,2022,PL,Leicester City,players|players-extra,3057/31
+minutes_over,228645,Wout Weghorst,2021,PL,Wolfsburg,players|players-extra,3010/20
+minutes_over,228645,Wout Weghorst,2022,PL,Beşiktaş Jimnastik Kulübü,players|players-extra,2223/17
+minutes_over,23825,Yoan Gouffran,2012,PL,FC Girondins Bordeaux,players,2763/15
+minutes_over,29434,Yohan Cabaye,2013,PL,Newcastle,players,2326/19
+minutes_over,249565,Youri Tielemans,2020,PL,Leicester City,players|players-extra,3941/38
+minutes_tiny,433049,Youssef En-Nesyri,2024,TR,Fenerbahce,players|players-extra,100/34
+minutes_tiny,3455,Zlatan Ibrahimovic,2012,FR,PSG,players|players-extra|players-mls,99/34
+goals_gt_apps,3455,Zlatan Ibrahimovic,2015,FR,PSG,players|players-extra|players-mls,38/31
+minutes_tiny,3455,Zlatan Ibrahimovic,2015,FR,PSG,players|players-extra|players-mls,67/31
+minutes_over,193098,Álex Moreno,2022,PL,Real Betis,players,2685/19
+minutes_over,128223,Álvaro Morata,2018,PL,Atlético Madrid,players,2032/16
+minutes_over,84481,Éder,2015,PL,Lille,players,1341/13
+def_goals12,57053,,2013,L2,Bristol Rovers,players-extra|players-lower,13/41
+def_goals12,57053,,2015,L2,Northampton Town,players-extra|players-lower,12/38
+def_goals12,105324,Aden Flint,2014,L1,Bristol City,players-extra|players-lower,14/46
+minutes_tiny,1123952,Alama Bayo,2025,BE,Cercle Brugge,players-extra,14/5
+minutes_tiny,18537,Alex,2010,TR,Fenerbahce,players-extra,97/33
+age_high,49681,Aykut Öztürk,2013,TR,Sivasspor,players-extra,43.7
+def_goals12,67271,Ben Davies,2006,L2,Shrewsbury Town,players-extra|players-lower,12/43
+def_goals12,67271,Ben Davies,2008,L2,Shrewsbury Town,players-extra|players-lower,12/42
+def_goals12,67271,Ben Davies,2009,L2,Notts County,players-extra|players-lower,14/45
+def_goals12,155972,Bilel Mohsni,2011,L2,Southend United,players-extra|players-lower,13/31
+def_goals12,37428,Charlie Mulgrew,2017,L1,Blackburn,players-extra|players-lower,14/41
+apps_over_season,480705,Cherif Ndiaye,2020,TR,Göztepe,players-extra,39>38
+minutes_tiny,197642,Chuba Akpom,2022,CH,Middlesbrough,players-extra|players-lower|players-extra2,111/38
+yellow18,13130,Cléber,2000,PT,CF Os Belenenses,players-extra|players-extra3,19
+minutes_over,262999,Cristian Arango,2021,MLS,Los Angeles,players-extra|players-mls,1700/17
+apps_over_season,397090,Davidson,2020,TR,Alanyaspor,players-extra,39>38
+minutes_over,179308,Diego Rubio,2018,MLS,Sporting Kansas City,players-extra|players-mls,1960/20
+minutes_over,487654,Eduardo Hurtado,1996,MLS,Los Angeles Galaxy,players-extra|players-mls,2886/26
+minutes_tiny,907483,Eliot Bujupi,2025,BE,KVC Westerlo,players-extra,11/5
+minutes_tiny,136212,Eren Tozlu,2019,TR,Yeni Malatyaspor,players-extra,17/7
+minutes_tiny,6924,Fatih Tekke,2004,TR,Trabzonspor,players-extra,96/34
+minutes_over,234850,Georgios Giakoumakis,2023,MLS,Atlanta United,players-extra|players-extra2|players-extra3|players-mls,2835/27
+def_goals12,13378,Gordan Vidovic,1998,BE,Excelsior Mouscron (-2009),players-extra,13/30
+age_low,6953,Gürhan Gürsoy,2002,TR,Adanaspor,players-extra,14.9
+apps_over_season,212229,Halil Akbunar,2020,TR,Göztepe,players-extra,40>38
+minutes_tiny,639246,Hyeon-gyu Oh,2024,BE,KRC Genk,players-extra,59/27
+def_goals12,62094,James Tavernier,2022,SC,Rangers,players-extra|players-lower,15/33
+def_goals12,62094,James Tavernier,2023,SC,Rangers,players-extra|players-lower,17/33
+minutes_over,9503,Jamie Smith,2012,MLS,Colorado Rapids,players-extra|players-mls,1130/10
+def_goals12,61011,Kal Naismith,2016,L2,Portsmouth,players-extra|players-lower,13/37
+age_high,16881,Kevin Ellison,2021,L2,Newport County,players-extra|players-lower,42.5
+minutes_tiny,13561,Kris Commons,2013,SC,Celtic,players-extra|players-lower,101/34
+minutes_tiny,489463,Kyogo Furuhashi,2022,SC,Celtic,players-extra,90/31
+minutes_tiny,396841,Louis Verstraete,2017,BE,KVRS Waasland - SK Beveren,players-extra,7/5
+apps_over_season,3512,Michael Mols,1992,NL,Cambuur-Leeuwarden bvo,players-extra,35>34
+minutes_tiny,388913,Murat Cem Akpinar,2018,TR,Trabzonspor,players-extra,7/6
+minutes_tiny,7201,Murat Hacıoğlu,2006,TR,Ankaraspor,players-extra,59/21
+apps_over_season,91434,Nejc Skubic,2020,TR,Konyaspor,players-extra,39>38
+minutes_tiny,4752,Oktay Derelioğlu,1996,TR,Besiktas JK,players-extra,81/28
+goals_gt_apps_any,4752,Oktay Derelioğlu,2000,TR,Trabzonspor,players-extra,14/13
+minutes_tiny,211072,Paulinho,2023,PT,Sporting CP,players-extra,86/31
+apps_over_season,468244,Rayane Aabid,2020,TR,Hatayspor,players-extra,39>38
+minutes_tiny,7043,Semih Sentürk,2005,TR,Fenerbahce,players-extra,60/22
+age_high,32611,Sezer Badur,2012,TR,Elazigspor,players-extra,42.7
+age_high,32611,Sezer Badur,2015,TR,Antalyaspor,players-extra,45.7
+apps_over_season,85291,Soner Aydoğdu,2020,TR,Göztepe,players-extra,39>38
+minutes_tiny,85291,Soner Aydoğdu,2024,TR,Samsunspor,players-extra,81/29
+minutes_over,35378,Álvaro Saborío,2013,MLS,Real Salt Lake City,players-extra|players-mls,1792/16
+minutes_over,105185,Dom Dwyer,2014,MLS,Sporting Kansas City,players-lower|players-mls,3894/33
+def_goals12,39340,Phil Edwards,2010,L2,Accrington Stanley,players-lower,13/44
+minutes_over,490621,Santiago Mosquera,2020,MLS,FC Dallas,players-extra2|players-mls,1236/12
+minutes_tiny,102281,Nemanja Nikolics,2015,EK,Legia Warszawa,players-extra3|players-mls,108/37
+minutes_over,775613,Amos Magee,2002,MLS,Chicago Fire,players-mls,545/5
+minutes_over,447216,Anthony Fontana,2018,MLS,Philadelphia Union,players-mls,495/5
+minutes_over,447216,Anthony Fontana,2019,MLS,Philadelphia Union,players-mls,952/8
+minutes_over,299844,Brian Brown,2014,MLS,Philadelphia Union,players-mls,920/8
+minutes_over,562555,Brian White,2025,MLS,Vancouver Whitecaps,players-mls,2185/19
+minutes_over,172285,Camilo Sanvezzo,2013,MLS,Vancouver Whitecaps,players-mls,3520/32
+age_low,1009732,Cavan Sullivan,2024,MLS,Philadelphia Union,players-mls,14.9
+minutes_over,39856,Chris Wondolowski,2012,MLS,San Jose Earthquakes,players-mls,3328/32
+minutes_over,35841,Cornell Glen,2009,MLS,San Jose Earthquakes,players-mls,1440/12
+minutes_over,562494,Danny Musovski,2025,MLS,Seattle Sounders,players-mls,2448/24
+minutes_over,988222,David Martínez,2024,MLS,Los Angeles,players-mls,1904/17
+minutes_over,1089572,Duncan McGuire,2023,MLS,Orlando City SC,players-mls,3103/29
+minutes_over,520220,Dylan Teves,2022,MLS,Seattle Sounders,players-mls,588/6
+minutes_over,610629,Gabriel Segal,2024,MLS,Houston Dynamo,players-mls,1287/13
+minutes_over,150601,Héber,2019,MLS,New York City,players-mls,2310/22
+minutes_over,30591,Jeff Agoos,2000,MLS,D.C. United,players-mls,2265/23
+minutes_over,15415,Jeff Cunningham,2009,MLS,FC Dallas,players-mls,3164/28
+minutes_over,6109,Joe Cannon,2000,MLS,San Jose Earthquakes,players-mls,2580/26
+minutes_over,174600,Jonathan Top,2012,MLS,FC Dallas,players-mls,404/4
+minutes_over,337807,Jordan Morris,2025,MLS,Seattle Sounders,players-mls,1020/10
+minutes_over,26861,Kerry Zavagnin,2002,MLS,Kansas City Wizards,players-mls,2672/27
+minutes_over,562388,Mason Toye,2025,MLS,Sporting Kansas City,players-mls,1584/16
+minutes_over,26838,Matt Jordan,2001,MLS,Dallas Burn,players-mls,2556/26
+minutes_over,26838,Matt Jordan,2002,MLS,Dallas Burn,players-mls,2700/27
+minutes_over,39899,Matt Reis,2000,MLS,Los Angeles Galaxy,players-mls,600/6
+minutes_over,193781,Maximiliano Urruti,2014,MLS,Portland Timbers,players-mls,3540/30
+minutes_over,735115,Miguel Berry,2021,MLS,Columbus Crew,players-mls,1890/18
+minutes_over,938123,Nicolás Rodríguez,2025,MLS,Orlando City SC,players-mls,972/9
+minutes_over,62067,Ola Kamara,2016,MLS,Columbus Crew SC,players-mls,2900/25
+age_high,39852,Pat Onstad,2010,MLS,Houston Dynamo,players-mls,42.6
+age_high,39852,Pat Onstad,2011,MLS,D.C. United,players-mls,43.6
+minutes_over,105973,Quincy Amarikwa,2013,MLS,Chicago Fire,players-mls,1400/14
+minutes_over,863139,Ramiro Enrique,2025,MLS,Orlando City SC,players-mls,2808/24
+minutes_over,129724,Raúl Ruidíaz,2018,MLS,Seattle Sounders,players-mls,1540/14
+minutes_over,129724,Raúl Ruidíaz,2020,MLS,Seattle Sounders,players-mls,1470/14
+minutes_over,643088,Samuel Adeniran,2023,MLS,St. Louis CITY SC,players-mls,2142/18
+minutes_over,817115,Serge Ngoma,2024,MLS,New York Red Bulls,players-mls,872/8
+minutes_over,492252,Tai Baribo,2025,MLS,Philadelphia Union,players-mls,2625/25
+minutes_over,38772,Taylor Twellman,2002,MLS,New England Revolution,players-mls,2996/28
+minutes_over,509916,Tom Barlow,2025,MLS,Chicago Fire,players-mls,2260/20
+minutes_over,26843,Tony Meola,2000,MLS,Kansas City Wizards,players-mls,3030/31
+minutes_over,94579,Tosaint Ricketts,2022,MLS,Vancouver Whitecaps,players-mls,2484/23
+minutes_over,173486,Will Bruin,2023,MLS,Austin,players-mls,2147/19
+minutes_over,564388,Willy Agada,2022,MLS,Sporting Kansas City,players-mls,1380/12
+minutes_over,16728,Zach Thornton,2000,MLS,Chicago Fire,players-mls,2460/25
+minutes_over,16728,Zach Thornton,2001,MLS,Chicago Fire,players-mls,2670/27
+minutes_over,16728,Zach Thornton,2002,MLS,Chicago Fire,players-mls,2640/27
+no_value,9552,Joel Griffiths,2005,LU,Leeds United,,
+no_value,50360,Robert Bayly,2006,LU,Leeds United,,
+no_value,61500,Scott Gardner,2007,LU,Leeds United,,
+no_value,332337,Will Huffer,2018,LU,Leeds United,,
+no_value,534697,Hugo Díaz,2017,LU,Leeds United,,
+no_value,906891,James Debayo,2024,LU,Leeds United,,
+no_value,980343,Sam Chambers,2024,LU,Leeds United,,
+no_value,1108476,Harry Gray,2024,LU,Leeds United,,

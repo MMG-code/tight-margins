@@ -1,0 +1,198 @@
+category,item,game_value,source_value,source_url,verdict,note
+player-season random,Ruben Loftus-Cheek 2020/21,"Fulham, 31 apps, 1 goals","Chelsea 1, Fulham 30, 31 apps, 1 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2020-21/gws/merged_gw.csv,match,
+player-season random,Paul Dummett 2023/24,"Newcastle, 5 apps, 0 goals","Newcastle 5, 5 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+player-season random,Ben Mee 2022/23,"Brentford, 37 apps, 3 goals","Brentford 37, 37 apps, 3 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+player-season random,Rúben Dias 2020/21,"Man City, 32 apps, 1 goals","Man City 32, 32 apps, 1 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2020-21/gws/merged_gw.csv,match,
+player-season random,Charlie Taylor 2024/25,"Southampton, 8 apps, 0 goals","Southampton 8, 8 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,match,
+player-season random,Chadi Riad 2025/26,"Crystal Palace, 9 apps, 0 goals","Crystal Palace 9, 9 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv,match,
+player-season random,Cody Gakpo 2022/23,"Liverpool, 21 apps, 7 goals","Liverpool 21, 21 apps, 7 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+player-season random,Douglas Luiz 2021/22,"Aston Villa, 34 apps, 2 goals","Aston Villa 34, 34 apps, 2 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+player-season random,Ryan Fredericks 2022/23,"AFC Bournemouth, 12 apps, 0 goals","AFC Bournemouth 12, 12 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+player-season random,Zanka 2022/23,"Brentford, 18 apps, 0 goals",,https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,could not verify,name not matched one to one
+player-season random,James Milner 2021/22,"Liverpool, 24 apps, 0 goals","Liverpool 24, 24 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+player-season random,Phil Foden 2023/24,"Man City, 35 apps, 19 goals","Man City 35, 35 apps, 19 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+player-season random,Alireza Jahanbakhsh 2020/21,"Brighton, 21 apps, 0 goals","Brighton 21, 21 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2020-21/gws/merged_gw.csv,match,
+player-season random,Jóhann Gudmundsson 2021/22,"Burnley, 18 apps, 0 goals","Burnley 18, 18 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+player-season random,Anthony Elanga 2025/26,"Newcastle, 32 apps, 0 goals","Newcastle 32, 32 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv,match,
+player-season random,Yoane Wissa 2024/25,"Brentford, 35 apps, 19 goals","Brentford 35, 35 apps, 18 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,mismatch,goals
+player-season random,Joe Aribo 2024/25,"Southampton, 32 apps, 3 goals","Southampton 32, 32 apps, 3 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,match,
+player-season random,Paul Onuachu 2024/25,"Southampton, 25 apps, 4 goals","Southampton 25, 25 apps, 4 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,match,
+player-season random,André Onana 2023/24,"Man Utd, 38 apps, 0 goals","Man Utd 38, 38 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+player-season random,Bertrand Traoré 2021/22,"Aston Villa, 9 apps, 0 goals","Aston Villa 9, 9 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+player-season random,Oliver Skipp 2021/22,"Spurs, 18 apps, 0 goals","Spurs 18, 18 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+player-season random,Raheem Sterling 2021/22,"Man City, 30 apps, 13 goals","Man City 30, 30 apps, 13 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+player-season random,Piero Hincapié 2025/26,"Arsenal, 25 apps, 1 goals","Arsenal 25, 25 apps, 1 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv,match,
+player-season random,Rico Henry 2023/24,"Brentford, 5 apps, 0 goals","Brentford 5, 5 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+player-season random,Altay Bayindir 2025/26,"Man Utd, 6 apps, 0 goals","Man Utd 6, 6 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv,match,
+player-season random,Wilfried Zaha 2022/23,"Crystal Palace, 27 apps, 7 goals","Crystal Palace 27, 27 apps, 7 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+player-season random,Jean-Philippe Mateta 2023/24,"Crystal Palace, 35 apps, 16 goals","Crystal Palace 35, 35 apps, 16 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+player-season random,Kai Havertz 2024/25,"Arsenal, 23 apps, 9 goals","Arsenal 23, 23 apps, 9 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,match,
+player-season random,Bernardo Silva 2025/26,"Man City, 38 apps, 2 goals","Man City 38, 38 apps, 2 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv,match,
+player-season random,Emerson 2024/25,"West Ham, 31 apps, 2 goals",,https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,could not verify,name not matched one to one
+big six row,Erling Haaland 2022/23,"Man City, 35 apps, 36 goals","Man City 35, 35 apps, 36 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+big six row,Harry Kane 2022/23,"Spurs, 38 apps, 30 goals","Spurs 38, 38 apps, 30 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+big six row,Cole Palmer 2023/24,"Chelsea, 34 apps, 22 goals","Man City 1, Chelsea 33, 34 apps, 22 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+big six row,Bruno Fernandes 2020/21,"Man Utd, 37 apps, 18 goals","Man Utd 37, 37 apps, 18 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2020-21/gws/merged_gw.csv,match,
+big six row,Marcus Rashford 2022/23,"Man Utd, 35 apps, 17 goals","Man Utd 35, 35 apps, 17 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+big six row,Mohamed Salah 2024/25,"Liverpool, 38 apps, 29 goals","Liverpool 38, 38 apps, 29 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,match,
+big six row,Bukayo Saka 2023/24,"Arsenal, 35 apps, 16 goals","Arsenal 35, 35 apps, 16 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+big six row,Kai Havertz 2022/23,"Chelsea, 35 apps, 7 goals","Chelsea 35, 35 apps, 7 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+big six row,Martin Ødegaard 2022/23,"Arsenal, 37 apps, 15 goals","Arsenal 37, 37 apps, 15 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,match,
+big six row,Phil Foden 2023/24,"Man City, 35 apps, 19 goals","Man City 35, 35 apps, 19 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2023-24/gws/merged_gw.csv,match,
+big six row,Virgil van Dijk 2024/25,"Liverpool, 37 apps, 3 goals","Liverpool 37, 37 apps, 3 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv,match,
+Leeds row,Patrick Bamford 2020/21,"Leeds, 38 apps, 17 goals","Leeds 38, 38 apps, 17 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2020-21/gws/merged_gw.csv,match,
+Leeds row,Jack Harrison 2021/22,"Leeds, 35 apps, 8 goals","Leeds 35, 35 apps, 8 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+Leeds row,Rodrigo 2022/23,"Leeds, 31 apps, 13 goals",,https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2022-23/gws/merged_gw.csv,could not verify,name not matched one to one
+Leeds row,Dominic Calvert-Lewin 2025/26,"Leeds, 35 apps, 14 goals","Leeds 35, 35 apps, 14 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv,match,
+Leeds row,Illan Meslier 2021/22,"Leeds, 38 apps, 0 goals","Leeds 38, 38 apps, 0 goals",https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2021-22/gws/merged_gw.csv,match,
+Leeds row,Anthony Yeboah 1995/96 league goals,12,12,https://en.wikipedia.org/wiki/1995%E2%80%9396_Leeds_United_A.F.C._season,match,
+Leeds row,Jimmy Floyd Hasselbaink 1997/98 league goals,16,16,https://premierleague.com/clubs/9/club/season-history,match,
+Leeds row,Jimmy Floyd Hasselbaink 1998/99 league goals,18,18,https://premierleague.com/clubs/9/club/season-history,match,
+Leeds row,Michael Bridges 1999/00 league goals,19,19,https://premierleague.com/clubs/9/club/season-history,match,
+Leeds row,Mark Viduka 2000/01 league goals,17,17,https://premierleague.com/clubs/9/club/season-history,match,
+Leeds row,Mark Viduka 2002/03 league goals,20,20,https://premierleague.com/clubs/9/club/season-history,match,
+Leeds row,Robbie Fowler 2001/02 league goals,"Leeds 32 apps, 15 goals",12 for Leeds,https://en.wikipedia.org/wiki/2001%E2%80%9302_Leeds_United_A.F.C._season,mismatch,whole season (Liverpool part too) put on Leeds
+Leeds row,Mark Viduka 2001/02 league goals,11,12,https://en.wikipedia.org/wiki/2001%E2%80%9302_Leeds_United_A.F.C._season,could not verify,"search summary only, sources may differ"
+Leeds row,Robbie Keane 2002/03 league goals,"Leeds 32 apps, 14 goals","Leeds 3 apps 1 goal, Tottenham 29 apps 13 goals",https://premierleague.com/players/1692,mismatch,"moved 31 Aug 2002, season put on first club"
+Leeds row,David Healy 2004/05 league goals,"Leeds 39 apps, 12 goals",7 for Leeds,https://en.wikipedia.org/wiki/2004%E2%80%9305_Leeds_United_A.F.C._season,mismatch,"joined from Preston mid season, both spells added"
+Leeds row,Jermaine Beckford 2008/09 league goals,27,27,https://en.wikipedia.org/wiki/2008%E2%80%9309_Leeds_United_F.C._season,match,
+Leeds row,Jermaine Beckford 2009/10 league goals,25,25,https://en.wikipedia.org/wiki/2009%E2%80%9310_Leeds_United_F.C._season,match,
+Leeds row,Ross McCormack 2013/14 league goals,28,28,https://leeds.vitalfootball.co.uk/lufc-mccormack-wins-championship-golden-boot/,match,
+Leeds row,Chris Wood 2016/17 league goals,27,27,https://en.wikipedia.org/wiki/2016%E2%80%9317_Leeds_United_F.C._season,match,
+big six row,Eric Cantona 1992/93,"Leeds, 35 apps, 15 goals","Leeds 13 apps 6 goals, Man Utd 22 apps 9 goals",https://premierleague.com/players/342,mismatch,title winner with Man Utd is shown at Leeds only
+big six row,Dwight Yorke 1998/99,"Aston Villa, 33 apps, 18 goals","joined Man Utd 20 Aug 1998, 18 league goals",https://en.wikipedia.org/wiki/Dwight_Yorke,mismatch,treble season is shown at Villa
+big six row,Teddy Sheringham 1992/93,"Nottingham Forest, 41 apps, 22 goals","Golden Boot 22 goals, listed at Tottenham",https://en.wikipedia.org/wiki/Premier_League_Golden_Boot,mismatch,club is his first club of the season
+Golden Boot,Andrew Cole 1993/94,34,34,https://en.wikipedia.org/wiki/Premier_League_Golden_Boot,match,
+Golden Boot,Alan Shearer 1994/95,34,34,https://en.wikipedia.org/wiki/Premier_League_Golden_Boot,match,
+Golden Boot,Dimitar Berbatov 2010/11,20,20,https://en.wikipedia.org/wiki/Premier_League_Golden_Boot,match,
+Golden Boot,Carlos Tevez 2010/11,20,20,https://en.wikipedia.org/wiki/Premier_League_Golden_Boot,match,
+Golden Boot,Erling Haaland 2025/26,27,27,https://en.wikipedia.org/wiki/Premier_League_Golden_Boot,match,
+all-time apps,James Milner,654,658,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,likely because the game drops seasons under 5 apps
+all-time apps,Gareth Barry,651,653,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,likely because the game drops seasons under 5 apps
+all-time apps,Ryan Giggs,632,632,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,match,
+all-time apps,Frank Lampard,607,609,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,likely because the game drops seasons under 5 apps
+all-time apps,David James,572,572,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,match,
+all-time apps,Gary Speed,521,535,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,"likely because the game drops seasons under 5 apps and keeps one row a year, so the 14 Bolton games of 2007/08 are gone"
+all-time apps,Emile Heskey,515,516,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,likely because the game drops seasons under 5 apps
+all-time apps,Mark Schwarzer,510,514,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,likely because the game drops seasons under 5 apps
+all-time apps,Jamie Carragher,506,508,https://www.nbcsports.com/soccer/news/premier-league-all-time-appearance-leaders-record-matches-played-stats,definitional difference,likely because the game drops seasons under 5 apps
+all-time goals,Alan Shearer,260,260,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Harry Kane,213,213,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Wayne Rooney,208,208,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Andrew Cole,187,187,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Sergio Agüero,184,184,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Frank Lampard,177,177,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Robin van Persie,144,144,https://theanalyst.com/2025/04/premier-league-all-time-top-goalscorers,match,
+all-time goals,Les Ferdinand,149,149,https://www.si.com/soccer/top-premier-league-goalscorers-all-time-ranked,match,
+other league row,Lionel Messi ES 2011 goals,50,50,https://en.wikipedia.org/wiki/Pichichi_Trophy,match,
+other league row,Lionel Messi ES 2010 goals,31,31,https://www.90min.com/posts/la-liga-pichichi-trophy-history-all-previous-winners,match,
+other league row,Kylian Mbappé ES 2024 goals,31,31,https://www.goal.com/en/lists/la-liga-top-scorers-2024-25/bltbd524ffd030cff7b,match,
+other league row,Karim Benzema ES 2021 goals,27,27,https://en.wikipedia.org/wiki/Pichichi_Trophy,match,
+other league row,Robert Lewandowski ES 2022 goals,23,23,https://en.wikipedia.org/wiki/Pichichi_Trophy,match,
+other league row,Ciro Immobile IT 2019 goals,36,36,https://en.wikipedia.org/wiki/Capocannoniere,match,
+other league row,Ciro Immobile IT 2017 goals,29,29,https://en.wikipedia.org/wiki/Capocannoniere,match,
+other league row,Mauro Icardi IT 2017 goals,29,29,https://en.wikipedia.org/wiki/Capocannoniere,match,
+other league row,Victor Osimhen IT 2022 goals,26,26,https://en.wikipedia.org/wiki/Capocannoniere,match,
+other league row,David Trezeguet IT 2005 goals,23,23,https://en.wikipedia.org/wiki/2005%E2%80%9306_Serie_A,match,
+other league row,Luca Toni IT 2005 goals,no row,31,https://en.wikipedia.org/wiki/2005%E2%80%9306_Serie_A,mismatch,player not in the game at all
+other league row,Kylian Mbappé FR 2018 goals,33,33,https://ligue1.com/en/articles/l1_article_2588-history-and-records-of-the-ligue-1-mcdonald-s-top-scorers,match,
+other league row,Edinson Cavani FR 2017 goals,28,28,https://ligue1.com/en/articles/l1_article_2588-history-and-records-of-the-ligue-1-mcdonald-s-top-scorers,match,
+MLS row,Josef Martínez MLS 2018,"34 apps, 31 goals",31,https://www.mlssoccer.com/news/mls-golden-boot-winners,match,
+MLS row,Carlos Vela MLS 2019,"31 apps, 34 goals",34,https://www.mlssoccer.com/news/mls-golden-boot-winners,match,
+MLS row,Nemanja Nikolics MLS 2017,"34 apps, 24 goals",24,https://www.mlssoccer.com/news/chicago-fire-striker-nemanja-nikolic-wins-2017-mls-golden-boot,match,
+MLS row,David Villa MLS 2017,"31 apps, 22 goals",22,https://www.mlssoccer.com/news/chicago-fire-striker-nemanja-nikolic-wins-2017-mls-golden-boot,match,
+MLS row,Lionel Messi MLS 2025,"19 apps, 19 goals","28 apps, 29 goals",https://www.mlssoccer.com/news/inter-miami-s-lionel-messi-wins-2025-mls-golden-boot-presented-by-audi,mismatch,2025 season file stops part way
+MLS row,Denis Bouanga MLS 2025,"25 apps, 15 goals",24 goals,https://www.mlssoccer.com/news/inter-miami-s-lionel-messi-wins-2025-mls-golden-boot-presented-by-audi,mismatch,2025 season file stops part way
+MLS row,Sam Surridge MLS 2025,"29 apps, 20 goals",24 goals,https://www.mlssoccer.com/news/inter-miami-s-lionel-messi-wins-2025-mls-golden-boot-presented-by-audi,mismatch,2025 season file stops part way
+MLS row,Diego Rossi MLS 2020,"16 apps, 9 goals","19 apps, 14 goals",https://www.mlssoccer.com/news/lafcs-diego-rossi-wins-2020-mls-golden-boot-presented-audi,mismatch,game likely leaves out the counted MLS is Back group games
+MLS row,Mamadou Diallo MLS 2000,no row,"26 goals, league top scorer",https://en.wikipedia.org/wiki/MLS_Golden_Boot,mismatch,missing season
+MLS row,Carlos Ruiz MLS 2002,no row,"24 goals, league top scorer",https://www.mlssoccer.com/news/which-golden-boot-winner-had-most-valuable-impact-his-team,mismatch,missing player
+MLS row,Roy Lassiter MLS 1996,no row,"27 goals, league top scorer",https://en.wikipedia.org/wiki/MLS_Golden_Boot,mismatch,missing player
+MLS row,Landon Donovan MLS career,"244 apps, 95 goals",144 goals,https://www.mlssoccer.com/players/landon-donovan,mismatch,"no MLS row for 2008, 2009 or 2011, where Bayern or Everton loan rows stand instead"
+Ekstraklasa row,Tomasz Frankowski 1998/99 goals,21,21,https://en.wikipedia.org/wiki/Tomasz_Frankowski,match,
+Ekstraklasa row,Tomasz Frankowski 2000/01 goals,18,18,https://en.wikipedia.org/wiki/Tomasz_Frankowski,match,
+Ekstraklasa row,Tomasz Frankowski 2004/05 goals,25,25,https://wislakrakow.com/en/pages/krolowie-strzelcow,match,
+Ekstraklasa row,Tomasz Frankowski 2010/11 goals,14,14,https://en.wikipedia.org/wiki/Tomasz_Frankowski,match,
+Ekstraklasa row,Nemanja Nikolics 2015/16 goals,28,28,"https://en.wikipedia.org/wiki/Nemanja_Nikoli%C4%87_(footballer,_born_1987)",match,
+Ekstraklasa row,Efthymios Koulouris 2024/25 goals,28,28,https://www.worldfootball.net/top_scorer/pol-ekstraklasa,match,
+Ekstraklasa row,Erik Expósito 2023/24 goals,19,19,https://www.topscorersfootball.com/ekstraklasa/season-2023/2024,match,
+Ekstraklasa row,Marc Gual 2022/23 goals,15,16,https://www.worldfootball.net/top_scorer/pol-ekstraklasa,mismatch,"one goal apart, may be a credit difference"
+Ekstraklasa row,Tomas Bobcek 2025/26 goals,5,20,https://app.cms.ekstraklasa.org/en/news/tomas-bobcek-top-scorer-of-the-20252026-season/,mismatch,2025/26 file stops after about 8 rounds
+profile random,Carlos Fernández,"Spain, born 1996-05-22, 185 cm, foot L","Spain, born 1996-05-22, 186 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,mismatch,"foot (sources differ, not proven wrong)"
+profile random,Leandro Chichizola,"Argentina, born 1990-03-27, 185 cm, foot R","Argentina, born 1990-03-27, 182 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,height within 3 cm
+profile random,Rodrigo Palacio,"Argentina, born 1982-02-05, 176 cm, foot R","Argentina, born 1982-02-05, 175 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,height within 3 cm
+profile random,Ben Davies,"England, born 1995-08-11, 185 cm, foot L","England, born 1995-08-11, 185 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Philippe Mexès,"France, born 1982-03-30, 187 cm, foot R","France, born 1982-03-30, 187 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Granit Xhaka,"Switzerland, born 1992-09-27, 186 cm, foot L","Switzerland, born 1992-09-27, 185 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,height within 3 cm
+profile random,Hans Vanaken,"Belgium, born 1992-08-24, 195 cm, foot R","Belgium, born 1992-08-24, 193 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,height within 3 cm
+profile random,Angelo da Costa,"Brazil, born 1983-11-12, 186 cm, foot R","Brazil, born 1983-11-12, 186 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Joe Mattock,"England, born 1990-05-15, 181 cm, foot L","England, born 1990-05-15, 181 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Cristian Battocchio,"Italy, born 1992-02-10, 169 cm, foot R","Italy, born 1992-02-10, 169 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Lucas Moura,"Brazil, born 1992-08-13, 172 cm, foot R","Brazil, born 1992-08-13, 172 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,James McCarthy,"Ireland, born 1990-11-12, 180 cm, foot R","Republic of Ireland, born 1990-11-12, 180 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Ramos Borges Emerson,"Brazil, born 1980-08-16, 187 cm, foot L","Brazil, born 1980-08-16, 187 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Jason Lowe,"England, born 1991-09-02, 183 cm, foot R","England, born 1991-09-02, 178 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,mismatch,"height (sources differ, not proven wrong)"
+profile random,Guilherme Siqueira,"Brazil, born 1986-04-28, 182 cm, foot L","Brazil, born 1986-04-28, 184 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,height within 3 cm
+profile random,Craig Moore,"Scotland, born 1994-08-16, 173 cm, foot R","Scotland, born 1994-08-16, 173 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Víctor Sánchez,"Spain, born 1987-09-08, 174 cm, foot R","Spain, born 1987-09-08, 174 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Steven Gerrard,"England, born 1980-05-30, 183 cm, foot R","England, born 1980-05-30, 183 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Mirco Antenucci,"Italy, born 1984-09-08, 178 cm, foot R","Italy, born 1984-09-08, 178 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Eddie Johnson,"United States, born 1984-03-31, 183 cm, foot R","United States, born 1984-03-31, 183 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Duncan Watmore,"England, born 1994-03-08, 175 cm, foot R","England, born 1994-03-08, 175 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Shaun Brisley,"England, born 1990-05-06, 192 cm, foot R","England, born 1990-05-06, 188 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,mismatch,"height (sources differ, not proven wrong)"
+profile random,Salvatore Masiello,"Italy, born 1982-01-31, 175 cm, foot L","Italy, born 1982-01-31, 175 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,Paul Robinson,"England, born 1978-12-14, 175 cm, foot L","England, born 1978-12-14, 175 cm, foot L",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,match,
+profile random,James Collins,"Wales, born 1983-08-23, 188 cm, foot R","Wales, born 1983-08-23, 193 cm, foot R",https://raw.githubusercontent.com/rashida048/Datasets/master/fifa.csv,mismatch,"height (sources differ, not proven wrong)"
+profile caps,Wayne Rooney caps/goals,120/53,120/53,https://en.wikipedia.org/wiki/England_national_football_team_records_and_statistics,match,
+profile caps,Steven Gerrard caps/goals,114 caps,114 caps,https://en.wikipedia.org/wiki/England_national_football_team_records_and_statistics,match,
+profile caps,David Beckham caps/goals,115/17,115/17,https://en.wikipedia.org/wiki/England_national_football_team_records_and_statistics,match,
+profile caps,Frank Lampard caps/goals,106 caps,106 caps,https://en.wikipedia.org/wiki/England_national_football_team_records_and_statistics,match,
+profile caps,Dejan Stankovic caps/goals,42/3,103/15,https://rsssf.org/miscellaneous/joeg-recintlp.html,mismatch,only the Serbia part is counted
+profile caps,Nemanja Vidic caps/goals,36/1,56/2,https://uefa.com/uefaeuro/history/news/0254-0d7d3dc6cc6f-877997cf1daf-1000--vidic-brings-end-to-international-career-with-serbia,mismatch,only the Serbia part is counted
+profile caps,N'Golo Kanté caps/goals,blank,about 69/2,https://www.thestatszone.com/fwc26/players/ngolo-kante,mismatch,missing value
+profile caps,Erling Haaland caps/goals,"45, goals blank","48/55 in Jan 2026, 56/64 in Sept 2026",https://rsssf.org/miscellaneous/haaland-intlg.html,definitional difference,"old snapshot, goals missing"
+profile caps,Harry Kane caps/goals,109/74,125/91,https://www.englandfootball.com/mens-senior-team/squad/Harry-Kane,definitional difference,old snapshot
+manager,Mourinho Chelsea third title,2013/14,2014/15,https://www.uefa.com/news-media/news/0221-0f8a946513c3-dd09bedd6207-1000--mourinho-basks-in-chelsea-s-title-triumph,mismatch,
+manager,Ferguson FA Cups,"1993/94, 1995/96, 1998/99 missing","won all three (years as season start 1993, 1995, 1998)",https://www.manutd.com/en/History/Trophy-Room/FA-Cup,mismatch,
+manager,Capello Serie A titles,"1994, 1999, 2003 wrong","2000/01 with Roma, no title in 1994/95 or 2003/04",https://raw.githubusercontent.com/jalapic/engsoccerdata/master/data-raw/italy.csv,mismatch,
+manager,Eriksson Lazio,"league 1998, cup 1996","league 1999/2000, Coppa 1997/98",https://en.wikipedia.org/wiki/1999%E2%80%932000_SS_Lazio_season,mismatch,
+manager,Malesani Parma cup,1997,1998/99,https://en.wikipedia.org/wiki/1999_Coppa_Italia_final,mismatch,
+manager,Conte Serie A 2019,title given,2019/20 was Juventus,https://raw.githubusercontent.com/jalapic/engsoccerdata/master/data-raw/italy.csv,mismatch,
+manager,Allegri 2018/19 title,missing,won with Juventus,https://juventus.com/en/news/articles/coach-allegri-s-records,mismatch,
+manager,Hitzfeld Bayern,2002/03 title and 1999/2000 cup missing,won both,https://datencenter.dfb.de/en/data-center/people/ottmar-hitzfeld/coach,mismatch,
+manager,Galtier PSG title,2021/22,"2022/23, Pochettino had 2021/22",https://www.wikipedia.org/wiki/List_of_Ligue_1_winning_managers,mismatch,
+manager,Goethals 1992/93 title,given,title stripped from Marseille,https://en.wikipedia.org/wiki/French_football_bribery_scandal,mismatch,
+manager,Vialli Juventus manager 1992 to 1995,manager,"player there, managed Chelsea 1998 to 2000",https://en.wikipedia.org/wiki/Gianluca_Vialli,mismatch,
+manager,Dieter Hoeneß Hertha manager 1997 to 2009,manager,"general manager, not coach",https://en.wikipedia.org/wiki/List_of_Hertha_BSC_managers,mismatch,
+manager,Ulivieri 2001/02 Coppa,given,Carmignani was Parma manager,https://en.wikipedia.org/wiki/2002_Coppa_Italia_final,mismatch,
+manager,Terim 2000/01 Coppa,given,Mancini was Fiorentina manager in the final,https://en.wikipedia.org/wiki/2001_Coppa_Italia_final,mismatch,
+manager,Scala 1992/93 Coppa,given,"Torino won 1992/93, Parma won 1991/92",https://rsssf.org/tablesi/italcup93.html,mismatch,
+manager,Simoni Inter 1997/98,no trophy,won the UEFA Cup,https://www.inter.it/en/news/uefa-cup-inter-lazio-1998-25-year-anniversary?platform=app,mismatch,
+manager,Giresse PSG 1997/98 cup,given,"Ricardo was PSG coach, Giresse came in summer 1998",https://en.wikipedia.org/wiki/1998_Coupe_de_France_final,mismatch,
+manager,Gillot 2006/07 cup,given,Alain Perrin coached Sochaux. Perrin lacks it,https://en.wikipedia.org/wiki/2007_Coupe_de_France_final,mismatch,
+manager,Montanier 2013/14 cup,given,his Rennes lost the final to Guingamp (Gourvennec),https://en.wikipedia.org/wiki/2014_Coupe_de_France_final,mismatch,
+manager,Lemonis 2001/02 Greek Cup,given,AEK under Fernando Santos won it. Santos lacks it,https://en.wikipedia.org/wiki/2002_Greek_Football_Cup_final,mismatch,
+manager,Rocha 1992/93 Greek Cup,given,"Osim was coach. Club credits Rocha with 2 cups, game has 3",https://www.pao.gr/en/historyitem/all-time-coaches/,mismatch,
+manager,Emery Aston Villa 2025/26,no trophy,won the Europa League,https://www.uefa.com/news-media/news/02a6-20d1afe2ba1d-6052cde75702-1000--coaching-insights-from-the-2026-club-competition-finals/,mismatch,
+manager,Glasner Palace 2025/26,FA Cup 2024/25 only,also won the Conference League,https://www.skysports.com/football/news/37002/13548210/crystal-palace-1-0-rayo-vallecano-uefa-conference-league-final-win-gives-oliver-glasner-perfect-farewell-as-jean-philippe-mateta-scores-winner,mismatch,
+manager,Matarazzo Real Sociedad 2025/26,no entry,won the Copa del Rey,https://www.dawn.com/news/1993353,mismatch,
+manager,Guardiola 2025/26 FA Cup and League Cup,as stored,won both,https://www.mancity.com/news/mens/manchester-city-win-202526-fa-cup-final-63914542,match,
+manager,Arteta 2025/26 title,as stored,Arsenal champions,https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/en.1.json,match,
+manager,Chivu 2025/26 double,as stored,Inter double,https://www.thescore.com/news/3540150/inter-beat-lazio-in-coppa-italia-final-to-seal-domestic-double,match,
+manager,Kompany 2025/26 double,as stored,Bayern double,https://www.beinsports.com/en-us/soccer/dfb-pokal/articles/bayern-munich-3-0-stuttgart-kane-hat-trick-delivers-domestic-double-with-dfb-pokal-success-2026-05-23,match,
+manager,Sage 2025/26 Coupe de France,as stored,Lens won,https://www.fff.fr/article/16842-lens-enfin-en-or.html,match,
+manager,Luis Enrique 2025/26 Champions League,as stored,PSG won,https://www.uefa.com/news-media/news/02a5-20c02e59f219-15e92acdc717-1000,match,
+manager,Capello and others: 2004/05 and 2005/06 Serie A,void / Inter,Juventus titles revoked,https://raw.githubusercontent.com/jalapic/engsoccerdata/master/data-raw/italy.csv,definitional difference,
+manager,Kontis OFI Greek Cup 2025/26,given,not checked,,could not verify,
+manager,Scala Parma UEFA Cup 1994/95,missing,"believed won, no source seen",,could not verify,
+manager,Beckenbauer Bayern UEFA Cup 1995/96,missing,"believed won, no source seen",,could not verify,
+manager,Guidolin Vicenza Coppa 1996/97,missing,"believed won, no source seen",,could not verify,
+manager,Floro Real Madrid Copa 1992/93,missing,"believed won, no source seen",,could not verify,
+text fact,Shearer 1992 record fee,£3.6m,£3.6m,https://www.fourfourtwo.com/features/british-transfer-record-broken-fees-signings,match,
+text fact,Shearer 1996 fee,£15m,£15m,https://www.fourfourtwo.com/features/british-transfer-record-broken-fees-signings,match,
+text fact,Figo 2000 fee,£37m,£37m,https://www.teamtalk.com/news/every-transfer-that-broke-world-record-last-30-years,match,
+text fact,"Relegation: League One four down, League Two two down",4 and 2,4 and 2,https://www.wikipedia.com/wiki/EFL_League_1,match,
+text fact,Five subs from 2020 (cups.ts line 662),5 from 2020/21,"Premier League used 3 in 2020/21 and 2021/22, 5 from 2022/23",https://premierleague.com/news/2669074,mismatch,other leagues did use 5
+text fact,Info.tsx says eleven leagues,11,the game data holds 16,,mismatch,"inside count, stale text"
+text fact,GOAL video title,We Invested £200M...,not found by search,,could not verify,
+text fact,Transfermarkt values start October 2004,Oct 2004,not checked,,could not verify,
