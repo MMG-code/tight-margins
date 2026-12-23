@@ -6,6 +6,7 @@
 // saved, resumed, replayed and tested headlessly.
 
 import { CLUB_LEAGUES, DATA, CORE_LEAGUES, ALL_LEAGUES, EXTRA_LEAGUES, allPlayers, extraReady, poolVersion, valueAt, ageAt, ERA_PACKS } from "./game";
+import { applyRatingCaps } from "./icons";
 
 export type Pos = "G" | "D" | "M" | "F";
 export type Level = 1 | 2 | 3 | 4 | 5;
@@ -149,7 +150,7 @@ export function allCards(): Card[] {
     const pb = pctRank(blend);
     REF.get(bkey)!.blend = blend.slice().sort((a, b) => a - b);
     list.forEach((x, i) => {
-      const rating = Math.round(curve(pb[i]!));
+      const rating = applyRatingCaps(x.card.pid, x.card.pos, x.card.season, Math.round(curve(pb[i]!)), x.card.age, x.card.league);
       out.push({ ...x.card, rating, tier: tierOf(rating) });
     });
   }
@@ -197,7 +198,7 @@ export function extraCards(): Card[] {
       if (!ref) continue;
       const prod = production(pos, apps, row[3] as number, row[4] as number | null, row[5] as number | null, (row[9] as number | null) ?? null) * (apps / (apps + 8));
       const blend = 0.58 * frac(ref.val, val) + 0.3 * frac(ref.prod, prod) + 0.12 * frac(ref.apps, apps);
-      const rating = Math.round(curve(frac(ref.blend, blend)));
+      const rating = applyRatingCaps(p.i, pos, season, Math.round(curve(frac(ref.blend, blend))), ageAt(p, season), row[10] as string);
       out.push({
         id: CLUB_LEAGUES.includes(row[10] as never) ? `${p.i}:${season}:${row[10]}` : `${p.i}:${season}`,
         pid: p.i, name: p.n, pos, season, club: row[1] as string,

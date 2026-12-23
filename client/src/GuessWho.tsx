@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ClubBadge } from "./Badge";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { LeagueBadge } from "./Crest";
-import { CLUB_LEAGUES, TEAM_PACKS, ERA_PACKS, EXTRA_LEAGUES, LEAGUE_LABEL, CORE_LEAGUES, extraReady, loadExtraLeagues, type League } from "./game";
+import { CLUB_LEAGUES, PLAYERS, TEAM_PACKS, ERA_PACKS, EXTRA_LEAGUES, LEAGUE_LABEL, CORE_LEAGUES, extraReady, loadExtraLeagues, type League } from "./game";
+import { ICONS } from "./icons";
 import { loadProfiles } from "./profiles";
-import { awardMany } from "./achievementStore";
+import { awardMany, recordDistinct, recordMetric, recordMetrics, recordPlayedToday } from "./achievementStore";
 import { play } from "./sound";
 import {
   ALL_ERAS, addDaily, addGame, addRound, buildGame, buildIndex, dailyCfg, dailyRound, gameAchievements, giveUp, guessName, loadDaily, loadStats,
@@ -307,7 +308,7 @@ function ShareBox(props: { text: string }) {
     <section className="panel gw-card">
       <div className="gw-cap">Share card</div>
       <pre className="gw-share">{props.text}</pre>
-      <button type="button" className="btn-hard btn-navy gw-btn" onClick={async () => { const ok = await copyText(props.text); setCopied(ok); play(ok ? "sign" : "error"); }}>{copied ? "Copied" : "Copy share card"}</button>
+      <button type="button" className="btn-hard btn-navy gw-btn" onClick={async () => { const ok = await copyText(props.text); if (ok) { try { recordMetric("global.resultsShared", 1, {}, "add"); recordMetric("daily.resultsShared", 1, {}, "add"); } catch { /* ignore */ } } setCopied(ok); play(ok ? "sign" : "error"); }}>{copied ? "Copied" : "Copy share card"}</button>
     </section>
   );
 }
@@ -317,6 +318,31 @@ function guessMessage(result: string, done: boolean): string {
   if (result === "correct") return "Yes! That is him.";
   if (result === "repeat") return "You already tried him.";
   return done ? "Not him." : "Not him. A new clue unlocked.";
+}
+
+
+function recordGuessMetrics(next: RoundState, difficulty: string, streak: number, daily = false) {
+  try {
+    recordDistinct("global.distinctModesPlayed", ["guess"]);
+    recordPlayedToday();
+    if (daily) recordMetric("guess.dailyPlayed", 1, {}, "add");
+    if (!next.won) return;
+    recordMetrics([
+      ["guess.correct", 1, {}, "add"],
+      ["guess.correct", 1, { difficulty }, "add"],
+      ["guess.firstClueCorrect", next.shown === 1 ? 1 : 0, {}, "add"],
+      ["guess.bestStreak", streak],
+      ["guess.correctOnLastClue", next.shown >= next.round.clues.length ? 1 : 0, {}, "add"],
+    ]);
+    if (next.round.stints.some((st) => st.club === "Leeds United" || st.club === "Leeds"))
+      recordMetric("guess.correct", 1, { club: "Leeds United" }, "add");
+    const eras = next.round.stints.map((st) => st.from ? Math.floor(st.from / 10) * 10 : "").filter(Boolean);
+    if (eras.length) recordDistinct("guess.distinctErasCorrect", eras);
+    if (ICONS.some((i) => i.id === next.round.id)) recordMetric("guess.iconsCorrect", 1, {}, "add");
+    const rec = PLAYERS.get(next.round.id);
+    const leagues = rec ? [...new Set(Object.values(rec.s).map((r) => r[10]).filter(Boolean))] : [];
+    if (leagues.length) recordDistinct("guess.distinctLeaguesCorrect", leagues as string[]);
+  } catch { /* metrics never block */ }
 }
 
 // ------------------------------------------------------------------ solo
@@ -335,6 +361,7 @@ function Solo(props: { kind: RoundKind; cfg: PoolCfg; rounds: Round[]; onMenu: (
     const after = addRound(loadStats(), next.won, next.shown);
     saveStats(after);
     awardMany(roundAchievements({ won: next.won, shown: next.shown, streak: after.streak, difficulty: cfg.difficulty }));
+    recordGuessMetrics(next, cfg.difficulty, after.streak);
     play(next.won ? (next.shown <= 3 ? "goal" : "win") : "lose");
   };
   const onGuess = (name: string) => {
@@ -356,6 +383,7 @@ function Solo(props: { kind: RoundKind; cfg: PoolCfg; rounds: Round[]; onMenu: (
     gameStamped.current = true;
     saveStats(addGame(loadStats(), kind, total));
     awardMany(gameAchievements(done.filter((r) => r.won).length, done.length));
+    if (done.length >= 5 && done.every((r) => r.won)) recordMetric("guess.flawlessGames", 1, {}, "add");
   }, [over, kind, total, done]);
 
   if (over) {
@@ -416,6 +444,8 @@ function Daily(props: { onMenu: () => void }) {
     const stats = addRound(loadStats(), n.won, n.shown);
     saveStats(stats);
     awardMany(roundAchievements({ won: n.won, shown: n.shown, streak: stats.streak, difficulty: "medium", daily: true }));
+    recordGuessMetrics(n, "medium", stats.streak, true);
+    recordMetric("guess.bestDailyStreakDays", next.best);
     play(n.won ? "win" : "lose");
   };
   const onGuess = (name: string) => {
