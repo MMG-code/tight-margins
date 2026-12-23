@@ -2,7 +2,7 @@
 // until the first play() after a user gesture (the context is created lazily).
 export type SoundName =
   | "tap" | "flip" | "sign" | "goal" | "whistle" | "win" | "lose" | "unlock" | "error"
-  | "click" | "kickoff" | "fulltime" | "chance" | "concede" | "cash" | "build" | "cheer";
+  | "click" | "slam" | "kickoff" | "fulltime" | "chance" | "concede" | "cash" | "build" | "cheer";
 
 const KEY = "tm-muted-v1";
 let muted = false;
@@ -29,6 +29,8 @@ export function setMuted(m: boolean): void {
     try { store()?.setItem(KEY, muted ? "1" : "0"); } catch { /* ignore */ }
     if (master && ctx) master.gain.value = muted ? 0 : 0.5;
     if (!muted && crowdLevel > 0 && !bed) startCrowd(crowdLevel);
+    if (!muted && menuWanted && !menuTimer) startMenuMusic();
+    if (muted) stopMenuMusic(true);
     for (const fn of [...listeners]) { try { fn(muted); } catch { /* ignore */ } }
   } catch { /* never throw */ }
 }
@@ -183,6 +185,14 @@ const VOICES: Record<SoundName, (c: AudioContext) => void> = {
   build: (c) => { tone(c, { dur: 0.22, f0: 120, f1: 45, type: "sine", vol: 0.3 }); hiss(c, { dur: 0.12, f0: 300, f1: 120, q: 0.8, vol: 0.16 }); tone(c, { t: 0.2, dur: 0.18, f0: 110, f1: 45, type: "sine", vol: 0.22 }); },
   // A short cheer when something goes your way.
   cheer: (c) => { hiss(c, { dur: 1.0, f0: 350, f1: 950, q: 0.6, vol: 0.55, swell: 0.3, crowd: true }); },
+  // Logo slam: metallic thud + crowd swell, timed to the intro end card.
+  slam: (c) => {
+    tone(c, { dur: 0.5, f0: 160, f1: 42, type: "sine", vol: 0.55 });
+    tone(c, { dur: 0.28, f0: 1240, f1: 620, type: "triangle", vol: 0.12 });
+    hiss(c, { dur: 0.16, f0: 2600, f1: 700, q: 0.8, vol: 0.22 });
+    hiss(c, { t: 0.03, dur: 1.8, f0: 320, f1: 980, q: 0.6, vol: 0.6, swell: 0.35, crowd: true });
+    hiss(c, { t: 0.12, dur: 1.5, f0: 750, f1: 1500, q: 0.8, vol: 0.28, swell: 0.4, crowd: true });
+  },
 };
 
 // ---------------------------------------------------------------- crowd bed
@@ -303,3 +313,51 @@ export function installClickSounds(): void {
     } catch { /* never throw */ }
   }, true);
 }
+
+// ---------------------------------------------------------------- menu music
+// Simple generated melodic loop for menus/hub: soft piano-ish arpeggio over
+// Am–F–C–G, no audio file, seamless 16s cycle, low volume. Starts only
+// after a user gesture (callers gate on intro unmute/skip or first tap) and
+// follows the persisted mute toggle. Stops outside the hub so matches and
+// the intro voice stay clean.
+let menuTimer: number | null = null;
+let menuWanted = false;
+let menuStep = 0;
+const CHORDS = [
+  { bass: 110.0, notes: [220.0, 261.63, 329.63, 440.0] },   // Am
+  { bass: 87.31, notes: [174.61, 220.0, 261.63, 349.23] },  // F
+  { bass: 130.81, notes: [261.63, 329.63, 392.0, 523.25] }, // C
+  { bass: 98.0, notes: [196.0, 246.94, 293.66, 392.0] },    // G
+];
+const MELODY = [4, -1, 3, 2, 4, -1, 3, 1, 4, -1, 3, 2, 3, 2, 1, -1];
+function menuBar(c: AudioContext): void {
+  const chord = CHORDS[Math.floor(menuStep / 4) % 4]!;
+  const stepInBar = menuStep % 4;
+  if (stepInBar === 0) tone(c, { dur: 3.8, f0: chord.bass, type: "sine", vol: 0.10, attack: 0.08 });
+  for (let i = 0; i < 4; i++) {
+    const idx = MELODY[(menuStep * 4 + i) % MELODY.length]!;
+    if (idx < 0) continue;
+    const f = chord.notes[idx % chord.notes.length]! * (idx >= 4 ? 1 : 1);
+    tone(c, { t: i * 0.5, dur: 1.1, f0: f, type: "triangle", vol: 0.055, attack: 0.02 });
+    tone(c, { t: i * 0.5, dur: 0.7, f0: f * 2, type: "sine", vol: 0.016, attack: 0.02 });
+  }
+  menuStep++;
+}
+export function startMenuMusic(): void {
+  try {
+    menuWanted = true;
+    loadMute();
+    if (muted || menuTimer) return;
+    const c = ensure();
+    if (!c || !master) return;
+    menuBar(c);
+    menuTimer = window.setInterval(() => { if (!muted && ctx) menuBar(ctx); }, 2000);
+  } catch { /* never throw */ }
+}
+export function stopMenuMusic(keepWanted = false): void {
+  try {
+    if (!keepWanted) menuWanted = false;
+    if (menuTimer) { window.clearInterval(menuTimer); menuTimer = null; }
+  } catch { menuTimer = null; }
+}
+export const menuMusicOn = (): boolean => menuTimer !== null;

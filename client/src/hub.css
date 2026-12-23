@@ -178,3 +178,8 @@
   .hb-ticker-track, .hub-ready .hb-card, .hb-card-sheen { animation: none !important; }
   .hb-ticker { overflow-x: auto; }
 }
+
+.tm-logo{display:inline-block;line-height:0}
+.tm-logo-hero img{max-width:min(62vw,300px);height:auto!important}
+.tm-logo-bar img{height:38px!important}
+.hb-title{margin:0}

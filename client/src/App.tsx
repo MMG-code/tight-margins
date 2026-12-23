@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { AchievementToaster } from "./AchievementToaster";
 import { SoundToggle } from "./SoundToggle";
-import { play } from "./sound";
+import { play, startMenuMusic, stopMenuMusic } from "./sound";
 import { SaveHealthBanner } from "./SaveHealth";
 import { ScreenSkeleton } from "./Art";
 import { ART } from "./art";
@@ -121,6 +121,15 @@ export function App() {
     queuedRef.current = null;
     if (queued && queued !== viewRef.current) await runRef.current(queued, "none");
   };
+
+  // Menu music: hub only, after intro/first tap, follows the mute toggle.
+  useEffect(() => {
+    if (intro || view !== "hub") { stopMenuMusic(); return; }
+    const kick = () => startMenuMusic();
+    window.addEventListener("pointerdown", kick, { once: true });
+    startMenuMusic();
+    return () => { window.removeEventListener("pointerdown", kick); stopMenuMusic(); };
+  }, [intro, view]);
 
   // Once the hub is up and the intro is out of the way, quietly save the
   // rest of the game so every mode opens without a connection.

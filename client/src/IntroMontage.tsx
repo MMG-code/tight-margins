@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./intro.css";
+import { LOGO_SRC } from "./BrandLogo";
+import { play } from "./sound";
 
 const KEY = "tm-intro-manager-v5";
 const SRC = `${import.meta.env.BASE_URL}media/intro-manager-v5.mp4`;
@@ -27,6 +29,8 @@ export function IntroMontage(props: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [needsUnmute, setNeedsUnmute] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
+  const [slammed, setSlammed] = useState(false);
+  const slamDone = useRef(false);
 
   const finish = useCallback((immediate = false) => {
     if (finished.current) return;
@@ -115,6 +119,18 @@ export function IntroMontage(props: { onDone: () => void }) {
     }
   };
 
+  const onTime = () => {
+    const video = videoRef.current;
+    if (!video || slamDone.current) return;
+    // Final line lands ~20-21s; slam the canonical crest in over the tunnel
+    // negative space just after "won by tight margins", with crowd swell.
+    if (video.currentTime >= 20.7) {
+      slamDone.current = true;
+      setSlammed(true);
+      if (!video.muted) play("slam");
+    }
+  };
+
   return (
     <div
       className={`intro intro-video${leaving ? " is-leaving" : ""}`}
@@ -130,9 +146,11 @@ export function IntroMontage(props: { onDone: () => void }) {
         playsInline
         preload="auto"
         autoPlay
+        onTimeUpdate={onTime}
         onEnded={() => finish()}
         onError={() => finish(true)}
       />
+      {slammed && (<div className="intro-slam" aria-hidden="true"><img src={LOGO_SRC} alt="" draggable={false} /></div>)}
       {(needsUnmute || needsTap) && (
         <button type="button" className="intro-unmute" onClick={() => { void enableSound(); }}>
           {needsTap ? "Tap to play" : "Tap for sound"}
