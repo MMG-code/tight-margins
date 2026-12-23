@@ -1,21 +1,21 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import "./intro.css";
 
-export function ModeTransition(props: { token: number; accent: string; children: ReactNode }) {
-  const [phase, setPhase] = useState<"idle" | "turn">("idle");
+export type TransitionPhase = "idle" | "cover" | "reveal";
 
-  useEffect(() => {
-    if (props.token === 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setPhase("turn");
-    const t = window.setTimeout(() => setPhase("idle"), 320);
-    return () => window.clearTimeout(t);
-  }, [props.token]);
-
+/** Cover the current screen, then uncover the next one. App swaps the view while covered. */
+export function ModeTransition(props: { phase: TransitionPhase; accent: string; children: ReactNode }) {
+  const busy = props.phase !== "idle";
   return (
-    <div className={`mode-stage ${phase === "turn" ? "is-turning" : ""}`} style={{ ["--wipe" as string]: props.accent }}>
+    <div
+      className={`mode-stage${busy ? " is-busy" : ""}${props.phase === "cover" ? " is-cover" : ""}${props.phase === "reveal" ? " is-reveal" : ""}`}
+      style={{ ["--wipe" as string]: props.accent }}
+    >
       {props.children}
-      {phase === "turn" && <div className="mode-wipe" aria-hidden />}
+      {busy && <div className="mode-wipe" aria-hidden />}
     </div>
   );
 }
+
+export const COVER_MS = 280;
+export const REVEAL_MS = 280;

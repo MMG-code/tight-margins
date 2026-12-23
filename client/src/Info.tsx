@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { TROPHY_BONUS, TROPHY_LABEL } from "./data/managers";
-import { LEAGUE_NAME, LEAGUE_TONES, seasonLabel } from "./lib";
+import { LEAGUE_NAME, seasonLabel } from "./lib";
 import { getSaveHealth, importSaves, parseSaveBackup, probeStorage, subscribeSaveHealth, type SaveHealth } from "./api";
 import { downloadSaveBackup } from "./SaveHealth";
 
 type Meta = typeof import("./game").DATA.meta;
-const LEAGUES = Object.keys(LEAGUE_TONES);
 
 const RIG_ROWS = [
   { mode: "Classic · 7-a-side", cpu: "37.3", cheap: "43.3", genius: "100", margin: "£66.5m", locks: 0 },
@@ -143,6 +142,7 @@ export function DataLab({ onBack }: { onBack: () => void }) {
     URL.revokeObjectURL(url);
   };
   if (!meta) return <div className="pt-6"><p className="font-bold">Opening the Data Lab…</p></div>;
+  const labLeagues = (meta.leagues?.length ? meta.leagues : Object.keys(meta.poolRowsByLeague)).filter((lg) => meta.poolRowsByLeague[lg] != null);
   return (
     <div className="pt-6">
       <button type="button" onClick={onBack} className="btn-hard btn-ghost px-3 py-1.5">
@@ -155,9 +155,9 @@ export function DataLab({ onBack }: { onBack: () => void }) {
       <p className="mt-2 max-w-2xl">
         The game runs on <strong>{meta.playerCount.toLocaleString("en-GB")} real
         players</strong> and <strong>{meta.poolRows.toLocaleString("en-GB")}{" "}
-        player-seasons</strong> across eleven leagues —{" "}
-        {LEAGUES
-          .map((lg) => `${LEAGUE_NAME[lg]} ${meta.poolRowsByLeague[lg]?.toLocaleString("en-GB")}`)
+        player-seasons</strong> across {labLeagues.length} leagues —{" "}
+        {labLeagues
+          .map((lg) => `${LEAGUE_NAME[lg]} ${meta.poolRowsByLeague[lg]!.toLocaleString("en-GB")}`)
           .join(" · ")}{" "}
         — {seasonLabel(1992)}–{seasonLabel(2025)}, built {meta.generated} by a Python
         script you can download and re-run to extend the game.
@@ -336,7 +336,7 @@ export function DataLab({ onBack }: { onBack: () => void }) {
           <thead>
             <tr className="border-b-2 border-[var(--border)]">
               <th className="px-3 py-2">Season</th>
-              {LEAGUES.map((lg) => (
+              {labLeagues.map((lg) => (
                 <th key={lg} className="px-3 py-2">{LEAGUE_NAME[lg]}</th>
               ))}
             </tr>
@@ -345,7 +345,7 @@ export function DataLab({ onBack }: { onBack: () => void }) {
             {meta.seasons.map((season) => (
               <tr key={season} className="border-b border-[var(--rule)] last:border-0">
                 <td className="px-3 py-1.5 font-bold">{seasonLabel(season)}</td>
-                {LEAGUES.map((lg) => (
+                {labLeagues.map((lg) => (
                   <td key={lg} className="px-3 py-1.5">
                     {meta.coverage[lg]?.[String(season)]?.pool ?? "—"}
                   </td>
