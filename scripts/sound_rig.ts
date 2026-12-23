@@ -164,6 +164,9 @@ ok(one <= clickOnly, `click plus tap made ${one} nodes, a click alone makes ${cl
   ok(!S.say("save"), "a small moment talked over a small moment");
   ok(S.say("goal"), "a goal did not cut in"); await tick();
   ok(voices().filter((v) => !v.stopped).length === 1, "two lines at once");
+  ok(!S.say("concede"), "a second goal cut the first off mid-word");
+  S.play("goal"); await tick(); S.play("goal"); S.play("concede"); S.play("goal");
+  ok(live().filter((x) => /^fx-(roar|groan)/.test(x.buffer?.name ?? "")).length <= 1, "crowd reactions piled up");
   ok(!S.say("yellow"), "a booking talked over a goal");
   S.setCommentaryEnabled(false);
   ok(!S.talkingNow() && !S.say("goal"), "the commentary switch did not stop it");

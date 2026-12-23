@@ -10,7 +10,7 @@ import {
   leaguesOf, reroll, roundName, seedFromString, startingRerolls, usesExtraLeagues, userGoals, userMatches, userOpponent,
   type Boost, type Card, type CupConfig, type CupState, type FormationId, type Level, type Lines, type MatchLog, type MatchResult, type Pos, type Team, decodeCup, encodeCup } from "./draftcup";
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
-import { holdMusic, play, readyLines, say } from "./sound";
+import { holdMusic, play, readyLines, say, startCrowd, stopCrowd } from "./sound";
 import { SoundToggle } from "./SoundToggle";
 import { ART } from "./art";
 import { cupBeat } from "./beats";
@@ -743,7 +743,9 @@ export function MatchCore(props: { teams: Record<string, Team>; res: MatchResult
   const delays = useMemo(() => {
     const hasEt = log.some((l) => l.phase === 6);
     const t = log.map((l) => timeOf(l, hasEt));
-    return t.map((x, i) => (i === 0 ? 0 : Math.max(150, x - t[i - 1]!)));
+    // A goal holds the clock long enough to be cheered and called.
+    const hold = (l: MatchResult["log"][number]) => (l.goal !== undefined ? 2900 : l.phase === -1 ? 2200 : l.text.startsWith("Half-time") || l.text.startsWith("Still level") ? 1300 : 150);
+    return t.map((x, i) => (i === 0 ? 0 : Math.max(hold(log[i - 1]!), x - t[i - 1]!)));
   }, [log]);
   const total = useMemo(() => delays.reduce((a, b) => a + b, 0), [delays]);
   const last = log.length - 1;
@@ -769,7 +771,7 @@ export function MatchCore(props: { teams: Record<string, Team>; res: MatchResult
   }, [idx, log]);
   const isFinal = props.title.trim().toLowerCase() === "final";
   useEffect(() => { if (done) { play(youWon ? "win" : "lose"); say(youWon ? (isFinal ? "champions" : "win") : "lose", 0.5); } }, [done, youWon, isFinal]);
-  useEffect(() => { readyLines(["kickoff", "goal", "concede", "half", "pens", "win", "lose", "champions"]); return holdMusic(); }, []);
+  useEffect(() => { readyLines(["kickoff", "goal", "concede", "half", "pens", "win", "lose", "champions"]); startCrowd(0.45); const back = holdMusic(); return () => { stopCrowd(); back(); }; }, []);
   const score = useMemo(() => {
     const s: [number, number] = [0, 0];
     for (let i = 0; i <= idx && i <= last; i++) if (log[i]!.goal !== undefined) s[log[i]!.goal!]++;

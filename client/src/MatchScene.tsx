@@ -610,6 +610,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   const evKey = useRef(0);
   const evTimer = useRef<number | null>(null);
   const ftTimer = useRef<number | null>(null);
+  const closing = useRef<number | null>(null); // a late goal is holding up the whistle
   const pulseTimer = useRef<number | null>(null);
   const seen = useRef<{ hg: number; ag: number; inj: number } | null>(null);
   const paceRef = useRef(pace), speedRef = useRef(speed);
@@ -625,6 +626,7 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
   useEffect(() => () => {
     if (evTimer.current) window.clearTimeout(evTimer.current);
     if (ftTimer.current) window.clearTimeout(ftTimer.current);
+    if (closing.current) window.clearTimeout(closing.current);
     if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
   }, []);
 
@@ -731,21 +733,32 @@ export function LiveMatchScreen(props: { career: Career; act: Act }) {
 
   // Advance, giving the final whistle its own beat before the result banks.
   const go = (mins: number) => {
-    if (ft) return;
+    if (ft || closing.current) return;
     if (lm.minute === 0) { play("kickoff"); say("kickoff", 0.9); }
     if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
     setPulse(true);
     pulseTimer.current = window.setTimeout(() => setPulse(false), mins === 1 ? 2200 : 3000);
     if (lm.minute >= 89) { finish(); return; }
     if (lm.minute + mins >= 90) {
+      const goals = lm.hg + lm.ag;
       act((cc) => M.advanceLiveMatch(cc, 89 - (cc.liveMatch?.minute ?? 0)));
-      finish();
+      // A late goal gets its moment before the whistle goes.
+      const end = c.liveMatch;
+      if (end && end.hg + end.ag > goals) {
+        setAuto(false);
+        closing.current = window.setTimeout(finish, 3000);
+      } else finish();
     } else act((cc) => M.advanceLiveMatch(cc, mins));
   };
   const finish = () => { setAuto(false); setFt(true); play("fulltime"); say("full", 1.5); fire({ kind: "roar", side: "all" }, 2600);
-    ftTimer.current = window.setTimeout(() => actRef.current((cc) => M.advanceLiveMatch(cc, 1)), 1800); };
+    ftTimer.current = window.setTimeout(() => {
+      const end = c.liveMatch;
+      actRef.current((cc) => M.advanceLiveMatch(cc, 1));
+      // The verdict, once the whistle has been called and the score is final.
+      if (end && end.hg !== end.ag) window.setTimeout(() => say((end.hg > end.ag) === end.userHome ? "win" : "lose"), 1700);
+    }, 1800); };
   goRef.current = go;
-  const sim = () => { setAuto(false); play("fulltime"); act((cc) => M.advanceLiveMatch(cc, 90)); };
+  const sim = () => { if (closing.current) window.clearTimeout(closing.current); setAuto(false); play("fulltime"); act((cc) => M.advanceLiveMatch(cc, 90)); };
 
   let banner: PitchBanner | null = null;
   if (ft) banner = { text: "Full time", sub: `${lm.home} ${lm.hg}–${lm.ag} ${lm.away}`, tone: "neutral" };

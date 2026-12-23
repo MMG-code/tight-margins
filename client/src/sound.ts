@@ -84,6 +84,7 @@ function load(name: string): Promise<AudioBuffer | null> {
   return p;
 }
 interface ClipOpts { t?: number; vol?: number; rate?: number }
+let reaction: { src: AudioBufferSourceNode; g: GainNode } | null = null; // the roar or groan still ringing
 /** Play a loaded clip. False when it isn't loaded, so the synth can stand in. */
 function clip(c: AudioContext, name: string, o: ClipOpts = {}): boolean {
   const buf = clips.get(name);
@@ -94,6 +95,10 @@ function clip(c: AudioContext, name: string, o: ClipOpts = {}): boolean {
   g.gain.value = o.vol ?? 1;
   src.connect(g); g.connect(master);
   src.start(c.currentTime + (o.t ?? 0));
+  if (name === "fx-roar" || name === "fx-groan") { // a new reaction takes over from the last, they never pile up
+    if (reaction) { reaction.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); reaction.src.stop(c.currentTime + 0.7); }
+    reaction = { src, g };
+  }
   return true;
 }
 
@@ -473,7 +478,7 @@ const LINES = {
 export type Line = keyof typeof LINES;
 export const LINE_NAMES = Object.keys(LINES) as Line[];
 const GAP = 2.2, LATE = 1200, VOICE_VOL = 1.35;
-let talking: { src: AudioBufferSourceNode; g: GainNode; rank: number; until: number } | null = null;
+let talking: { src: AudioBufferSourceNode; g: GainNode; rank: number; from: number; until: number } | null = null;
 let asked = 0;
 const lastSaid = new Map<Line, string>();
 
@@ -500,7 +505,9 @@ export function say(line: Line, delay = 0): boolean {
     if (!c || !master) return false;
     const [rank, takes] = LINES[line] as [number, string[]];
     if (talking) {
-      if (c.currentTime < talking.until ? talking.rank >= rank : rank === 1 && c.currentTime < talking.until + GAP) return false;
+      // Another goal cuts in on the last one once its first words are out.
+      const goalAgain = rank === 3 && talking.rank === 3 && c.currentTime > talking.from + 1.4;
+      if (c.currentTime < talking.until ? talking.rank >= rank && !goalAgain : rank === 1 && c.currentTime < talking.until + GAP) return false;
       hush();
     }
     const fresh = takes.filter((x) => x !== lastSaid.get(line));
@@ -516,7 +523,7 @@ export function say(line: Line, delay = 0): boolean {
         src.buffer = buf; g.gain.value = VOICE_VOL;
         src.connect(g); g.connect(master);
         src.start(at);
-        talking = { src, g, rank, until: at + buf.duration };
+        talking = { src, g, rank, from: at, until: at + buf.duration };
         duck(c, true, at); duck(c, false, at + buf.duration);
       } catch { /* never throw */ }
     };
