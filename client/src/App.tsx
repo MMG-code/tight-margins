@@ -12,6 +12,8 @@ import { IntroMontage, introSeen } from "./IntroMontage";
 import { ModeTransition } from "./ModeTransition";
 import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, seasonLabel } from "./lib";
 import { TICKER_LEAGUES, tickerLogoUrl } from "./leagueTicker";
+import { ErrorScreen, takeRetryView } from "./ErrorScreen";
+import { saveForOffline, useOfflineStatus } from "./offline";
 import { DAILY_MODES, DAILY_MODE_LABEL, dailyShareText, dailyStats, loadRecord, todayIso, type DailyMode } from "./daily";
 
 // Every heavy screen is its own chunk. The hub imports no engine and no dataset.
@@ -43,15 +45,25 @@ const ACCENT: Record<View, string> = {
   data: "#9aabc4",
 };
 
+const VIEWS = Object.keys(ACCENT) as View[];
+
 export function App() {
   // A shared Draft Cup link (#cup=...) opens the cup screen straight away.
   const deepCup = location.hash.startsWith("#cup=");
-  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : "hub"));
+  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : takeRetryView(VIEWS) ?? "hub"));
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
   const [intro, setIntro] = useState(() => !deepCup && !introSeen());
   const [wipe, setWipe] = useState(0);
   const [accent, setAccent] = useState(ACCENT.hub);
+
+  // Once the hub is up and the intro is out of the way, quietly save the
+  // rest of the game so every mode opens without a connection.
+  useEffect(() => {
+    if (intro) return;
+    const t = window.setTimeout(() => { void saveForOffline(); }, 2500);
+    return () => window.clearTimeout(t);
+  }, [intro]);
 
   // Browser/Android back returns to the hub instead of leaving the game.
   useEffect(() => {
@@ -144,7 +156,9 @@ export function App() {
       {intro && <IntroMontage onDone={() => setIntro(false)} />}
       <SaveHealthBanner />
       <ModeTransition token={wipe} accent={accent}>
-        <main className={view === "hub" ? "hub-shell" : "mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6"}>{body}</main>
+        <main className={view === "hub" ? "hub-shell" : "mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6"}>
+          <ErrorScreen key={view} view={view} onHub={back}>{body}</ErrorScreen>
+        </main>
       </ModeTransition>
       <ScreenWipe view={view} />
       <AchievementToaster />
@@ -180,7 +194,8 @@ function Hub(props: {
     return null;
   }, [matches.data, careers.data]);
 
-  const warm = (k: keyof typeof loaders) => () => { void loaders[k](); };
+  const offline = useOfflineStatus();
+  const warm = (k: keyof typeof loaders) => () => { loaders[k]().catch(() => { /* the mode itself reports it */ }); };
 
   return (
     <div className={`hub ${props.introReady ? "hub-ready" : ""}`}>
@@ -289,7 +304,7 @@ function Hub(props: {
         <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onRules} onPointerEnter={warm("info")}>How to play</button>
         <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onData} onPointerEnter={warm("info")}>Data Lab</button>
       </div>
-      <p className="hb-fine">Works offline. Games and careers autosave on this device.</p>
+      <p className="hb-fine">{offline} Games and careers autosave on this device.</p>
     </div>
   );
 }

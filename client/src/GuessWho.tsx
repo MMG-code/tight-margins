@@ -3,7 +3,7 @@ import { ClubBadge } from "./Badge";
 import { LeagueBadge } from "./Crest";
 import { CLUB_LEAGUES, TEAM_PACKS, ERA_PACKS, EXTRA_LEAGUES, LEAGUE_LABEL, CORE_LEAGUES, extraReady, loadExtraLeagues, type League } from "./game";
 import { loadProfiles } from "./profiles";
-import { awardMany } from "./achievements";
+import { awardMany } from "./achievementStore";
 import { play } from "./sound";
 import {
   ALL_ERAS, addDaily, addGame, addRound, buildGame, buildIndex, dailyCfg, dailyRound, gameAchievements, giveUp, guessName, loadDaily, loadStats,
@@ -12,7 +12,7 @@ import {
   type SearchIndex, type Stint, type TwoState,
 } from "./guesswho";
 import { ART } from "./art";
-import { guessBeat } from "./content2";
+import { guessBeat } from "./beats";
 import "./guesswho.css";
 import { recordDaily } from "./daily";
 

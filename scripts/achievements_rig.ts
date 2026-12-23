@@ -1,4 +1,4 @@
-// Achievements rig. Usage: npx tsx scripts/achievements_rig.ts
+// Achievements rig. Usage: npx tsx scripts/achievements_rig.ts [cups and careers, default 100]
 // Fake localStorage must exist before the modules read it, so import dynamically.
 const mem = new Map<string, string>();
 let broken = false;
@@ -8,6 +8,7 @@ let broken = false;
   removeItem: (k: string) => { mem.delete(k); },
 };
 
+const RUNS = Number(process.argv[2]) || 100;
 let pass = 0, fail = 0;
 const fails: string[] = [];
 function t(name: string, ok: boolean) { if (ok) pass++; else { fail++; if (fails.length < 40) fails.push(name); } }
@@ -16,6 +17,7 @@ import type * as CT from "./../client/src/draftcup";
 async function main() {
   const C = await import("../client/src/draftcup");
   const A = await import("../client/src/achievements");
+  const CA = await import("../client/src/careerAchievements");
   const M = await import("../client/src/career");
   const { ERA_PACKS } = await import("../client/src/game");
   const S = await import("../client/src/sound");
@@ -35,7 +37,7 @@ async function main() {
   const ERAS = ERA_PACKS.map((p) => p.id);
   const forms = Object.keys(C.FORMATIONS) as CT.FormationId[];
   const seen = new Set<string>();
-  for (let g = 0; g < 100; g++) {
+  for (let g = 0; g < RUNS; g++) {
     const level = ((g % 5) + 1) as CT.Level;
     const draftEras = g % 3 === 0 ? ERAS : g % 3 === 1 ? [ERAS[g % ERAS.length]!] : [ERAS[g % ERAS.length]!, ERAS[(g + 2) % ERAS.length]!];
     const cfg: CT.CupConfig = { seed: 9000 + g * 31, cupEra: g % 4 === 0 ? "all" : ERAS[g % ERAS.length]!, draftEras, level, size: g % 2 ? 16 : 8, formation: forms[g % forms.length]! };
@@ -76,7 +78,7 @@ async function main() {
     t(`${tag} icon_xi => 3 icons`, !set.has("icon_xi") || s.team.filter((c) => c.tier === "icon").length >= 3);
     t(`${tag} giant_killer => a won tie vs stronger side`, !set.has("giant_killer") || wins.some((r) => s.teams[r.home === "you" ? r.away : r.home]!.rating.overall - s.teams.you!.rating.overall >= 4));
   }
-  console.log(`cup achievements seen across 100 cups: ${[...seen].sort().join(", ")}`);
+  console.log(`cup achievements seen across ${RUNS} cups: ${[...seen].sort().join(", ")}`);
   t("cups produce at least 6 distinct achievements", seen.size >= 6);
   // draft-phase state does not throw
   t("evaluateCup on fresh draft", A.evaluateCup(C.newCup({ seed: 1, cupEra: "p10", draftEras: ["p10"], level: 3, size: 8, formation: "4-4-2" })).length === 0);
@@ -126,7 +128,7 @@ async function main() {
   // ---- (c) 100 careers
   const clubs = ["Arsenal", "Leeds", "Burnley", "Wigan", "Reading", "Barnsley", "Bristol City", "Stoke", "Millwall", "Preston"];
   let careerSeen = new Set<string>();
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < RUNS; i++) {
     const club = clubs[i % clubs.length]!;
     const start = 2000 + (i % 24);
     let c: any;
@@ -140,7 +142,7 @@ async function main() {
           if (c.phase === "january" || c.phase === "preseason") c.phase = "season";
           M.playWeek(c);
         }
-        const got = A.evaluateCareer(c);
+        const got = CA.evaluateCareer(c);
         got.forEach((x) => careerSeen.add(x));
         t(`career${i}/${s} valid ids`, got.every((x) => ids.has(x)) && new Set(got).size === got.length);
         t(`career${i}/${s} first_career after a season`, got.includes("first_career"));
@@ -153,10 +155,10 @@ async function main() {
   const fake: any = { seasonsPlayed: 11, trophies: ["Premier League 2001/02", "Premier League 2002/03", "Premier League 2003/04"], phase: "sacked", userClub: "X",
     history: [{ season: 2000, club: "X", league: "CH", pos: 2, pts: 1 }, { season: 2001, club: "X", league: "PL", pos: 1, pts: 1 }, { season: 2002, club: "X", league: "ES", pos: 1, pts: 1 }],
     clubs: { X: { league: "ES", balance: 150 } }, players: { p: { club: "X", wage: 400 } } };
-  const fg = A.evaluateCareer(fake);
+  const fg = CA.evaluateCareer(fake);
   for (const id of ["first_career", "promotion", "champion", "trophy_cabinet", "five_seasons", "veteran", "top_flight", "abroad", "giant_wage", "deep_pockets", "the_sack"]) t(`synthetic career has ${id}`, fg.includes(id));
   const empty: any = { seasonsPlayed: 0, trophies: [], phase: "preseason", userClub: "X", history: [], clubs: { X: { league: "L2", balance: 1 } }, players: {} };
-  t("fresh career earns nothing", A.evaluateCareer(empty).length === 0);
+  t("fresh career earns nothing", CA.evaluateCareer(empty).length === 0);
 
   // ---- (d) duel tables
   const D = (won: boolean, vsCpu: boolean, margin: number, teamSize: 7 | 11) => A.evaluateDuel({ won, vsCpu, margin, teamSize, mode: "x" }).sort().join(",");
