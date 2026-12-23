@@ -114,7 +114,7 @@ Known discrepancies, flagged not papered over:
 - Pool rows are full-season league totals under the main club, so
   mid-season movers can include other-club stats (e.g. Paul Jones
   2003/04 shows 26 apps under Liverpool). Existing rows stay primary.
-- salimt `minutes_played` mixes season totals with per-match averages
+- salimt `minutes_played` is minutes per goal (fixed in data 2026-12-23, scripts/fix_data_integrity.py)
   (Henry 2003/04 = 111); the builder only accepts plausible season
   totals (30–100 × apps), otherwise minutes stay null.
 - salimt pre-2004 GB1 rows are a notable-player subset, sometimes

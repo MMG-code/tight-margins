@@ -1,5 +1,5 @@
-import { ACHIEVEMENTS, MODE_LABELS, unlockedAt, unlockedIds } from "./achievements";
-import type { AchievementMode } from "./achievements";
+import { ACHIEVEMENTS, MODE_LABELS, unlockedAt, unlockedIds } from "./achievementStore";
+import type { AchievementMode } from "./achievementStore";
 import { BOOSTS } from "./draftcup";
 import { Medal } from "./AchievementToaster";
 import { ART } from "./art";

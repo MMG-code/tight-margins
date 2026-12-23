@@ -12,7 +12,7 @@ import {
 import { awardMany, evaluateCup, unlockedIds } from "./achievements";
 import { play } from "./sound";
 import { ART } from "./art";
-import { cupBeat } from "./content2";
+import { cupBeat } from "./beats";
 import "./draftcup.css";
 import { cupNarrative, type CupMatchBeat } from "./cupnarrative";
 import { dailyShareHeader, dailyStats, loadRecord, recordDaily } from "./daily";

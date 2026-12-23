@@ -38,7 +38,7 @@ and player identities.
   early (1996: 23 players; salimt early rows are a notable subset) and
   grows to 652 by 2025 — valid duel spans start later than 1996, see
   league-options rig output.
-- **Minutes**: salimt mixes season totals with per-match averages
+- **Minutes**: salimt minutes_played is minutes per goal (fixed in data 2026-12-23, scripts/fix_data_integrity.py)
   (Messi 2024 = 74). Plausible totals kept; plausible averages derived
   as avg × apps; otherwise null.
 - **Manager takeover (Long Haul)**: MLS not offered yet — added to the
