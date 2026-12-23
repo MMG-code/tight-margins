@@ -50,3 +50,18 @@
 .dc-card > :not(.mx-sil):not(.mx-photo) { position: relative; z-index: 1; }
 .mx-photo { position: absolute; right: 0; bottom: 0; width: 64px; height: 76px; object-fit: cover; object-position: 50% 12%; pointer-events: none; z-index: 0; opacity: .92;
   -webkit-mask-image: linear-gradient(to left, #000 55%, transparent); mask-image: linear-gradient(to left, #000 55%, transparent); border-bottom-right-radius: inherit; }
+.mx-photo-avatar {
+  position: static; display: block; width: 36px; height: 36px; object-fit: cover; object-position: 50% 12%;
+  border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); flex: none;
+  opacity: 1; mask-image: none; -webkit-mask-image: none;
+}
+.mx-photo-portrait {
+  position: static; display: block; width: 72px; height: 72px; object-fit: cover; object-position: 50% 12%;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); flex: none;
+  opacity: 1; mask-image: none; -webkit-mask-image: none;
+}
+.mx-photo-fallback { display: grid; place-items: center; flex: none; overflow: hidden; background: var(--surface2); border: 1px solid var(--border); }
+.mx-photo-fallback.mx-photo-portrait { width: 72px; height: 72px; border-radius: 12px; }
+.mx-photo-fallback.mx-photo-avatar { width: 36px; height: 36px; border-radius: 50%; }
+.mx-photo-fallback .mx-sil { position: static; opacity: 0.7; animation: none; }
+.dc-card .mx-photo-avatar, .dc-card .mx-photo-fallback.mx-photo-avatar { width: 40px; height: 40px; }
