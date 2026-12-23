@@ -1,4 +1,5 @@
 import { PlayerPhoto } from "./PlayerPhoto";
+import { CardReveal } from "./CardReveal";
 import { CountUp } from "./Motion";
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClubBadge } from "./Badge";
@@ -235,7 +236,7 @@ export const PlayerCard = memo(function PlayerCard(props: { card: Card; i: numbe
   const { card: c } = props;
   return (
     <button type="button" aria-pressed={props.selected}
-      aria-label={`${c.name}, rated ${c.rating}, ${TIER_LABEL[c.tier]} ${POSFULL[c.pos]} from ${c.club}, ${seasonLabel(c.season)}, age ${c.age}`}
+      aria-label={`Open ${c.name}, rated ${c.rating}, ${TIER_LABEL[c.tier]} ${POSFULL[c.pos]} from ${c.club}, ${seasonLabel(c.season)}, age ${c.age}`}
       className={`dc-card tier-${c.tier}${props.selected ? " is-sel" : ""}${props.wide ? " wide" : ""}`}
       style={vars({ "--i": props.i })} onClick={() => props.onSelect(props.i)}>
       <PlayerPhoto name={c.name} pos={c.pos} club={c.club} />
@@ -475,8 +476,14 @@ export function Draft(props: { cup: DraftView; onPick: (i: number) => void; onRe
   const pos = FORMATIONS[cup.cfg.formation]!.slots[cup.slotIdx]!;
   const packKey = `${props.badge ?? ""}:${cup.slotIdx}:${cup.rerolls}`;
   const [selState, setSel] = useState<{ k: string; i: number } | null>(null);
+  const [revealState, setReveal] = useState<{ k: string; i: number } | null>(null);
   const sel = selState?.k === packKey ? selState.i : null;
-  const onSelect = useCallback((i: number) => { play("tap"); setSel({ k: packKey, i }); }, [packKey]);
+  const reveal = revealState?.k === packKey ? revealState.i : null;
+  const onSelect = useCallback((i: number) => {
+    play("flip");
+    setSel({ k: packKey, i });
+    setReveal({ k: packKey, i });
+  }, [packKey]);
   const cur = useMemo(() => rateTeam(cup.team), [cup.team]);
   const curBonus = chemistryOf(cup.team).bonus;
   const chems = useMemo(() => cup.pack.map((c) => Math.max(0, Math.round((chemistryOf([...cup.team, c]).bonus - curBonus) * 10) / 10)), [cup.pack, cup.team, curBonus]);
@@ -515,9 +522,17 @@ export function Draft(props: { cup: DraftView; onPick: (i: number) => void; onRe
       <div className="dc-bar">
         <button type="button" className="btn-hard btn-sign dc-btn" disabled={sel == null} onClick={() => sel != null && props.onPick(sel)}
           aria-label={selCard ? `Sign ${selCard.name}` : "Select a player to sign"}>
-          {selCard ? `Sign ${surname(selCard.name)}` : "Tap a card to select"}
+          {selCard ? `Sign ${surname(selCard.name)}` : "Tap a card to open it"}
         </button>
       </div>
+      {reveal != null && cup.pack[reveal] && (
+        <CardReveal
+          card={cup.pack[reveal]!}
+          chem={chems[reveal] ?? 0}
+          onDismiss={() => setReveal(null)}
+          onSign={() => { const i = reveal; setReveal(null); props.onPick(i); }}
+        />
+      )}
     </div>
   );
 }
