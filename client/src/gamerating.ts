@@ -101,10 +101,11 @@ export function buildGameRatings(players: PlayerRec[]): Map<string, GameRating> 
     b.sort((x, z) => x.q - z.q || (x.p.i < z.p.i ? -1 : 1));
     b.forEach((r, i) => { r.o = curve(b.length > 1 ? i / (b.length - 1) : 0.5); });
   }
-  const out = new Map<string, GameRating>();
+  // Price, step one: how good the world thought he was before the season.
+  const seen: { r: Row; known: number }[] = [];
   for (const b of byPlayer.values()) {
     b.forEach((r, i) => {
-      const age = ageAt(r.p, r.y) ?? 26, young = age < 23;
+      const young = (ageAt(r.p, r.y) ?? 26) < 23;
       let s = 0, t = 0;
       for (let j = 0; j < i; j++) {
         const gap = r.y - b[j]!.y;
@@ -114,11 +115,26 @@ export function buildGameRatings(players: PlayerRec[]): Map<string, GameRating> 
       }
       const stage = 50 + 16 * levelOf(r.lg) + 6 * (club.get(`${r.lg}|${r.y - 1}|${r.club}`) ?? 0);
       const w0 = young ? 0.2 : 0.35;
-      const known = t ? (s + w0 * stage) / (t + w0) : stage;
-      const price = PRICE_GROWTH ** (r.y - 1992) * 0.5 * Math.exp((known - 62) * 0.1) * agePrice(age) * POS_PRICE[r.pos];
-      const overall = Math.round(r.o);
-      out.set(ratingKey(r.p.i, r.y), { overall, price: Math.max(0.05, round2(price)), tier: ratingTier(overall) });
+      seen.push({ r, known: t ? (s + w0 * stage) / (t + w0) : stage });
     });
+  }
+  // Step two: a whole league can look a point or two better or worse for one
+  // year by luck. Take out half of the gap to its last three seasons.
+  const middle = new Map<string, number>();
+  for (const [k, b] of groupBy(seen, (x) => `${x.r.lg}|${x.r.y}`)) {
+    const v = b.map((x) => x.known).sort((x, z) => x - z);
+    middle.set(k, v[v.length >> 1]!);
+  }
+  const drift = (lg: string, y: number) => {
+    const past = [1, 2, 3].map((n) => middle.get(`${lg}|${y - n}`)).filter((x) => x !== undefined);
+    return past.length ? (middle.get(`${lg}|${y}`)! - past.reduce((s, x) => s + x, 0) / past.length) / 2 : 0;
+  };
+  const out = new Map<string, GameRating>();
+  for (const { r, known } of seen) {
+    const age = ageAt(r.p, r.y) ?? 26;
+    const price = PRICE_GROWTH ** (r.y - 1992) * 0.5 * Math.exp((known - drift(r.lg, r.y) - 62) * 0.1) * agePrice(age) * POS_PRICE[r.pos];
+    const overall = Math.round(r.o);
+    out.set(ratingKey(r.p.i, r.y), { overall, price: Math.max(0.05, round2(price)), tier: ratingTier(overall) });
   }
   return out;
 }

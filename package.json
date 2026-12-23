@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.mjs",
+    "check:browser": "node scripts/offline_check.cjs",
     "rig:manager": "tsx scripts/manager_rig.ts",
     "rig:duel": "tsx scripts/test_rig.ts",
     "rig:playthrough": "tsx scripts/playthrough_rig.ts",

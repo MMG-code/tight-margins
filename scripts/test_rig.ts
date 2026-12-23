@@ -348,5 +348,6 @@ function pct(n: number, d: number): number {
 }
 if (outArg) writeFileSync(outArg, JSON.stringify({ summary, results }, null, 1));
 console.log(JSON.stringify(summary, null, 1));
+if (summary.softLocks || summary.negativeCashGames) process.exitCode = 1;
 
 });

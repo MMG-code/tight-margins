@@ -130,7 +130,7 @@ for (const era of ALL) {
 
 // AI level ladder: every level drafts a team and plays every other level (single matches, extra time and pens included)
 {
-  const M = 400;
+  const M = Math.min(400, N * 8);
   const levels = [1, 2, 3, 4, 5] as C.Level[];
   const wins: number[][] = levels.map(() => levels.map(() => 0));
   for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
@@ -154,3 +154,4 @@ for (const era of ALL) {
 
 console.log(`\ncups played (incl. AI ties): ${total}`);
 console.log(issues.length ? "ISSUES:\n" + issues.join("\n") : "issues: none");
+if (issues.length) process.exitCode = 1;

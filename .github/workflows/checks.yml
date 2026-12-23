@@ -1,0 +1,70 @@
+name: Checks
+
+# Every pull request: types, build, the game checks at a smaller size, and a
+# real browser test of loading and offline play. Every night: the game checks
+# at full size on main with a new random seed, which the log prints.
+on:
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run the full sizes
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Types, build and browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Get a browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: npm run check:browser
+
+  game:
+    name: Game checks ${{ matrix.slice }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [1, 2, 3]
+    env:
+      FULL: ${{ (github.event_name == 'schedule' || inputs.full) && '--full' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check -- --shard ${{ matrix.slice }}/3 $FULL
+
+  # One name to look for: green only when everything above is green.
+  all:
+    name: All checks
+    if: always()
+    needs: [build, game]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.build.result }} ${{ needs.game.result }}" = "success success"

@@ -107,4 +107,5 @@ const sig = (s: T.TwoPState) => s.teams.map((t) => t.map((c) => c.id).join()).jo
   }
   console.log(`two-player games run ${ties}/${N}, best-of-three ${series3}, with a shootout ${pens}, player 1 won ${p1wins}, first packs equal ${firstPackSame}, mirrored packs checked ${mirrorPacksChecked}, round trips ${resumed}`);
   console.log(issues.length ? `ISSUES:\n${issues.join("\n")}` : "issues: none");
+  if (issues.length) process.exitCode = 1;
 })();
