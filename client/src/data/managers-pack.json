@@ -2393,10 +2393,6 @@
    "to": 1996,
    "trophies": [
     [
-     1992,
-     "FA"
-    ],
-    [
      1993,
      "FA"
     ],
@@ -2441,10 +2437,6 @@
     [
      2001,
      "L"
-    ],
-    [
-     2001,
-     "FA"
     ],
     [
      2002,
@@ -2875,7 +2867,12 @@
    "league": "GR",
    "from": 2001,
    "to": 2010,
-   "trophies": []
+   "trophies": [
+    [
+     2001,
+     "FA"
+    ]
+   ]
   },
   {
    "name": "Hans Backe",
@@ -3166,6 +3163,19 @@
    "from": 2025,
    "to": 2025,
    "trophies": []
+  },
+  {
+   "name": "Ivica Osim",
+   "club": "Panathinaikos",
+   "league": "GR",
+   "from": 1992,
+   "to": 1994,
+   "trophies": [
+    [
+     1992,
+     "FA"
+    ]
+   ]
   }
  ]
 }

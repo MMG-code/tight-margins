@@ -261,7 +261,7 @@ export function clubsForSeason(season: number): Record<LeagueId, string[]> {
 export const START_SEASONS = Array.from({ length: 25 }, (_, i) => 2000 + i);
 
 function makePlayer(rec: PlayerRec, club: string, league: LeagueId | "OUT", season: number,
-                    apps: number, goals: number, assists: number, cs: number): MPlayer {
+                    apps: number, goals: number, assists: number | null, cs: number | null): MPlayer {
   const row = rec.s[String(season)];
   const pos = (row?.[0] ?? rec.p) as Pos;
   let value = valueAt(rec, season);
@@ -414,7 +414,7 @@ const CLUB_PRESTIGE: Record<string, number> = {
 };
 function playerFromRecord(pid: string, rec: { n: string; c: string; d: string; p: string },
   club: string, league: LeagueId, season: number,
-  apps: number, goals: number, assists: number, cs: number): MPlayer {
+  apps: number, goals: number, assists: number | null, cs: number | null): MPlayer {
   const main = PLAYERS.get(pid);
   if (main) {
     const m = makePlayer(main, club, league, season, apps, goals, assists, cs);
