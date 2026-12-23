@@ -91,14 +91,53 @@ Every season 1995/96–2025/26, squads of 19–34. Spot checks: Ronaldo
 (e.g. Liverpool 2024/25 sums to 85 vs 86 GF; the difference is own
 goals and the mover artefact below).
 
+## Built (Newcastle, Aston Villa, Everton — 2026-12-23)
+
+Same Leeds/big-six supplement shape. Data only: supplements stay
+unimported, matching the big-six packs. Wiring a club into Duel,
+Draft Cup, Guess Who and manager select-by-team needs the League
+union, `game.ts` loader and `TEAM_PACKS` registry (docs/TEAM-SELECT.md);
+that is engine/UI work, not this data batch. Leeds remains the only
+wired team pack.
+
+| Club | Player-seasons | Players | Existing rows | salimt adds | salimt fills |
+|---|---:|---:|---:|---:|---:|
+| Newcastle United | 789 | 255 | 663 | 126 | 89 |
+| Aston Villa | 811 | 284 | 662 | 149 | 175 |
+| Everton | 822 | 261 | 665 | 157 | 80 |
+
+Pool club names: `Newcastle`, `Aston Villa`, `Everton`. salimt team
+ids 762 / 405 / 29. Championship covered: Newcastle 2009/10 and
+2016/17; Villa 2016/17–2018/19. Everton is PL every season in the
+pack window.
+
+Squads 18–35. Newcastle 1995/96 (18) and 1996/97 (19) and Villa
+1995/96 (19) stay thin: salimt pre-2004 GB1 is a notable-player
+subset, and Wikipedia fringe names were used only as a cross-check,
+not dropped in (same rule as the big-six packs). Missing fringe
+labelled, not invented.
+
+Spot checks (league only, 1995/96): Les Ferdinand 37 apps / 25 goals
+(pool and Wikipedia agree); Dwight Yorke 17 goals (agree). Yorke
+apps: pool carries 35, Wikipedia season table lists 36 — pool wins,
+noted in meta. Andrey Kanchelskis 32 apps; **pool carries 15 goals**.
+Most published sources (Wikipedia Everton season page, Everton
+encyclopedias) say 16; Wikipedia career table, archived Premier
+League player page and salimt say 15. Split recorded in meta, not
+silently resolved.
+
+Current pool counts drifted slightly from the 2026-12-22 coverage
+audit (Villa 263/728 vs 265/729; Everton 229/722 vs 229/724;
+Newcastle still 231/703). Packs are built from the current pool.
+`coverage.json` is left as the original audit.
+
 ## Ranked queue (English first)
 
-Rest of the Premier League next (Newcastle United, Aston Villa,
-Everton, West Ham United, Leicester City, Southampton, Crystal
-Palace, Fulham, then remaining PL clubs by coverage), then Serie A
-clubs, Bundesliga clubs, MLS clubs (league pack in docs/MLS-PACK.md),
-then the rest of the leagues. One `CLUBS` entry + one script run per
-club; batches of 2–3 keep PRs reviewable.
+Rest of the Premier League next (West Ham United, Leicester City,
+Southampton, Crystal Palace, Fulham, then remaining PL clubs by
+coverage), then Serie A clubs, Bundesliga clubs, MLS clubs (league
+pack in docs/MLS-PACK.md), then the rest of the leagues. One `CLUBS`
+entry + one script run per club; batches of 2–3 keep PRs reviewable.
 
 ## Sources, licences, gaps
 
@@ -122,6 +161,14 @@ Known discrepancies, flagged not papered over:
 - Assists differ between pool and salimt for some 1990s/2000s rows
   (Henry 2003/04 pool 6 vs salimt 9); pool wins, discrepancy noted.
 - Cup/European appearances out of scope (league only, matching pool).
+- Pre-2004 assists, minutes, cards and clean sheets have no
+  licence-clean source yet. Existing pool values stay; remaining
+  nulls stay null. Minutes are the thin field (most pre-2004 rows
+  null). Wikipedia / Quiz FC pl-history are CC BY-SA: apps/goals
+  cross-check only, not drop-in. openfootball and Wikidata are CC0
+  (results/identity); not needed for these three packs.
+- Some salimt goalkeeper rows carry blank goals; those stay null
+  rather than being filled with zero.
 
 ## Verification
 
