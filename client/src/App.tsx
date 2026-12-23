@@ -10,7 +10,8 @@ import { ScreenSkeleton } from "./Art";
 import { ART } from "./art";
 import { IntroMontage, introSeen } from "./IntroMontage";
 import { ModeTransition } from "./ModeTransition";
-import { HEADLINE, LEAGUE_NAME, LEAGUE_SHORT, seasonLabel } from "./lib";
+import { TAGLINE, seasonLabel } from "./lib";
+import { BrandLogo } from "./BrandLogo";
 import { TICKER_LEAGUES, tickerLogoUrl } from "./leagueTicker";
 import { DAILY_MODES, DAILY_MODE_LABEL, dailyShareText, dailyStats, loadRecord, todayIso, type DailyMode } from "./daily";
 
@@ -198,7 +199,8 @@ function Hub(props: {
     <div className={`hub ${props.introReady ? "hub-ready" : ""}`}>
       <header className="hb-top">
         <span className="hb-wordmark">
-          <i aria-hidden /> Tight Margins
+          <BrandLogo variant="bar" />
+          <span className="sr-only">Tight Margins</span>
         </span>
         <div className="hb-top-actions">
           <button type="button" className="hb-replay" onClick={props.onReplay}>Replay intro</button>
@@ -209,21 +211,12 @@ function Hub(props: {
       <section className="hb-hero" aria-label="Tight Margins" style={{ backgroundImage: `url(${ART.hero})` }}>
         <div className="hb-hero-scrim" />
         <div className="hb-hero-copy">
-          <p className="hb-hero-kicker">Football simulation · Est. 1992/93</p>
-          <h1 className="headline hb-title">
-            Tight
-            <br />
-            Margins
+          <p className="hb-hero-kicker">Football simulation</p>
+          <h1 className="hb-title">
+            <BrandLogo variant="hero" />
+            <span className="sr-only">Tight Margins</span>
           </h1>
-          <p className="headline hb-sim">Football simulation</p>
-          <p className="headline hb-tag">
-            Buy low. Sell high. <em>Don&rsquo;t blink.</em>
-          </p>
-          <div className="hb-stats">
-            <span><b>{HEADLINE.players.toLocaleString("en-GB")}</b> real players</span>
-            <span><b>{HEADLINE.rows.toLocaleString("en-GB")}</b> player-seasons</span>
-            <span><b>1992/93</b> to <b>2025/26</b></span>
-          </div>
+          <p className="headline hb-tag">{TAGLINE}</p>
         </div>
       </section>
 
@@ -302,6 +295,12 @@ function Hub(props: {
         <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onData} onPointerEnter={warm("info")}>Data Lab</button>
         <button type="button" className="btn-hard btn-ghost px-4 py-2" onClick={props.onPhotos}>Player faces</button>
       </div>
+      <p className="hb-credits">
+        <button type="button" className="hb-credits-link" onClick={props.onData} onPointerEnter={warm("info")}>
+          Credits &amp; data
+        </button>
+        <span>Player records, sources, and season coverage.</span>
+      </p>
       <p className="hb-fine">Works offline. Games and careers autosave on this device.</p>
     </div>
   );

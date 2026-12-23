@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BrandLogo } from "./BrandLogo";
+import { TAGLINE } from "./lib";
 import "./intro.css";
 
 const KEY = "tm-intro-v3";
@@ -26,6 +28,8 @@ export function IntroMontage(props: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [needsUnmute, setNeedsUnmute] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
+  const [endCard, setEndCard] = useState(false);
+  const endTimer = useRef<number>(0);
 
   const finish = useCallback((immediate = false) => {
     if (finished.current) return;
@@ -41,6 +45,15 @@ export function IntroMontage(props: { onDone: () => void }) {
     setLeaving(true);
     fadeTimer.current = window.setTimeout(() => done.current(), FADE_MS);
   }, []);
+
+  const showEndCard = useCallback(() => {
+    if (finished.current) return;
+    const video = videoRef.current;
+    if (video) video.pause();
+    setEndCard(true);
+    window.clearTimeout(endTimer.current);
+    endTimer.current = window.setTimeout(() => finish(), 1600);
+  }, [finish]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -96,6 +109,7 @@ export function IntroMontage(props: { onDone: () => void }) {
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(stallTimer);
       window.clearTimeout(fadeTimer.current);
+      window.clearTimeout(endTimer.current);
       video.pause();
     };
   }, [finish]);
@@ -128,10 +142,16 @@ export function IntroMontage(props: { onDone: () => void }) {
         playsInline
         preload="auto"
         autoPlay
-        onEnded={() => finish()}
+        onEnded={() => showEndCard()}
         onError={() => finish(true)}
       />
-      {(needsUnmute || needsTap) && (
+      {endCard && (
+        <div className="intro-end" role="img" aria-label={`Tight Margins. ${TAGLINE}`}>
+          <BrandLogo variant="end" />
+          <p className="intro-end-tag">{TAGLINE}</p>
+        </div>
+      )}
+      {(needsUnmute || needsTap) && !endCard && (
         <button type="button" className="intro-unmute" onClick={() => { void enableSound(); }}>
           {needsTap ? "Tap to play" : "Tap for sound"}
         </button>

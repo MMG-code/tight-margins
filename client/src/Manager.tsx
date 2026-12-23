@@ -15,6 +15,7 @@ import { HubTab } from "./Hub";
 import { FormGraph, FormPills, MovementArrow, SeasonTimeline, type FormResult } from "./DataVisuals";
 import type { Career, Formation, LeagueId, Mentality, MPlayer, Pos, Pressing, Training } from "./career";
 import { TEAM_PACKS } from "./team-packs";
+import { BrandLogo } from "./BrandLogo";
 
 const POS_LABEL: Record<Pos, string> = { G: "GK", D: "DEF", M: "MID", F: "FWD" };
 type Tab = "office" | "squad" | "hub" | "table" | "cups" | "transfers" | "finance" | "inbox";
@@ -526,7 +527,7 @@ function CareerSetup(props: {
   return (
     <div className="rise-in">
       <div className="masthead mt-4 p-4 sm:p-5">
-        <p className="text-xs font-bold uppercase tracking-widest opacity-80">Tight Margins presents</p>
+        <p className="tm-presents"><BrandLogo variant="bar" /><span>presents</span></p>
         <h1 className="headline text-5xl">The Long Haul</h1>
         <p className="mt-1 max-w-2xl">
           Take over a club in England (Premier League to League Two), Spain,

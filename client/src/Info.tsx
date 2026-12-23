@@ -149,6 +149,9 @@ export function DataLab({ onBack }: { onBack: () => void }) {
         ← Back
       </button>
       <h2 className="headline mt-4 text-5xl font-bold">Data Lab</h2>
+      <p className="mt-2 max-w-2xl text-sm font-semibold text-[var(--dim)]">
+        Credits, sources, and season coverage for the player dataset.
+      </p>
       <p className="mt-2 max-w-2xl">
         The game runs on <strong>{meta.playerCount.toLocaleString("en-GB")} real
         players</strong> and <strong>{meta.poolRows.toLocaleString("en-GB")}{" "}

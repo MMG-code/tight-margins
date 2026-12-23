@@ -9,6 +9,7 @@ import { CountUp } from "./Motion";
 import { LEAGUE_LABEL, type League } from "./game";
 import { cardRevealStats } from "./cardStats";
 import { play } from "./sound";
+import { BrandLogo } from "./BrandLogo";
 import type { Card, Pos } from "./draftcup";
 import "./cardreveal.css";
 
@@ -96,7 +97,7 @@ export function CardReveal(props: {
         <div className="cr-stage" onClick={skip}>
           <div className="cr-pack" aria-hidden={phase !== "pack" && phase !== "open"}>
             <div className="cr-pack-lid">
-              <span className="cr-pack-brand dc-condensed">TIGHT MARGINS</span>
+              <span className="cr-pack-brand"><BrandLogo variant="mark" /></span>
               <span className="cr-pack-sub">DRAFT CUP</span>
             </div>
             <div className="cr-pack-body">

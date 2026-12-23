@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <rect width="160" height="160" rx="36" fill="#070b14"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.48" stop-color="#f5c542"/>
+      <stop offset="1" stop-color="#c4921a"/>
+    </linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22b364"/>
+      <stop offset="1" stop-color="#0d6a38"/>
+    </linearGradient>
+    <radialGradient id="o" cx="50%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#1a2a22"/>
+      <stop offset="1" stop-color="#0a101c"/>
+    </radialGradient>
+  </defs>
+  <circle cx="80" cy="80" r="76" fill="url(#g)"/>
+  <circle cx="80" cy="80" r="68" fill="url(#o)"/>
+  <circle cx="80" cy="80" r="62.5" fill="none" stroke="#19c37d" stroke-width="1.8"/>
+  <rect x="36" y="50" width="88" height="60" rx="3.5" fill="url(#p)"/>
+  <rect x="36" y="50" width="88" height="60" rx="3.5" fill="none" stroke="#eef3fb" stroke-width="1.7"/>
+  <line x1="80" y1="50" x2="80" y2="110" stroke="#eef3fb" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="11.5" fill="none" stroke="#eef3fb" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="2" fill="#eef3fb"/>
+  <rect x="36" y="67" width="13" height="26" fill="none" stroke="#eef3fb" stroke-width="1.4"/>
+  <rect x="111" y="67" width="13" height="26" fill="none" stroke="#eef3fb" stroke-width="1.4"/>
+  <line x1="84.6" y1="50" x2="84.6" y2="110" stroke="#f5c542" stroke-width="2.4"/>
+</svg>

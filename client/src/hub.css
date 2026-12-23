@@ -6,13 +6,19 @@
 .hb-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 10px; }
 .hb-top-actions { display: flex; align-items: center; gap: 8px; }
 .hb-wordmark {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 15px;
-  letter-spacing: 0.22em; text-transform: uppercase; color: var(--text);
+  display: inline-flex; align-items: center; min-width: 0;
 }
-.hb-wordmark i {
-  width: 12px; height: 12px; background: var(--primary); border-radius: 50%; display: inline-block;
-  box-shadow: 0 0 12px rgba(25, 195, 125, 0.7);
+.tm-logo { display: inline-flex; align-items: center; }
+.tm-logo-bar { gap: 8px; }
+.tm-logo-hero { gap: 12px; max-width: 100%; filter: drop-shadow(0 2px 12px rgba(0,0,0,.7)); }
+.tm-logo-end { flex-direction: column; gap: 16px; }
+.tm-crest, .tm-wordmark { display: block; flex: 0 0 auto; }
+.tm-logo-hero .tm-wordmark { height: clamp(86px, 22vw, 118px); width: auto; }
+.tm-logo-bar .tm-wordmark { height: 14px; width: auto; max-width: min(168px, 42vw); }
+.tm-logo-end .tm-wordmark { height: 88px; width: auto; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .hb-replay {
   min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border);
@@ -32,12 +38,8 @@
 }
 .hb-hero-copy { position: relative; z-index: 1; max-width: 560px; padding: 28px 22px 26px; }
 .hb-hero-kicker { margin: 0 0 10px; color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
-.hb-title { font-size: clamp(56px, 12vw, 92px); font-weight: 800; line-height: 0.84; margin: 0; }
-.hb-sim { margin: 8px 0 0; font-size: 22px; letter-spacing: 0.16em; color: #d5deee; }
-.hb-tag { margin: 12px 0 0; font-size: 24px; font-weight: 700; color: #eef3fb; }
-.hb-tag em { font-style: normal; color: var(--primary); }
-.hb-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; font-size: 13px; color: #c5d0e2; }
-.hb-stats b { color: var(--gold); font-weight: 800; }
+.hb-title { margin: 0; line-height: 0; }
+.hb-tag { margin: 16px 0 0; font-size: 24px; font-weight: 700; color: #eef3fb; }
 
 .hb-ticker {
   margin: 0; overflow: hidden; border-radius: 0;
@@ -145,7 +147,21 @@
 }
 .hb-navy .hb-card-go, .hb-red .hb-card-go { color: #fff; }
 .hb-foot { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.hb-credits {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px;
+  margin: 18px 0 0; font-size: 12px; color: var(--dim);
+}
+.hb-credits-link {
+  padding: 0; border: 0; background: none; color: #d5deee;
+  font: inherit; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
 .hb-fine { margin-top: 10px; font-size: 12px; color: var(--dim); }
+.tm-presents {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 8px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85;
+}
+.dc2-cover-brand { display: flex; justify-content: center; margin-bottom: 10px; }
 
 .sk-ball { display: flex; justify-content: center; animation: sk-bounce 0.8s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate; }
 @keyframes sk-bounce { from { transform: translateY(0); } to { transform: translateY(-18px) rotate(120deg); } }

@@ -60,7 +60,8 @@ import { ClubBadge } from "./Badge";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { LeagueBadge } from "./Crest";
 import { Ball, FormationDiagram, ScreenSkeleton } from "./Art";
-import { LEAGUE_TONES } from "./lib";
+import { LEAGUE_TONES, TAGLINE } from "./lib";
+import { BrandLogo } from "./BrandLogo";
 import { play } from "./sound";
 import { awardMany, evaluateDuel } from "./achievements";
 import { ValueSparkline } from "./DataVisuals";
@@ -768,6 +769,7 @@ function GameScreen(props: {
           aria-label={`Pass the device to ${game.sides[handoffFor]?.name}`}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#1a1d21] p-6 text-center text-[#fffdf4]"
         >
+          <div className="mb-3 flex justify-center"><BrandLogo variant="mark" /></div>
           <p className="font-condensed text-sm font-bold tracking-[0.3em] text-[#f2b705]">
             TIGHT MARGINS · NO PEEKING
           </p>
@@ -1767,7 +1769,7 @@ function DuelShareCard(props: {
     winner == null ? "Dead heat at full time." : `${game.sides[winner]?.name} wins the money by ${money(Math.abs(finals[0].total - finals[1].total))}.`,
     best ? `Deal of the span: ${best.name} (${signedMoney(best.pl)}) for ${best.side}.` : "",
     worst ? `Money pit: ${worst.name} (${signedMoney(worst.pl)}) for ${worst.side}.` : "",
-    "Buy low. Sell high. Don't blink.",
+    TAGLINE,
   ].filter(Boolean);
   const text = lines.join("\n");
   return (
