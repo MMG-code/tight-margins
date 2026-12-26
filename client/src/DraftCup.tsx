@@ -250,7 +250,7 @@ export const PlayerCard = memo(function PlayerCard(props: { card: Card; i: numbe
       style={vars({ "--i": props.i })} onClick={() => props.onSelect(props.i)}>
       <span className="dc-card-top">
         <span className="dc-rate dc-condensed">{c.rating}</span>
-        <PlayerPhoto name={c.name} pos={c.pos} club={c.club} variant="avatar" size={40} />
+        <PlayerPhoto name={c.name} id={c.pid} pos={c.pos} club={c.club} variant="avatar" size={40} />
         <span className="dc-card-side">
           <span className="dc-pos dc-condensed">{POSL[c.pos]}</span>
           <span className="dc-tier">{TIER_LABEL[c.tier]}</span>

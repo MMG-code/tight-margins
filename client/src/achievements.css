@@ -64,7 +64,8 @@
 .ach-boost .bn { font-weight: 800; font-size: 15px; line-height: 18px; }
 .ach-boost .bd { font-size: 12px; line-height: 16px; color: var(--dim); }
 
-.sound-toggle { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); box-shadow: var(--elev-sm); cursor: pointer; color: var(--text); padding: 0; }
+.sound-toggle { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)), rgba(7, 11, 20, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: pointer; color: #fff; padding: 0; transition: border-color 0.15s; }
+.sound-toggle[aria-expanded="true"] { border-color: #f5c518; color: #f5c518; }
 .sound-toggle:active { transform: translateY(1px); }
 .ach-filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 4px; }
 .ach-filters input[type="text"], .ach-filters input:not([type]), .ach-filters select {
@@ -72,12 +73,13 @@
   color:var(--text); padding:8px 10px; font:inherit; }
 .ach-filters input:not([type]) { flex:1 1 160px; }
 .ach-filters label { display:flex; gap:6px; align-items:center; min-height:44px; font-weight:700; }
-.sound-toggle[data-muted="true"] { background: var(--surface); color: var(--dim); }
+.sound-toggle[data-muted="true"] { color: rgba(255, 255, 255, 0.6); }
 .sound-box { position: relative; flex: none; }
-.sound-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 208px; padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
-.sound-row { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: normal; text-transform: none; cursor: pointer; }
+.sound-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 208px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid rgba(255, 255, 255, 0.16); border-top: 2px solid #f5c518; border-radius: 14px; background: linear-gradient(180deg, #1b2537, #0e1524); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6); color: #fff; }
+.sound-row + .sound-row { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.sound-row { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 700; letter-spacing: normal; text-transform: none; cursor: pointer; }
 .sound-row:disabled { opacity: 0.4; cursor: default; }
-.sound-row i { width: 40px; height: 24px; border-radius: 12px; background: var(--border); position: relative; transition: background 0.15s; }
+.sound-row i { width: 40px; height: 24px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); position: relative; transition: background 0.15s; }
 .sound-row i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 .sound-row[aria-checked="true"] i { background: #1f9d62; }
 .sound-row[aria-checked="true"] i::after { transform: translateX(16px); }

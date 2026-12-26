@@ -108,7 +108,7 @@ export function CardReveal(props: {
           <article className={`cr-card tier-${card.tier}`}>
             <div className="cr-card-front">
               <div className="cr-photo">
-                <PlayerPhoto name={card.name} pos={card.pos} club={card.club} size={120} />
+                <PlayerPhoto name={card.name} id={card.pid} pos={card.pos} club={card.club} size={120} />
               </div>
               <div className="cr-head">
                 <b className="cr-rate dc-condensed">{settled ? <CountUp value={card.rating} ms={520} /> : card.rating}</b>

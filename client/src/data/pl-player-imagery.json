@@ -110,7 +110,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 4.0",
    "licence_url": "https://creativecommons.org/licenses/by/4.0",
-   "author": "حسین ظهروند"
+   "author": "حسین ظهروند",
+   "ids": [
+    "50057"
+   ]
   },
   "aaron-wan-bissaka": {
    "name": "Aaron Wan-Bissaka",
@@ -149,7 +152,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "Ronnie Macdonald"
+   "author": "Ronnie Macdonald",
+   "ids": [
+    "6107"
+   ]
   },
   "abdukodir-khusanov": {
    "name": "Abdukodir Khusanov",
@@ -292,7 +298,10 @@
    "host": "wikimedia-commons",
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "author": "Timmy96"
+   "author": "Timmy96",
+   "ids": [
+    "61841"
+   ]
   },
   "adam-wharton": {
    "name": "Adam Wharton",
@@ -318,7 +327,10 @@
    "host": "wikimedia-commons",
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "author": "Timmy96"
+   "author": "Timmy96",
+   "ids": [
+    "204103"
+   ]
   },
   "adel-taarabt": {
    "name": "Adel Taarabt",
@@ -864,7 +876,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "Doha Stadium Plus Qatar"
+   "author": "Doha Stadium Plus Qatar",
+   "ids": [
+    "31645"
+   ]
   },
   "andre": {
    "name": "André",
@@ -890,7 +905,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "221025"
+   ]
   },
   "andre-gray": {
    "name": "Andre Gray",
@@ -1579,7 +1597,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Steindy (talk) 16:11, 10 November 2016 (UTC)"
+   "author": "Steindy (talk) 16:11, 10 November 2016 (UTC)",
+   "ids": [
+    "192765"
+   ]
   },
   "ben-foster": {
    "name": "Ben Foster",
@@ -1774,7 +1795,10 @@
    "host": "wikimedia-commons",
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "author": "Timmy96"
+   "author": "Timmy96",
+   "ids": [
+    "595809"
+   ]
   },
   "bilal-el-khannouss": {
    "name": "Bilal El Khannouss",
@@ -2021,7 +2045,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "James Boyes from UK"
+   "author": "James Boyes from UK",
+   "ids": [
+    "pl8162"
+   ]
   },
   "bruno-fernandes": {
    "name": "Bruno Fernandes",
@@ -2814,7 +2841,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Fanny Schertzer"
+   "author": "Fanny Schertzer",
+   "ids": [
+    "40423"
+   ]
   },
   "claudio-reyna": {
    "name": "Claudio Reyna",
@@ -3360,7 +3390,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "808509"
+   ]
   },
   "danny-drinkwater": {
    "name": "Danny Drinkwater",
@@ -3438,7 +3471,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "Nick"
+   "author": "Nick",
+   "ids": [
+    "3221"
+   ]
   },
   "danny-rose": {
    "name": "Danny Rose",
@@ -3451,7 +3487,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Кирилл Венедиктов"
+   "author": "Кирилл Венедиктов",
+   "ids": [
+    "50174"
+   ]
   },
   "danny-simpson": {
    "name": "Danny Simpson",
@@ -3477,7 +3516,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "md.faisalzaman from Worcester, MA"
+   "author": "md.faisalzaman from Worcester, MA",
+   "ids": [
+    "203026"
+   ]
   },
   "danny-welbeck": {
    "name": "Danny Welbeck",
@@ -3789,7 +3831,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Кирилл Венедиктов"
+   "author": "Кирилл Венедиктов",
+   "ids": [
+    "35518"
+   ]
   },
   "davide-zappacosta": {
    "name": "Davide Zappacosta",
@@ -4569,7 +4614,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "238223"
+   ]
   },
   "edson-alvarez": {
    "name": "Edson Álvarez",
@@ -4595,7 +4643,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "author": null
+   "author": null,
+   "ids": [
+    "pl1834"
+   ]
   },
   "eduardo": {
    "name": "Eduardo",
@@ -4608,7 +4659,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Руденко Денис"
+   "author": "Руденко Денис",
+   "ids": [
+    "24633"
+   ]
   },
   "edwin-van-der-sar": {
    "name": "Edwin van der Sar",
@@ -5180,7 +5234,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "225693"
+   ]
   },
   "fabio": {
    "name": "Fábio",
@@ -5193,7 +5250,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "author": "Jon Candy from Cardiff, Wales"
+   "author": "Jon Candy from Cardiff, Wales",
+   "ids": [
+    "61891"
+   ]
   },
   "fabio-aurelio": {
    "name": "Fábio Aurélio",
@@ -5323,7 +5383,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Дмитрий Пукалик"
+   "author": "Дмитрий Пукалик",
+   "ids": [
+    "51174"
+   ]
   },
   "fernando-marcal": {
    "name": "Fernando Marçal",
@@ -5531,7 +5594,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "User:Zafer"
+   "author": "User:Zafer",
+   "ids": [
+    "191614"
+   ]
   },
   "freddie-ljungberg": {
    "name": "Freddie Ljungberg",
@@ -6623,7 +6689,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Екатерина Лаут"
+   "author": "Екатерина Лаут",
+   "ids": [
+    "126665"
+   ]
   },
   "igor-julio": {
    "name": "Igor Julio",
@@ -7117,7 +7186,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Egghead06"
+   "author": "Egghead06",
+   "ids": [
+    "12691"
+   ]
   },
   "james-justin": {
    "name": "James Justin",
@@ -7481,7 +7553,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Вячеслав Евдокимов"
+   "author": "Вячеслав Евдокимов",
+   "ids": [
+    "36350"
+   ]
   },
   "javier-hernandez": {
    "name": "Javier Hernández",
@@ -7884,7 +7959,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Aleksandr Melnikov for Soccer.ru"
+   "author": "Aleksandr Melnikov for Soccer.ru",
+   "ids": [
+    "34156"
+   ]
   },
   "joachim-andersen": {
    "name": "Joachim Andersen",
@@ -7949,7 +8027,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Анна Нэсси"
+   "author": "Анна Нэсси",
+   "ids": [
+    "29364"
+   ]
   },
   "joao-pedro": {
    "name": "João Pedro",
@@ -7962,7 +8043,10 @@
    "host": "wikimedia-commons",
    "licence": "Public domain",
    "licence_url": null,
-   "author": "DHSgov"
+   "author": "DHSgov",
+   "ids": [
+    "626724"
+   ]
   },
   "joao-virginia": {
    "name": "João Virgínia",
@@ -10224,7 +10308,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Werner100359"
+   "author": "Werner100359",
+   "ids": [
+    "480692"
+   ]
   },
   "luis-garcia": {
    "name": "Luis García",
@@ -10237,7 +10324,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "author": "Chin Yu Chu"
+   "author": "Chin Yu Chu",
+   "ids": [
+    "7920"
+   ]
   },
   "luis-sinisterra": {
    "name": "Luis Sinisterra",
@@ -10263,7 +10353,10 @@
    "host": "wikimedia-commons",
    "licence": "Public domain",
    "licence_url": null,
-   "author": "The White House"
+   "author": "The White House",
+   "ids": [
+    "44352"
+   ]
   },
   "luka-milivojevic": {
    "name": "Luka Milivojević",
@@ -10354,7 +10447,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Антон Зайцев"
+   "author": "Антон Зайцев",
+   "ids": [
+    "505194"
+   ]
   },
   "luke-woolfenden": {
    "name": "Luke Woolfenden",
@@ -12473,7 +12569,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Дмитрий Пукалик"
+   "author": "Дмитрий Пукалик",
+   "ids": [
+    "111819"
+   ]
   },
   "niall-quinn": {
    "name": "Niall Quinn",
@@ -12577,7 +12676,10 @@
    "host": "wikimedia-commons",
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "author": "Timmy96"
+   "author": "Timmy96",
+   "ids": [
+    "466805"
+   ]
   },
   "nico-o-reilly": {
    "name": "Nico O'Reilly",
@@ -13279,7 +13381,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Simon Heseltine"
+   "author": "Simon Heseltine",
+   "ids": [
+    "3183"
+   ]
   },
   "patrik-berger": {
    "name": "Patrik Berger",
@@ -13435,7 +13540,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "author": "Clare Nolan from Coppull"
+   "author": "Clare Nolan from Coppull",
+   "ids": [
+    "3630"
+   ]
   },
   "paul-scholes": {
    "name": "Paul Scholes",
@@ -13500,7 +13608,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Clément Bucco-Lechat"
+   "author": "Clément Bucco-Lechat",
+   "ids": [
+    "65278"
+   ]
   },
   "pedro-lima": {
    "name": "Pedro Lima",
@@ -13513,7 +13624,10 @@
    "host": "wikimedia-commons",
    "licence": "Public domain",
    "licence_url": null,
-   "author": "Federação Pernambucana de Futebol from Brasil"
+   "author": "Federação Pernambucana de Futebol from Brasil",
+   "ids": [
+    "1193867"
+   ]
   },
   "pedro-mendes": {
    "name": "Pedro Mendes",
@@ -13526,7 +13640,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Екатерина Лаут"
+   "author": "Екатерина Лаут",
+   "ids": [
+    "9811"
+   ]
   },
   "pedro-neto": {
    "name": "Pedro Neto",
@@ -13877,7 +13994,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Вячеслав Евдокимов"
+   "author": "Вячеслав Евдокимов",
+   "ids": [
+    "61892"
+   ]
   },
   "rafael-van-der-vaart": {
    "name": "Rafael van der Vaart",
@@ -14046,7 +14166,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "472423"
+   ]
   },
   "reece-oxford": {
    "name": "Reece Oxford",
@@ -14488,7 +14611,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 2.0 de",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
-   "author": "Reto Stauffer, www.hopp-schwiiz.ch"
+   "author": "Reto Stauffer, www.hopp-schwiiz.ch",
+   "ids": [
+    "15511"
+   ]
   },
   "rodri": {
    "name": "Rodri",
@@ -14501,7 +14627,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "357565"
+   ]
   },
   "rodrigo": {
    "name": "Rodrigo",
@@ -14514,7 +14643,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Антон Зайцев"
+   "author": "Антон Зайцев",
+   "ids": [
+    "131505"
+   ]
   },
   "rodrigo-bentancur": {
    "name": "Rodrigo Bentancur",
@@ -15125,7 +15257,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 3.0",
    "licence_url": "https://creativecommons.org/licenses/by/3.0",
-   "author": "Egghead06 (talk)"
+   "author": "Egghead06 (talk)",
+   "ids": [
+    "74590"
+   ]
   },
   "sandro-ramirez": {
    "name": "Sandro Ramírez",
@@ -16659,7 +16794,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 3.0",
    "licence_url": "https://creativecommons.org/licenses/by/3.0",
-   "author": "Everton Football Club"
+   "author": "Everton Football Club",
+   "ids": [
+    "314210"
+   ]
   },
   "tom-heaton": {
    "name": "Tom Heaton",
@@ -16919,7 +17057,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "ToeToThaKnee"
+   "author": "ToeToThaKnee",
+   "ids": [
+    "296986"
+   ]
   },
   "tyrell-malacia": {
    "name": "Tyrell Malacia",
@@ -17244,7 +17385,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Bryan Berlin"
+   "author": "Bryan Berlin",
+   "ids": [
+    "487469"
+   ]
   },
   "vladimir-smicer": {
    "name": "Vladimír Šmicer",
@@ -25603,7 +25747,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "Ben Sutherland"
+   "author": "Ben Sutherland",
+   "ids": [
+    "23218"
+   ]
   },
   "jerome-thomas": {
    "name": "Jerome Thomas",
@@ -25954,7 +26101,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "author": "Ronnie Macdonald from Chelmsford, United Kingdom.\n\nOriginal uploader was Fijipeace at [http://en.wikipedia.org en-wikipedia."
+   "author": "Ronnie Macdonald from Chelmsford, United Kingdom.\n\nOriginal uploader was Fijipeace at [http://en.wikipedia.org en-wikipedia.",
+   "ids": [
+    "54275"
+   ]
   },
   "anton-ferdinand": {
    "name": "Anton Ferdinand",
@@ -28073,7 +28223,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Елена Рыбакова"
+   "author": "Елена Рыбакова",
+   "ids": [
+    "8116"
+   ]
   },
   "richard-kingson": {
    "name": "Richard Kingson",
@@ -28295,19 +28448,6 @@
    "licence": "CC BY 3.0",
    "licence_url": "https://creativecommons.org/licenses/by/3.0",
    "author": "Maddocks335"
-  },
-  "andy-reid": {
-   "name": "Andy Reid",
-   "season": 2009,
-   "file": "art/players/pl/andy-reid.webp",
-   "bytes": 10412,
-   "source_page": "https://en.wikipedia.org/wiki/Andy_Reid",
-   "source_file": "Andy_Reid_(Kansas_City_Chiefs_at_Washington_Football_Team,_October_17,_2021)_(cropped).jpg",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Andy_Reid_(Kansas_City_Chiefs_at_Washington_Football_Team,_October_17,_2021)_(cropped).jpg",
-   "host": "wikimedia-commons",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "author": "All-Pro Reels"
   },
   "angelos-basinas": {
    "name": "Angelos Basinas",
@@ -30439,7 +30579,10 @@
    "host": "wikimedia-commons",
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "author": "Camw"
+   "author": "Camw",
+   "ids": [
+    "11367"
+   ]
   },
   "damarcus-beasley": {
    "name": "DaMarcus Beasley",
@@ -30830,19 +30973,6 @@
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
    "author": "Camw"
-  },
-  "andrew-welsh": {
-   "name": "Andrew Welsh",
-   "season": 2005,
-   "file": "art/players/pl/andrew-welsh.webp",
-   "bytes": 6390,
-   "source_page": "https://en.wikipedia.org/wiki/Andrew_Welsh_%28footballer%29",
-   "source_file": "Andrew_Welsh.jpg",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Andrew_Welsh.jpg",
-   "host": "wikimedia-commons",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "Flickerd"
   },
   "quinton-fortune": {
    "name": "Quinton Fortune",
@@ -33846,19 +33976,6 @@
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "author": "Jonesy702"
-  },
-  "cadete": {
-   "name": "Cadete",
-   "season": 1999,
-   "file": "art/players/pl/cadete.webp",
-   "bytes": 6794,
-   "source_page": "https://en.wikipedia.org/wiki/Cadete",
-   "source_file": "Cadete_MVFC.jpg",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Cadete_MVFC.jpg",
-   "host": "wikimedia-commons",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "author": "TobyMcG"
   },
   "charlie-miller": {
    "name": "Charlie Miller",
