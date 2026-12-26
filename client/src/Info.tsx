@@ -23,12 +23,14 @@ export function Rules({ onBack }: { onBack: () => void }) {
       <div className="mt-3 max-w-2xl space-y-4 text-base leading-relaxed">
         <p>
           Adapted from GOAL's Front Three game ("We Invested £200M In Footballers Using
-          ONLY Their Stats"), rebuilt for two players with eleven league data packs —
-          Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Championship,
-          Eredivisie, Scottish Premiership, Liga Portugal, Süper Lig and Belgian Pro
-          League — from {seasonLabel(1992)} to {seasonLabel(2025)}. Toggle era packs
-          (1990–95, 1995–99, 2000–10, 2010–20, 2020–26) and league packs on the home
-          screen; a game draws a seven-season span from what's switched on, and a
+          ONLY Their Stats"), rebuilt for two players with sixteen league
+          packs, from {seasonLabel(1992)} to {seasonLabel(2025)}. They are the Premier League, La Liga, Bundesliga,
+          Serie A, Ligue 1, Championship, League One, League Two, Eredivisie, Scottish
+          Premiership, Liga Portugal, Süper Lig, Belgian Pro League, Greek Super League,
+          Polish Ekstraklasa and Major League Soccer. There's a Leeds United team pack too.
+          Some leagues start later than 1992. Pick your leagues, team pack and era packs
+          (1990–95, 1995–99, 2000–10, 2010–20, 2020–26) in the Leagues and eras step when
+          you set up a duel. A game draws a seven-season span from what's switched on, and a
           mixed pool can deal you a sealed card from any league left on.
         </p>
         <h3 className="headline text-3xl font-bold">Team size</h3>
@@ -96,7 +98,7 @@ export function Rules({ onBack }: { onBack: () => void }) {
         <p>
           A serial winner costs a fortune in wages but pays it back in bonuses; a cheap
           punt costs almost nothing and probably wins nothing. Wages price reputation
-          across all five leagues and the size of his club, so a European winner is never
+          across the five biggest leagues and the size of his club, so a European winner is never
           a bargain-bin punt. You can sack your manager in any window — Classic or
           One a season — for one year's wages in compensation.
         </p>
@@ -112,10 +114,10 @@ export function Rules({ onBack }: { onBack: () => void }) {
           <li>Budgets scale with the era, so 1992/93 money and 2019/20 money both bite. The video's £200m from 2016 is roughly our Splash tier.</li>
           <li>Values from Oct 2004 are real Transfermarkt market values at 1 September, converted at €1 = £0.85. Before that, no market-value history exists anywhere, so prices marked <strong>est.</strong> are modelled guesstimates. The model was fitted on real Transfermarkt values for 2004 to 2007 and checked on held-out seasons. It is weakest for the 1990s, where there is no real market data to test against. Rough by design — it's a game.</li>
           <li>Europe clues (Champions League, Europa League, UEFA Cup, Conference League apps, goals and assists) appear only for players who have them.</li>
-          <li>xG and xA clues exist from 2014/15 in all five leagues (Understat); shots, saves, tackles and big chances from 2006/07 in the Premier League pack. Earlier cards lean on goals, assists, clean sheets and appearances.</li>
+          <li>xG and xA clues exist from 2014/15 in the Premier League, La Liga, Bundesliga, Serie A and Ligue 1 (Understat); shots, saves, tackles and big chances from 2006/07 in the Premier League pack. Earlier cards lean on goals, assists, clean sheets and appearances.</li>
           <li>Coverage outside England is thin in the early 90s — a few dozen recorded players per league in 1992/93 — so single-league Bundesliga, Serie A, Ligue 1 or La Liga spans start a little later than Premier League ones. Mixing leagues fills the gaps.</li>
           <li>Once a player's real valuations stop (retirement), his game value decays rather than freezing.</li>
-          <li>Manager wages are priced off trophies won before the span across all five leagues, plus club size; the bonus table above is our transparent model, since the video's exact figures weren't accessible.</li>
+          <li>Manager wages are priced off trophies won before the span in the Premier League, La Liga, Bundesliga, Serie A and Ligue 1, plus club size; the bonus table above is our transparent model, since the video's exact figures weren't accessible.</li>
           <li>Cash never drops below zero: if wages or compensation would overdraw you, the club covers the shortfall. Every deal also guarantees at least one affordable card.</li>
           <li>Balance is tuned with a headless test rig that plays hundreds of full games per mode with four strategies — see the Data Lab for the latest run.</li>
         </ul>
@@ -189,17 +191,17 @@ export function DataLab({ onBack }: { onBack: () => void }) {
         </li>
         <li>
           <strong>dcaribou/transfermarkt-datasets</strong> (CC0) — historical market
-          values, profiles, and minutes/club from appearances (2012/13 onwards, all
-          five leagues; also the 2025/26 pool outside England).
+          values, profiles, and minutes/club from appearances (2012/13 onwards, the
+          five biggest leagues; also the 2025/26 pool outside England).
         </li>
         <li>
           <strong>Understat</strong> (via the rubedawg GitHub mirror) — xG, xA, shots
-          and key passes per player-season from 2014/15, all five leagues. xG simply
+          and key passes per player-season from 2014/15, for the five biggest leagues. xG simply
           doesn't exist before then.
         </li>
         <li>
           <strong>Manager trophies</strong> — curated from published champions and cup
-          winners lists for all five leagues (FA Cup and EFL Cup, Copa del Rey,
+          winners lists for the five biggest leagues (FA Cup and EFL Cup, Copa del Rey,
           DFB-Pokal, Coppa Italia, Coupe de France), plus European trophies won by
           clubs from those leagues.
         </li>
@@ -210,7 +212,7 @@ export function DataLab({ onBack }: { onBack: () => void }) {
         <li>
           <strong>Oct 2004 onwards:</strong> real Transfermarkt market values, last
           valuation on or before 1 September, converted at €1 = £0.85. Values are
-          tracked every year to 2026 even after a player leaves the five leagues, so
+          tracked every year to 2026 even after a player leaves the five biggest leagues, so
           signings can always be sold or revalued.
         </li>
         <li>

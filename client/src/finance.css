@@ -1,10 +1,16 @@
 /* Club finances tab: broadcast panels, tabular figures. */
-nav.tab-bar { gap: 0.3rem; }
-nav.tab-bar .chip { font-size: 12.5px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+/* All eight sections on screen: two rows of four on a phone, one row from 640px. */
+nav.tab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; overflow: visible; }
+nav.tab-bar .chip { font-size: 12.5px; min-height: 44px; padding-left: 0; padding-right: 0; white-space: nowrap; }
 @media (min-width: 640px) {
-  nav.tab-bar { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); overflow: visible; }
+  nav.tab-bar { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   nav.tab-bar .chip { font-size: 14px; padding-left: 0; padding-right: 0; }
 }
+
+/* Training ground choices: the description wraps inside the button. */
+.chip.focus-chip { min-width: 0; white-space: normal; border-radius: 16px; }
+.focus-chip .focus-blurb { color: var(--dim); }
+.focus-chip.seg-on .focus-blurb { color: inherit; }
 
 .fin-bar-row { display: grid; grid-template-columns: 5.6rem 1fr 3.8rem; align-items: center; gap: 0.5rem; padding: 3px 0; }
 .fin-bar-label { font-size: 13px; font-weight: 700; line-height: 1.1; }

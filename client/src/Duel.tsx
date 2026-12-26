@@ -994,7 +994,7 @@ function RevealTicket({ game, onContinue }: { game: GameState; onContinue: () =>
         <div className="rv-front">
           <p className="rv-kicker">{game.sides[r.side]?.name.toUpperCase()} SIGNS…</p>
           <div className="rv-who">
-            {!isMgr && <PlayerPhoto name={r.title} pos="M" club={club} variant="portrait" size={72} />}
+            {!isMgr && <PlayerPhoto name={r.title} id={r.pid} pos="M" club={club} variant="portrait" size={72} />}
             {club && <ClubBadge club={club} size={54} />}
             <div className="min-w-0">
               <p className="headline rv-name">{r.title}</p>

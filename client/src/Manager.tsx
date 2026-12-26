@@ -106,7 +106,7 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
             <ClubBadge club={career.userClub} size={46} className="drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]" />
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-widest opacity-80">
-                The Long Haul · {M.seasonLabel(career.season)} · {leagueName}
+                The Long Haul · {M.seasonLabel(career.season)} · <span className="whitespace-nowrap">{leagueName}</span>
               </p>
               <h1 className="headline text-4xl sm:text-5xl">{career.userClub}</h1>
               <p className="mt-0.5 flex items-center gap-1.5 text-sm opacity-90">
@@ -660,7 +660,7 @@ function PlayerRow(props: {
   const noBadgeClub = props.showClub === "Free agent" || props.showClub === "Abroad";
   const inner = (
     <>
-      <PlayerPhoto name={p.name} pos={p.pos} club={p.club} variant="avatar" size={36} />
+      <PlayerPhoto name={p.name} id={p.id} pos={p.pos} club={p.club} variant="avatar" size={36} />
       <span className={`pos-badge pos-${p.pos}`}>{POS_LABEL[p.pos]}</span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

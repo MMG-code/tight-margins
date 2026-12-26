@@ -148,7 +148,7 @@ function RoundView(props: RoundProps) {
       {!rs.done && <p className="gw-sub">{guessBeat({ shown: rs.shown, total, done: false, won: false, seed: round.id }).kicker} — {guessBeat({ shown: rs.shown, total, done: false, won: false, seed: round.id }).line}</p>}
       <section className="panel gw-card">
         <div className="gw-mystery">
-          {rs.done ? <PlayerPhoto name={round.name} pos={(round.pos as "G" | "D" | "M" | "F") || "M"} variant="portrait" size={72} /> : <Silhouette />}
+          {rs.done ? <PlayerPhoto name={round.name} id={round.id} pos={(round.pos as "G" | "D" | "M" | "F") || "M"} variant="portrait" size={72} /> : <Silhouette />}
           <div>
             <div className="gw-cap">{rs.done ? "Scored" : "Worth now"}</div>
             <div className="gw-pts headline">{rs.done ? (rs.won ? `+${rs.points}` : "0") : pointsFor(rs.shown)}<small> pts</small></div>

@@ -176,10 +176,10 @@ export function HubTab(props: {
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {H.TRAINING_FOCI.map((f) => (
             <button key={f.id} type="button" aria-pressed={focus === f.id}
-              className={`chip px-3 py-2.5 text-left ${focus === f.id ? "seg-on" : ""}`}
+              className={`chip focus-chip px-4 py-2.5 text-left ${focus === f.id ? "seg-on" : ""}`}
               onClick={() => act((cc) => H.setTrainingFocus(cc, f.id))}>
               <strong className="block text-sm">{f.label}</strong>
-              <span className="block text-xs font-semibold text-[var(--dim)]">{f.blurb}</span>
+              <span className="focus-blurb block text-xs font-semibold">{f.blurb}</span>
             </button>
           ))}
         </div>

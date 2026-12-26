@@ -532,6 +532,8 @@ export interface Card {
   clueKeys?: string[];
 }
 export interface Reveal {
+  /** Player id, for his photo. Absent for managers and older saves. */
+  pid?: string;
   side: number;
   title: string;
   detail: string;
@@ -1186,6 +1188,7 @@ export function applyPick(s: GameState, cardIdx: number): GameState {
       const row = (rowPack ? clubView(p, season, rowPack) : p).s[String(season)];
       next.reveal = {
         side: task.side,
+        pid: p.i,
         title: p.n,
         detail: `${posLabel} · ${row?.[1] ?? ""} · age ${ageAt(p, season)} · ${p.c}${isEstimated(p, season) ? " · price is a modelled estimate" : ""}`,
         price: card.price,

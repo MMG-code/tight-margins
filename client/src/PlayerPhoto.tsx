@@ -6,18 +6,19 @@ import { Silhouette } from "./Silhouette";
 
 type Pose = "G" | "D" | "M" | "F";
 type PhotoVariant = "card" | "portrait" | "avatar";
-interface Entry { name: string; file: string; licence?: string; author?: string | null; source_url?: string | null }
+/** `ids` is set when several players share a name: the photo belongs to those game ids only. */
+interface Entry { name: string; file: string; ids?: string[]; licence?: string; author?: string | null; source_url?: string | null }
 type Index = Record<string, Entry>;
 
 let index: Index | null = null;
-let byName: Record<string, Entry> | null = null;
+let byName: Record<string, Entry[]> | null = null;
 let loading: Promise<Index> | null = null;
 
-function remember(players: Index) {
+export function remember(players: Index) {
   index = players;
   byName = {};
   for (const entry of Object.values(players)) {
-    if (entry?.name) byName[playerSlug(entry.name)] = entry;
+    if (entry?.name) (byName[playerSlug(entry.name)] ??= []).push(entry);
   }
 }
 
@@ -46,9 +47,11 @@ export function playerSlug(name: string): string {
     .replace(/[øØ]/g, "o").replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/œ/g, "oe");
   return folded.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
-export function photoFor(name: string): { src: string; credit: string } | null {
+/** The photo for a player. Pass the game id where there is one, so two players with one name never swap faces. */
+export function photoFor(name: string, id?: string): { src: string; credit: string } | null {
   const key = playerSlug(name);
-  const e = index?.[key] ?? byName?.[key];
+  const same = [index?.[key], ...(byName?.[key] ?? [])].filter((x): x is Entry => !!x);
+  const e = same.find((x) => (x.ids ? id !== undefined && x.ids.includes(id) : true));
   if (!e) return null;
   const base = import.meta.env?.BASE_URL ?? "./";
   const author = (e.author ?? "Wikimedia Commons").replace(/<[^>]*>/g, "").slice(0, 60);
@@ -57,13 +60,13 @@ export function photoFor(name: string): { src: string; credit: string } | null {
 }
 
 export const PlayerPhoto = memo(function PlayerPhoto(props: {
-  name: string; pos: Pose; club?: string; size?: number; variant?: PhotoVariant;
+  name: string; id?: string; pos: Pose; club?: string; size?: number; variant?: PhotoVariant;
 }) {
   const variant = props.variant ?? "card";
   const [ready, setReady] = useState(index !== null);
   const [broken, setBroken] = useState<string | null>(null);
   useEffect(() => { if (!ready) { let live = true; load().then(() => { if (live) setReady(true); }); return () => { live = false; }; } }, [ready]);
-  const photo = ready ? photoFor(props.name) : null;
+  const photo = ready ? photoFor(props.name, props.id) : null;
   if (photo && broken !== photo.src) {
     return <img className={`mx-photo mx-photo-${variant}`} src={photo.src} alt="" title={photo.credit} loading="lazy" decoding="async" draggable={false}
       width={props.size} height={props.size}

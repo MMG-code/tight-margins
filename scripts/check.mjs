@@ -14,7 +14,7 @@ const RIGS = {
   cup: [90, "10", "100"], cup_career: [45, "8 2", "100 2"], daily: [7], finance: [45, "8", "100"], gamerating: [9],
   guesswho: [50], league_cup: [33], league_options: [7], leeds_section: [2], link_cup: [39], manager: [60], manager_pack: [2],
   matchview: [3], playthrough: [70, "12", "200"], profiles: [2], save_backup: [1], save_robustness: [1], sound: [1],
-  staff: [10, "4", "16"], takeover: [12, "5", "20"], test: [10, "classic 7 120", "classic 7 600"], transfer: [30, "6", "25"],
+  photos: [4], staff: [10, "4", "16"], takeover: [12, "5", "20"], test: [10, "classic 7 120", "classic 7 600"], transfer: [30, "6", "25"],
   twop_cup: [12], wide_cup: [40, "40", "100"], leeds_data: [2], team_packs: [2],
 };
 const SKIP = ["meta_scatter"]; // a balance report, it has no pass or fail
