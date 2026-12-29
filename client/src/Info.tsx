@@ -109,6 +109,36 @@ export function Rules({ onBack }: { onBack: () => void }) {
           come off and you find out who you actually bought. Player trading profit/loss
           and manager profit/loss (bonuses minus wages) are broken out at full time.
         </p>
+        <h3 className="headline text-3xl font-bold">Draft Cup</h3>
+        <p>
+          Draft an XI from packs, then play a knockout cup. Pick the eras you draft from,
+          the era the AI clubs draft from, the leagues, a difficulty from Sunday League
+          to Legend, 8 or 16 teams, and a formation. Each slot deals five cards, or six
+          if you pick three or more eras, with two rerolls (three with the era bonus).
+          Cards show the player, club, season and rating. Chemistry rises when teammates
+          share a club, nation or era. Before each tie you pick one boost. Extra time
+          and penalties settle a draw. A Daily Cup uses the same packs for everyone.
+          Two players can draft on one phone, or you can share a cup by link.
+        </p>
+        <h3 className="headline text-3xl font-bold">Who Am I?</h3>
+        <p>
+          Name the mystery player from the clues. The clue ladder is five rounds: the
+          first clue is worth 10 points, and each extra clue drops the score by 1, down
+          to 1. Career Path shows clubs in order instead. Daily Guess Who is one player
+          for everyone, one attempt. Two players pass the phone; the first right answer
+          wins the round. Easy is famous names, Medium is well known players, Hard is
+          anyone in the leagues and eras you leave on.
+        </p>
+        <h3 className="headline text-3xl font-bold">The Long Haul</h3>
+        <p>
+          Take over a club in England from the Premier League to League Two, or in
+          La Liga, the Bundesliga, Serie A, Ligue 1, the Eredivisie or the Scottish
+          Premiership, from 2000/01 onwards, for up to 25 seasons. Pick the XI, train,
+          bid for players (answers take a week), and choose a youth prospect. Watch
+          matches live, change tactics and make substitutions. England's four divisions
+          are linked by promotion, play-offs and relegation. Domestic cups run beside
+          the league. The board can sack you if results collapse.
+        </p>
         <h3 className="headline text-3xl font-bold">Honest small print</h3>
         <ul className="list-disc space-y-1 pl-6">
           <li>Budgets scale with the era, so 1992/93 money and 2019/20 money both bite. The video's £200m from 2016 is roughly our Splash tier.</li>

@@ -122179,6 +122179,20 @@
    "author": "vagueonthehow from Tadcaster, York, England",
    "league": "PL"
   },
+  "kevin-pressman": {
+   "name": "Kevin Pressman",
+   "era": "1995-2000",
+   "file": "art/players/pl/kevin-pressman.webp",
+   "bytes": 8942,
+   "source_page": "https://en.wikipedia.org/wiki/Kevin_Pressman",
+   "source_file": "Kevin_Pressman_at_Gainsborough_Trinity.jpg",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Kevin_Pressman_at_Gainsborough_Trinity.jpg",
+   "host": "wikimedia-commons",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "author": "Kankurette",
+   "league": "PL"
+  },
   "kevin-pilkington": {
    "name": "Kevin Pilkington",
    "league": "L2",
@@ -239988,12 +240002,6 @@
    "reason": "no freely licensed photo found"
   },
   {
-   "name": "Kevin Pressman",
-   "league": "CH",
-   "season": 2004,
-   "reason": "no freely licensed photo found"
-  },
-  {
    "name": "Kevin Watson",
    "league": "CH",
    "season": 2007,
@@ -282198,12 +282206,6 @@
    "reason": "no freely licensed photo found"
   },
   {
-   "name": "Kevin Pressman",
-   "league": "L2",
-   "season": 2005,
-   "reason": "no freely licensed photo found"
-  },
-  {
    "name": "Kevin Sharp",
    "league": "L2",
    "season": 2005,
@@ -296343,12 +296345,6 @@
    "name": "Kevin Moran",
    "league": "PL",
    "season": 1993,
-   "reason": "no freely licensed photo found"
-  },
-  {
-   "name": "Kevin Pressman",
-   "league": "PL",
-   "season": 1999,
    "reason": "no freely licensed photo found"
   },
   {
