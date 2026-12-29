@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { crestSrc } from "./crests";
 
 // Top-four clubs (Premier League, La Liga, Bundesliga, Serie A) use the real
@@ -141,14 +141,53 @@ export function initials(name: string): string {
 
 const SHIELD = "M4 3 H36 V24 C36 34 28 41 20 44 C12 41 4 34 4 24 Z";
 
+/** True when a crest file loads but paints almost nothing, such as a clipped SVG sliver on the white plate. */
+function crestLooksBlank(img: HTMLImageElement): boolean {
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  if (!nw || !nh) return true;
+  try {
+    const s = 40;
+    const canvas = document.createElement("canvas");
+    canvas.width = s;
+    canvas.height = s;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return false;
+    const scale = Math.min(s / nw, s / nh);
+    const w = Math.max(1, nw * scale), h = Math.max(1, nh * scale);
+    ctx.clearRect(0, 0, s, s);
+    ctx.drawImage(img, (s - w) / 2, (s - h) / 2, w, h);
+    const data = ctx.getImageData(0, 0, s, s).data;
+    let ink = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3]! < 28) continue;
+      if (data[i]! > 242 && data[i + 1]! > 242 && data[i + 2]! > 242) continue;
+      ink++;
+    }
+    return ink < 22;
+  } catch {
+    return false;
+  }
+}
+
 export function ClubBadge(props: { club: string; size?: number; className?: string }) {
   const src = crestSrc(props.club);
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const size = props.size ?? 28;
+  const reject = (img: HTMLImageElement | null) => {
+    if (!src || !img) return;
+    if (!img.naturalWidth || crestLooksBlank(img)) setBrokenSrc(src);
+  };
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) reject(img);
+  }, [src]);
   if (src && brokenSrc !== src) {
     return (
       <span className={`crest-plate shrink-0 ${props.className ?? ""}`} style={{ width: size, height: size }} title={props.club}>
-        <img src={src} alt="" width={size} height={size} draggable={false} loading="lazy" decoding="async" className="club-crest" onError={() => setBrokenSrc(src)} />
+        <img ref={imgRef} src={src} alt="" width={size} height={size} draggable={false} loading="lazy" decoding="async" className="club-crest"
+          onError={() => setBrokenSrc(src)}
+          onLoad={(e) => reject(e.currentTarget)} />
       </span>
     );
   }

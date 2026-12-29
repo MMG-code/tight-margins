@@ -9,7 +9,7 @@
  },
  "counts": {
   "attempted": 1565,
-  "imaged": 2822,
+  "imaged": 2823,
   "gaps": 188,
   "imaged_by_era": {
    "2010-2015": 172,
@@ -18,7 +18,7 @@
    "2005-2010": 184,
    "2015-2020": 400,
    "1992-1995": 72,
-   "1995-2000": 87
+   "1995-2000": 88
   },
   "gaps_by_era": {
    "1992-1995": 21,
@@ -29,7 +29,7 @@
    "2015-2020": 27,
    "2020-2026": 35
   },
-  "total_bytes": 9349052,
+  "total_bytes": 9357994,
   "commons_hosted": 1377,
   "enwiki_local": 0
  },
@@ -9412,6 +9412,19 @@
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
    "author": "vagueonthehow from Tadcaster, York, England"
+  },
+  "kevin-pressman": {
+   "name": "Kevin Pressman",
+   "era": "1995-2000",
+   "file": "art/players/pl/kevin-pressman.webp",
+   "bytes": 8942,
+   "source_page": "https://en.wikipedia.org/wiki/Kevin_Pressman",
+   "source_file": "Kevin_Pressman_at_Gainsborough_Trinity.jpg",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Kevin_Pressman_at_Gainsborough_Trinity.jpg",
+   "host": "wikimedia-commons",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "author": "Kankurette"
   },
   "kevin-schade": {
    "name": "Kevin Schade",
