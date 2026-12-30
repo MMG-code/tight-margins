@@ -25,7 +25,7 @@ function serve(first) {
 const has = (p, t, ms = 15000) => p.waitForFunction((x) => document.body && document.body.innerText.toLowerCase().includes(x.toLowerCase()), t, { timeout: ms }).then(() => true, () => false);
 async function open(b, url) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await c.addInitScript(() => sessionStorage.setItem("tm-intro-v3", "1"));
+  await c.addInitScript(() => sessionStorage.setItem("tm-intro-manager-v6", "1"));
   const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message));
   await p.goto(url); return [c, p];
 }
@@ -45,7 +45,7 @@ const tests = {
   async diet(b) {
     const s = await serve(NEW);
     await Promise.all(MODES.map(async ([title, text]) => {
-      const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }); await c.addInitScript(() => sessionStorage.setItem("tm-intro-v3", "1"));
+      const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }); await c.addInitScript(() => sessionStorage.setItem("tm-intro-manager-v6", "1"));
       const p = await c.newPage(); const got = new Set(); p.on("request", (r) => { const m = r.url().match(/assets\/(data-[a-z]+|players-[a-z0-9]+)/); if (m) got.add(m[1]); });
       await p.goto(s.url); await card(p, title); await has(p, text); await p.waitForTimeout(800);
       const want = title === "The Long Haul"; ok(got.has("data-career") === want && ![...got].some((g) => g.startsWith("players-")), `${title} downloads only its own data (${[...got].join(", ") || "none"})`); await c.close();
@@ -53,7 +53,7 @@ const tests = {
   },
   async slow(b) {
     for (const [name, dir] of [["this build", NEW], ...(OLD ? [["older build", OLD]] : [])]) {
-      const s = await serve(dir); const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }); await c.addInitScript(() => sessionStorage.setItem("tm-intro-v3", "1")); const p = await c.newPage();
+      const s = await serve(dir); const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }); await c.addInitScript(() => sessionStorage.setItem("tm-intro-manager-v6", "1")); const p = await c.newPage();
       const d = await c.newCDPSession(p); await d.send("Network.enable"); await d.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 }); await d.send("Emulation.setCPUThrottlingRate", { rate: 4 });
       const t = Date.now(); await p.goto(s.url, { waitUntil: "commit" }); const up = await has(p, "Choose your game", 40000); const sec = (Date.now() - t) / 1000;
       if (dir === NEW) ok(up && sec < 5, `${name}: hub on a slow phone (1.6 Mbps, 4x slower chip) in ${sec.toFixed(1)}s`); else console.log(`     ${name}: ${sec.toFixed(1)}s`);

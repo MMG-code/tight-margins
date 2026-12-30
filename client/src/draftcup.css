@@ -26,8 +26,28 @@
 .dc-btn-gold { background: linear-gradient(180deg, #f6c84a, var(--mustard)); color: var(--on-gold); }
 .dc-chip { min-height: 44px; padding: 4px 10px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
 .dc-chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
-.dc-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.dc-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.dc-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dc-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* .chip sets white-space:nowrap outside Tailwind layers, so wrapping has to
+   be a real selector. League names such as Belgian Pro League otherwise
+   push the right-hand column off a 320–375 px screen. */
+.dc-grid2 .chip,
+.dc-grid3 .chip {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.dc-grid2 .chip {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.league-banner-credit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 0;
+}
 
 .dc-steps { display: flex; gap: 6px; margin: 14px 0 10px; }
 .dc-step { flex: 1; min-height: 44px; font-size: 13px; padding: 0 4px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; }
