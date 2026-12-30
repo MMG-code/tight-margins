@@ -43,7 +43,7 @@ export function LeagueBanner({ league }: { league: string }) {
       />
       <figcaption style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>
         {img.subject} ·{" "}
-        <a href={img.sourcePage} target="_blank" rel="noreferrer">{img.attribution}</a>
+        <a className="league-banner-credit" href={img.sourcePage} target="_blank" rel="noreferrer">{img.attribution}</a>
       </figcaption>
     </figure>
   );
