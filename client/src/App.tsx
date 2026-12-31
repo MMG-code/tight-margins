@@ -332,6 +332,8 @@ function Hub(props: {
         </div>
       </div>
 
+      <DailyStrip onDuel={() => props.onDuel()} onCup={() => props.onCup()} onGuess={props.onGuess} warm={warm} />
+
       {cont && (
         <button
           type="button"
@@ -352,8 +354,6 @@ function Hub(props: {
           <span className="hb-continue-go" aria-hidden>Resume<br />→</span>
         </button>
       )}
-
-      <DailyStrip onDuel={() => props.onDuel()} onCup={() => props.onCup()} onGuess={props.onGuess} warm={warm} />
 
       <h2 className="hb-section">Choose your game</h2>
       <div className="hb-cards">
@@ -433,7 +433,7 @@ function DailyStrip(props: { onDuel: () => void; onCup: () => void; onGuess: () 
               onPointerEnter={props.warm(m === "duel" ? "duel" : m === "cup" ? "cup" : "guess")}
               aria-label={r ? `${DAILY_MODE_LABEL[m]} done today: ${r.label}. Play again` : `Play ${DAILY_MODE_LABEL[m]}`}
               style={{ textAlign: "left", padding: "10px 12px" }}>
-              <span aria-hidden>{!r ? "⬜" : r.won === true ? "🟩" : r.won === false ? "🟥" : "🟨"}</span>{" "}
+              <span className={`hb-daily-pip${!r ? "" : r.won === true ? " won" : r.won === false ? " lost" : " draw"}`} aria-hidden />
               <b className="headline" style={{ fontSize: 16 }}>{DAILY_MODE_LABEL[m]}</b>
               <span style={{ display: "block", fontSize: 13, marginTop: 2 }}>{r ? r.label : "Not played yet"}</span>
             </button>
