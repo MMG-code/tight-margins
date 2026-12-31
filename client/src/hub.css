@@ -71,6 +71,15 @@
 }
 @keyframes hb-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 
+.hb-daily-pip {
+  display: inline-block; width: 12px; height: 12px; margin-right: 6px;
+  border-radius: 3px; border: 1.5px solid rgba(240, 180, 41, 0.75);
+  background: transparent; vertical-align: -1px;
+}
+.hb-daily-pip.won { background: var(--primary); border-color: transparent; }
+.hb-daily-pip.lost { background: var(--accent); border-color: transparent; }
+.hb-daily-pip.draw { background: var(--mustard); border-color: transparent; }
+
 .hb-continue {
   display: flex; width: 100%; margin-top: 16px; text-align: left; cursor: pointer;
   background: linear-gradient(180deg, #f6c84a, var(--mustard)); color: var(--on-gold);

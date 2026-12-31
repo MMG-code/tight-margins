@@ -39,7 +39,9 @@
 }
 .dc-grid2 .chip {
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   line-height: 1.15;
 }
 .league-banner-credit {
@@ -92,11 +94,12 @@
 .dc-pos { border-radius: 999px !important; box-shadow: 0 0 10px rgba(255,255,255,.12); }
 .dc-card:active { transform: translateY(1px); }
 .dc-card.wide { grid-column: span 2; min-height: 108px; }
-.dc-card-top { display: flex; align-items: flex-start; gap: 8px; }
-.dc-rate { font-size: 46px; font-weight: 800; line-height: 0.9; }
-.dc-card-side { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.dc-pos { font-size: 12px; font-weight: 800; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; line-height: 17px; }
-.dc-tier { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.dc-card-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.dc-rate { font-size: 46px; font-weight: 800; line-height: 0.9; flex: 0 0 auto; }
+.dc-card-side { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: 0 0 auto; max-width: 100%; }
+.dc-pos { font-size: 12px; font-weight: 800; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; line-height: 17px; white-space: nowrap; }
+.dc-tier { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; white-space: nowrap; }
+.dc-nowrap { white-space: nowrap; }
 .dc-name { font-size: 20px; font-weight: 700; line-height: 1.02; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .dc-club { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; min-width: 0; }
 .dc-club span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -224,6 +227,16 @@
 .dc-row > * { flex: 1; }
 .dc-pad { padding: 12px; }
 
+@media (max-width: 389px) {
+  .dc-card { padding: 7px 6px 8px; }
+  .dc-card-top { gap: 4px; align-items: center; }
+  .dc-rate { font-size: 34px; }
+  .dc-card .mx-photo-avatar,
+  .dc-card .mx-photo-fallback.mx-photo-avatar { width: 28px; height: 28px; }
+  .dc-pos { font-size: 11px; padding: 0 4px; line-height: 16px; }
+  .dc-tier { font-size: 9px; letter-spacing: 0.03em; }
+}
+
 @media (max-width: 359px) {
   .dc-top {
     display: grid;
@@ -239,6 +252,11 @@
   }
   .dc-top .sound-box { grid-column: 3; grid-row: 1; }
   .dc-top .tag { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .dc-grid2 .chip {
+    font-size: 12px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

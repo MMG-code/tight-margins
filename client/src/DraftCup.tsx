@@ -197,19 +197,19 @@ function layoutFor(f: FormationId) {
   const slots = FORMATIONS[f]!.slots;
   const rows: Record<Pos, number[]> = { G: [], D: [], M: [], F: [] };
   slots.forEach((p, i) => rows[p].push(i));
-  const Y: Record<Pos, number> = { F: 12, M: 30, D: 48, G: 65 };
+  const Y: Record<Pos, number> = { F: 12, M: 31, D: 50, G: 70 };
   return slots.map((p, i) => ({ x: ((rows[p].indexOf(i) + 1) / (rows[p].length + 1)) * 100, y: Y[p], pos: p }));
 }
 
 export const Pitch = memo(function Pitch(props: { team: Card[]; formation: FormationId; active?: number; preview?: Card }) {
   const spots = useMemo(() => layoutFor(props.formation), [props.formation]);
   return (
-    <svg className="dc-pitch" viewBox="0 0 100 78" role="img" aria-label={`Pitch, ${props.team.length} of 11 signed, formation ${props.formation}`}>
-      {Array.from({ length: 8 }, (_, i) => <rect key={i} x="0" y={i * 9.75} width="100" height="9.75" fill={i % 2 ? "#1a6d3e" : "#1e7a46"} />)}
+    <svg className="dc-pitch" viewBox="0 0 100 86" role="img" aria-label={`Pitch, ${props.team.length} of 11 signed, formation ${props.formation}`}>
+      {Array.from({ length: 8 }, (_, i) => <rect key={i} x="0" y={i * 10.75} width="100" height="10.75" fill={i % 2 ? "#1a6d3e" : "#1e7a46"} />)}
       <g fill="none" stroke="#fffdf4" strokeOpacity="0.55" strokeWidth="0.5">
-        <rect x="3" y="3" width="94" height="72" />
-        <rect x="24" y="57" width="52" height="18" />
-        <rect x="38" y="68" width="24" height="7" />
+        <rect x="3" y="3" width="94" height="80" />
+        <rect x="24" y="63" width="52" height="20" />
+        <rect x="38" y="75" width="24" height="8" />
         <path d="M38 3 A12 12 0 0 0 62 3" />
         <line x1="3" y1="3" x2="97" y2="3" />
       </g>
@@ -227,12 +227,12 @@ export const Pitch = memo(function Pitch(props: { team: Card[]; formation: Forma
             {shown ? (
               <>
                 <text y="1.9" textAnchor="middle" fontSize="5.6" fontWeight="800" fill={col!.t} fontFamily="'Barlow Condensed', sans-serif">{shown.rating}</text>
-                <text y="10.6" textAnchor="middle" fontSize="3.1" fontWeight="700" fill="#fffdf4" stroke="#10351f" strokeWidth="0.9" paintOrder="stroke" fontFamily="'Barlow', sans-serif">
+                <text y="10.8" textAnchor="middle" fontSize="4.6" fontWeight="700" fill="#fffdf4" stroke="#10351f" strokeWidth="1.05" paintOrder="stroke" fontFamily="'Barlow', sans-serif">
                   {surname(shown.name).slice(0, 11)}
                 </text>
               </>
             ) : (
-              <text y="1.3" textAnchor="middle" fontSize="3.6" fontWeight="800" fill="#fffdf4" fontFamily="'Barlow Condensed', sans-serif">{POSL[s.pos]}</text>
+              <text y="1.3" textAnchor="middle" fontSize="4.2" fontWeight="800" fill="#fffdf4" fontFamily="'Barlow Condensed', sans-serif">{POSL[s.pos]}</text>
             )}
           </g>
         );
@@ -380,7 +380,10 @@ function Setup(props: {
         <span style={{ flex: 1, minWidth: 0 }}>
           <span className="dc-cap">Daily Cup &middot; {todayIso()}{dailyStreak > 1 ? ` \u00B7 ${dailyStreak}-day streak` : ""}</span><br />
           <b className="dc-condensed" style={{ fontSize: 18 }}>
-            {LEVELS[daily.level].label} &middot; {daily.formation} &middot; {daily.draftEras.map(ERA_LABEL).join(", ")}
+            {LEVELS[daily.level].label} &middot; {daily.formation} &middot;{" "}
+            {daily.draftEras.map((id, i) => (
+              <span key={id} className="dc-nowrap">{i ? ", " : ""}{ERA_LABEL(id)}</span>
+            ))}
           </b><br />
           <span style={{ fontSize: 13 }}>{dailyDone ? `Done today: ${dailyDone.label}. Replay for fun — your first result counts.` : "Same packs and opponents for everyone today. One result counts."}</span>
         </span>
