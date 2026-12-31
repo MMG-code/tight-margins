@@ -1,11 +1,12 @@
 // Tight Margins: Draft Cup, two players on one phone. Pure engine, no framework.
 //
-// Fairness: every pack is drawn from its own seed made of (game seed, slot,
-// reroll number). So both players see the SAME pack for their k-th pick and
-// the same pack after their n-th reroll. The only difference is that a
-// player you already signed is swapped out of your pack. Both of you can
-// take the same card. Picks alternate, and the state is plain JSON so a
-// refresh never loses a game.
+// Every pack is drawn from its own seed made of (game seed, player, slot,
+// reroll number). So each player gets a fresh random page for their k-th
+// pick, and a reroll reloads a new page for that player only: player two
+// never sees the same pack player one just saw. A player you already
+// signed is swapped out of your pack (drawPack excludes held pids and
+// never repeats a pid within a page). Picks alternate, and the state is
+// plain JSON so a refresh never loses a game.
 
 import {
   BOOSTS, FORMATIONS, boostById, rand, drawPack, formationSlots, leaguesOf, packSize, rateTeam, seedFromString, simulateTie, startingRerolls, usedPids,
@@ -55,17 +56,17 @@ export const turnOf = (s: TwoPState): 0 | 1 => (s.teams[0].length <= s.teams[1].
 export const slotOf = (s: TwoPState): number => s.teams[turnOf(s)].length;
 export const posOf = (s: TwoPState) => formationSlots(s.cfg.formation)[slotOf(s)];
 
-/** The pack for a given slot, reroll number and held players. Pure. */
-export function packFor(cfg: TwoPConfig, slot: number, rerollN: number, held: Set<string>): Card[] {
+/** The pack for a given player, slot, reroll number and held players. Pure. */
+export function packFor(cfg: TwoPConfig, player: 0 | 1, slot: number, rerollN: number, held: Set<string>): Card[] {
   const pos = formationSlots(cfg.formation)[slot];
   if (!pos) return [];
-  const rng = { r: seedFromString(`${cfg.seed >>> 0}:pack:${slot}:${rerollN}`) };
+  const rng = { r: seedFromString(`${cfg.seed >>> 0}:pack:${player}:${slot}:${rerollN}`) };
   return drawPack(rng, cfg.draftEras, pos, held, packSize(cfgLike(cfg)), leaguesOf(cfg));
 }
 
 function refreshPack(s: TwoPState): void {
   const p = turnOf(s);
-  s.pack = packFor(s.cfg, s.teams[p].length, s.rerollN, usedPids(s.teams[p]));
+  s.pack = packFor(s.cfg, p, s.teams[p].length, s.rerollN, usedPids(s.teams[p]));
 }
 
 export function newTwoP(cfg: TwoPConfig): TwoPState {

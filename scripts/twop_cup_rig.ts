@@ -15,7 +15,7 @@ const sig = (s: T.TwoPState) => s.teams.map((t) => t.map((c) => c.id).join()).jo
 
 (async () => {
   await loadExtraLeagues();
-  let mirrorPacksChecked = 0, ties = 0, series3 = 0, pens = 0, p1wins = 0, resumed = 0, firstPackSame = 0;
+  let packsCompared = 0, packsDiffer = 0, rerollsChecked = 0, rerollsChanged = 0, ties = 0, series3 = 0, pens = 0, p1wins = 0, resumed = 0;
   for (let g = 0; g < N; g++) {
     const ne = 1 + Math.floor(rnd() * 5);
     const eb = [...ERAS];
@@ -35,7 +35,15 @@ const sig = (s: T.TwoPState) => s.teams.map((t) => t.map((c) => c.id).join()).jo
       let guard = 0;
       while (s.phase === "draft" && guard++ < 200) {
         const p = T.turnOf(s);
-        if (mode === 3 && s.rerolls[p] > 0 && s.pack[0] && s.pack[0].rating < 80) { T.rerollTwoP(s); continue; }
+        if (new Set(s.pack.map((c) => c.pid)).size !== s.pack.length) note(`#${g}: duplicate pid in pack`);
+        if (s.pack.some((c) => s.teams[p].some((t) => t.pid === c.pid))) note(`#${g}: pack offers already-signed player`);
+        if (mode === 3 && s.rerolls[p] > 0 && s.pack[0] && s.pack[0].rating < 80) {
+          const before = s.pack.map((c) => c.id).join();
+          T.rerollTwoP(s);
+          rerollsChecked++;
+          if (s.pack.map((c) => c.id).join() !== before) rerollsChanged++;
+          continue;
+        }
         seenPacks[p]![T.slotOf(s)] = s.pack.map((c) => c.id).join();
         // JSON round trip every turn, as the UI does on every commit
         const copy = structuredClone(s) as T.TwoPState;
@@ -56,12 +64,16 @@ const sig = (s: T.TwoPState) => s.teams.map((t) => t.map((c) => c.id).join()).jo
       if (lg) for (const c of t) if (!lg.includes(c.league)) note(`#${g}: card outside leagues`);
     }
     if (s.cfg.names[0].toLowerCase() === s.cfg.names[1].toLowerCase()) note(`#${g}: duplicate names`);
-    // fairness: first pack is identical for both players (nothing held yet)
-    if (seenPacks[0]![0] !== seenPacks[1]![0]) note(`#${g}: first packs differ`); else firstPackSame++;
-    // with mirrored picks every pack is identical
-    if (mode === 1) {
-      for (let k = 0; k < 11; k++) { mirrorPacksChecked++; if (seenPacks[0]![k] !== seenPacks[1]![k]) note(`#${g}: mirrored packs differ at slot ${k}`); }
+    // Mason 2026-12-31: each player gets a fresh random page, never the
+    // same pack the other player saw for that slot. A single coincidental
+    // identical page is possible in a thin pool, so assert on the rate
+    // across the run below, and flag any game where most slots match.
+    let sameThisGame = 0;
+    for (let k = 0; k < 11; k++) {
+      packsCompared++;
+      if (seenPacks[0]![k] !== seenPacks[1]![k]) packsDiffer++; else sameThisGame++;
     }
+    if (sameThisGame > 2) note(`#${g}: ${sameThisGame}/11 packs identical between players`);
     // play the rest through the engine with JSON round trips
     let guard = 0;
     while ((s.phase as string) !== "done" && guard++ < 50) {
@@ -105,7 +117,9 @@ const sig = (s: T.TwoPState) => s.teams.map((t) => t.map((c) => c.id).join()).jo
     if (a1.phase !== "done") note(`#${g}: auto game unfinished`);
     ties++;
   }
-  console.log(`two-player games run ${ties}/${N}, best-of-three ${series3}, with a shootout ${pens}, player 1 won ${p1wins}, first packs equal ${firstPackSame}, mirrored packs checked ${mirrorPacksChecked}, round trips ${resumed}`);
+  if (packsCompared && packsDiffer / packsCompared < 0.95) note(`packs differ in only ${packsDiffer}/${packsCompared} slot comparisons`);
+  if (rerollsChecked && rerollsChanged / rerollsChecked < 0.95) note(`reroll changed page in only ${rerollsChanged}/${rerollsChecked}`);
+  console.log(`two-player games run ${ties}/${N}, best-of-three ${series3}, with a shootout ${pens}, player 1 won ${p1wins}, packs differ ${packsDiffer}/${packsCompared}, rerolls changed page ${rerollsChanged}/${rerollsChecked}, round trips ${resumed}`);
   console.log(issues.length ? `ISSUES:\n${issues.join("\n")}` : "issues: none");
   if (issues.length) process.exitCode = 1;
 })();
