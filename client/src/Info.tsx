@@ -156,7 +156,7 @@ export function Rules({ onBack }: { onBack: () => void }) {
   );
 }
 
-export function DataLab({ onBack }: { onBack: () => void }) {
+export function DataLab({ onBack, onCredits }: { onBack: () => void; onCredits?: () => void }) {
   const [meta, setMeta] = useState<Meta | null>(null);
   useEffect(() => {
     import("./game").then((m) => setMeta(m.DATA.meta));
@@ -184,6 +184,12 @@ export function DataLab({ onBack }: { onBack: () => void }) {
       <p className="mt-2 max-w-2xl text-sm font-semibold text-[var(--dim)]">
         Credits, sources, and season coverage for the player dataset.
       </p>
+      {onCredits && (
+        <p className="mt-2">
+          <button type="button" className="hb-credits-link" onClick={onCredits}>Photo credits</button>
+          <span className="block text-sm text-[var(--dim)]">Player face photos, authors and licences.</span>
+        </p>
+      )}
       <p className="mt-2 max-w-2xl">
         The game runs on <strong>{meta.playerCount.toLocaleString("en-GB")} real
         players</strong> and <strong>{meta.poolRows.toLocaleString("en-GB")}{" "}
@@ -440,6 +446,6 @@ function SaveBackupButtons() {
   );
 }
 
-export default function Info(props: { page: "rules" | "data"; onBack: () => void }) {
-  return props.page === "rules" ? <Rules onBack={props.onBack} /> : <DataLab onBack={props.onBack} />;
+export default function Info(props: { page: "rules" | "data"; onBack: () => void; onCredits?: () => void }) {
+  return props.page === "rules" ? <Rules onBack={props.onBack} /> : <DataLab onBack={props.onBack} onCredits={props.onCredits} />;
 }
