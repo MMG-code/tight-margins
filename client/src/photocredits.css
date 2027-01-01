@@ -1,0 +1,72 @@
+/* Photo credits. Same dark glass broadcast panels as the rest of the game. */
+
+.pc-screen { padding-top: 24px; }
+.pc-search { display: block; margin-top: 12px; }
+.pc-search input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 12px;
+  font: inherit;
+}
+.pc-status { margin: 12px 0 0; font-size: 14px; font-weight: 700; color: var(--dim); }
+
+.pc-list-wrap { margin-top: 14px; }
+.pc-list {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 28%),
+    rgba(18, 26, 43, 0.82);
+  box-shadow: var(--elev);
+  padding: 0 12px;
+}
+
+.pc-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.pc-list .pc-row:last-child, .pc-gaps .pc-row:last-child { border-bottom: 0; }
+.pc-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.pc-meta, .pc-source-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.pc-author { color: var(--text); }
+.pc-row a {
+  color: #d5deee;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pc-gap { padding: 10px 0; }
+.pc-gaps { margin-top: 18px; }
+.pc-gaps-h { margin: 0; font-size: 28px; }
+.pc-gaps-note { margin: 6px 0 8px; font-size: 13px; color: var(--dim); }
+.pc-gaps .pc-row { border-bottom: 1px solid var(--rule); }
+.pc-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+}
+.pc-pager .btn-hard { min-height: 44px; min-width: 88px; }
+.pc-pager-status { font-size: 12px; font-weight: 700; color: var(--dim); text-align: center; }
+

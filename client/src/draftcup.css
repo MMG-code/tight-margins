@@ -50,6 +50,12 @@
   min-height: 44px;
   padding: 10px 0;
 }
+.dc-photo-credits {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+.dc-photo-credits .hb-credits-link { min-height: 44px; }
 
 .dc-steps { display: flex; gap: 6px; margin: 14px 0 10px; }
 .dc-step { flex: 1; min-height: 44px; font-size: 13px; padding: 0 4px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; }

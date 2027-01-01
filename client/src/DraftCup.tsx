@@ -307,6 +307,7 @@ function Setup(props: {
   challenge?: CupConfig; onDismissChallenge?: () => void;
   saved: CupState | null; hist: HistItem[]; onStart: (cfg: CupConfig) => void; onResume: () => void; onBack: () => void;
   onTwo: () => void; twoSaved: { label: string } | null; busy: string | null;
+  onCredits?: () => void;
 }) {
   const [step, setStep] = useState(0);
   const [cupEra, setCupEra] = useState("all");
@@ -468,6 +469,13 @@ function Setup(props: {
           </button>}
       </div>
       {step === 2 && pool.warning && <div className="dc-note warn" role="alert">{pool.warning}</div>}
+
+      {props.onCredits && (
+        <p className="dc-photo-credits">
+          <button type="button" className="hb-credits-link" onClick={props.onCredits}>Photo credits</button>
+          <span> Player face photos, authors and licences.</span>
+        </p>
+      )}
 
       {props.hist.length > 0 && (
         <section className="panel dc-pad">
@@ -956,7 +964,7 @@ function incomingCup(): CupConfig | undefined {
 // ------------------------------------------------------------------ root
 type Screen = "setup" | "draft" | "bracket" | "boost" | "match" | "final";
 
-export function DraftCupMode(props: { onBack: () => void; autoResume?: boolean }) {
+export function DraftCupMode(props: { onBack: () => void; autoResume?: boolean; onCredits?: () => void }) {
   const [cup, setCup] = useState<CupState | null>(() => loadSave());
   const cupRef = useRef<CupState | null>(cup);
   const [screen, setScreen] = useState<Screen>("setup");
@@ -1042,7 +1050,7 @@ export function DraftCupMode(props: { onBack: () => void; autoResume?: boolean }
     );
   }
   if (screen === "setup" || !cup) {
-    body = <Setup challenge={challenge} onDismissChallenge={dismissChallenge} saved={saved} hist={hist} onStart={start} onResume={resume} onBack={props.onBack} onTwo={() => setTwo(true)} twoSaved={twoSaved} busy={busy} />;
+    body = <Setup challenge={challenge} onDismissChallenge={dismissChallenge} saved={saved} hist={hist} onStart={start} onResume={resume} onBack={props.onBack} onTwo={() => setTwo(true)} twoSaved={twoSaved} busy={busy} onCredits={props.onCredits} />;
   } else if (screen === "draft" && cup.phase === "draft") {
     body = <Draft cup={cup} onPick={onPick} onReroll={onReroll} onMenu={toMenu} />;
   } else if (screen === "boost" && cup.phase === "bracket") {

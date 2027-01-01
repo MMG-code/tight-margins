@@ -25,6 +25,7 @@ const loaders = {
   guess: () => import("./GuessWho"),
   info: () => import("./Info"),
   photos: () => import("./PlayerFaces"),
+  credits: () => import("./PhotoCredits"),
 };
 const Duel = lazy(() => loaders.duel().then((m) => ({ default: m.DuelMode })));
 const DraftCup = lazy(() => loaders.cup().then((m) => ({ default: m.DraftCupMode })));
@@ -33,8 +34,9 @@ const Trophies = lazy(() => loaders.trophies().then((m) => ({ default: m.Achieve
 const GuessWho = lazy(() => loaders.guess().then((m) => ({ default: m.GuessWhoMode })));
 const Info = lazy(loaders.info);
 const PlayerFaces = lazy(() => loaders.photos().then((m) => ({ default: m.PlayerFaces })));
+const PhotoCredits = lazy(() => loaders.credits().then((m) => ({ default: m.PhotoCredits })));
 
-type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data" | "photos";
+type View = "hub" | "duel" | "draftcup" | "guesswho" | "manager" | "achievements" | "rules" | "data" | "photos" | "credits";
 
 const ACCENT: Record<View, string> = {
   hub: "#19c37d",
@@ -46,6 +48,7 @@ const ACCENT: Record<View, string> = {
   rules: "#9aabc4",
   data: "#9aabc4",
   photos: "#9aabc4",
+  credits: "#9aabc4",
 };
 
 const VIEWS = Object.keys(ACCENT) as View[];
@@ -59,6 +62,7 @@ const VIEW_LOAD: Partial<Record<View, () => Promise<unknown>>> = {
   rules: loaders.info,
   data: loaders.info,
   photos: loaders.photos,
+  credits: loaders.credits,
 };
 
 const wait = (ms: number) => new Promise<void>((resolve) => { window.setTimeout(resolve, ms); });
@@ -68,11 +72,12 @@ export function App() {
   // A shared Draft Cup link (#cup=...) opens the cup screen straight away.
   const deepCup = location.hash.startsWith("#cup=");
   const deepPhotos = new URLSearchParams(location.search).has("photos");
-  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : deepPhotos ? "photos" : takeRetryView(VIEWS) ?? "hub"));
+  const deepCredits = new URLSearchParams(location.search).has("credits");
+  const [view, setView] = useState<View>(() => (deepCup ? "draftcup" : deepCredits ? "credits" : deepPhotos ? "photos" : takeRetryView(VIEWS) ?? "hub"));
   const [duelResume, setDuelResume] = useState<number | null>(null);
   const [careerResume, setCareerResume] = useState<number | null>(null);
   const [cupResume, setCupResume] = useState(false);
-  const [intro, setIntro] = useState(() => !deepCup && !deepPhotos && !introSeen());
+  const [intro, setIntro] = useState(() => !deepCup && !deepPhotos && !deepCredits && !introSeen());
   const [phase, setPhase] = useState<TransitionPhase>("idle");
   const [accent, setAccent] = useState(ACCENT.hub);
   const viewRef = useRef(view);
@@ -163,7 +168,7 @@ export function App() {
     case "draftcup":
       body = (
         <Suspense fallback={fallback("Laying the cup draw")}>
-          <DraftCup onBack={back} autoResume={cupResume} />
+          <DraftCup onBack={back} autoResume={cupResume} onCredits={() => go("credits")} />
         </Suspense>
       );
       break;
@@ -192,7 +197,7 @@ export function App() {
     case "data":
       body = (
         <Suspense fallback={fallback("Opening the briefing")}>
-          <Info page={view} onBack={back} />
+          <Info page={view} onBack={back} onCredits={() => go("credits")} />
         </Suspense>
       );
       break;
@@ -200,6 +205,13 @@ export function App() {
       body = (
         <Suspense fallback={fallback("Loading player faces")}>
           <PlayerFaces onBack={back} />
+        </Suspense>
+      );
+      break;
+    case "credits":
+      body = (
+        <Suspense fallback={fallback("Opening photo credits")}>
+          <PhotoCredits onBack={back} />
         </Suspense>
       );
       break;
@@ -216,6 +228,7 @@ export function App() {
           onRules={() => go("rules")}
           onData={() => go("data")}
           onPhotos={() => go("photos")}
+          onCredits={() => go("credits")}
         />
       );
   }
@@ -259,6 +272,7 @@ function Hub(props: {
   onRules: () => void;
   onData: () => void;
   onPhotos: () => void;
+  onCredits: () => void;
 }) {
   const matches = useQuery({ queryKey: ["matches"], queryFn: () => api.listMatches({ limit: 50 }) });
   const careers = useQuery({ queryKey: ["careers"], queryFn: () => api.listCareers({ limit: 5 }) });
@@ -392,6 +406,9 @@ function Hub(props: {
       <p className="hb-credits">
         <button type="button" className="hb-credits-link" onClick={props.onData} onPointerEnter={warm("info")}>
           Credits &amp; data
+        </button>
+        <button type="button" className="hb-credits-link" onClick={props.onCredits} onPointerEnter={warm("credits")}>
+          Photo credits
         </button>
         <span>Player records, sources, and season coverage.</span>
       </p>
