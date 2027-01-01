@@ -13,7 +13,7 @@ function TieCard(props: { tie: C.CupTie; mine: boolean }) {
   const played = tie.w != null;
   const row = (club: string, goals: number | undefined, pen: number | undefined) => (
     <div className={`cup-team ${played ? (tie.w === club ? "won" : "lost") : ""}`}>
-      <ClubTag club={club} size={18} />
+      <ClubTag club={club} size={18} wrap />
       <span className="cup-score">{played ? goals : ""}{pen != null ? <small className="text-xs"> ({pen})</small> : null}</span>
     </div>
   );

@@ -491,7 +491,53 @@ button.ticket:active {
 .rating-box { width: 52px; flex-shrink: 0; text-align: center; border-left: 1px solid var(--rule); padding-left: 8px; }
 .rating-num { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 30px; font-weight: 800; line-height: 1; }
 .rating-sub { display: block; margin: 2px 0 4px; font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
-.club-tile { min-height: 54px; }
+.club-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.club-tile {
+  min-height: 54px;
+  min-width: 0;
+}
+.club-tile-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.club-tile-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-wrap: balance;
+}
+.club-tile-meta {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--dim);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@media (max-width: 639px) {
+  .club-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.55rem 0.65rem;
+  }
+}
+@media (max-width: 359px) {
+  .club-tile-name { font-size: 12px; }
+}
+@media (min-width: 640px) {
+  .club-pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .club-tile-name { font-size: 15px; }
+}
 
 /* Real crests sit on a small light plate so navy and black badges
    stay readable on the obsidian broadcast background. */
@@ -550,11 +596,13 @@ button.ticket:active {
 .club-facts.compact {
   display: block;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
   font-size: 11px;
   font-weight: 650;
+  line-height: 1.25;
 }
 .club-facts-more {
   display: block;

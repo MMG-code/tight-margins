@@ -226,11 +226,11 @@ function GeneratedBadge(props: { club: string; size: number; className?: string 
 }
 
 /** Badge + club name on one line. */
-export function ClubTag(props: { club: string; size?: number; className?: string; bold?: boolean }) {
+export function ClubTag(props: { club: string; size?: number; className?: string; bold?: boolean; wrap?: boolean }) {
   return (
     <span className={`inline-flex min-w-0 items-center gap-1.5 ${props.className ?? ""}`}>
       <ClubBadge club={props.club} size={props.size ?? 18} />
-      <span className={`truncate ${props.bold ? "font-bold" : ""}`}>{props.club}</span>
+      <span className={`${props.wrap ? "whitespace-normal break-normal" : "truncate"} ${props.bold ? "font-bold" : ""}`}>{props.club}</span>
     </span>
   );
 }

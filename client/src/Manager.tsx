@@ -67,9 +67,12 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       autoResumed.current = true;
       api.getCareer({ id: props.autoResumeId }).then((r) => {
         if (r.state) {
-          setCareer(M.deserializeCareer(r.state));
+          const c = M.deserializeCareer(r.state);
+          setCareer(c);
           setCareerId(props.autoResumeId as number);
           careerIdRef.current = props.autoResumeId as number;
+          // Touch updatedAt so the hub Continue banner follows the save just opened.
+          save.mutate({ c, id: props.autoResumeId as number });
         }
       });
     }
@@ -82,7 +85,14 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
       onStart={(c) => { setCareer(c); setCareerId(null); careerIdRef.current = null; setNotice(""); save.mutate({ c, id: null }); }}
       onResume={async (id) => {
         const r = await api.getCareer({ id });
-        if (r.state) { setCareer(M.deserializeCareer(r.state)); setCareerId(id); careerIdRef.current = id; }
+        if (r.state) {
+          const c = M.deserializeCareer(r.state);
+          setCareer(c);
+          setCareerId(id);
+          careerIdRef.current = id;
+          // Touch updatedAt so the hub Continue banner follows the save just opened.
+          save.mutate({ c, id });
+        }
       }}
       onDelete={async (id) => { await api.deleteCareer({ id }); careers.refetch(); }}
     />;
@@ -209,10 +219,10 @@ export function ManagerMode(props: { onBack: () => void; autoResumeId?: number |
             <div className="ticket mt-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <p className="headline flex min-w-0 flex-wrap items-center gap-2 text-2xl">
                 <ClubBadge club={nextFixture.home} size={28} />
-                <span className="truncate">{nextFixture.home}</span>
+                <span className="min-w-0">{nextFixture.home}</span>
                 <span className="text-[var(--accent)]">v</span>
                 <ClubBadge club={nextFixture.away} size={28} />
-                <span className="truncate">{nextFixture.away}</span>
+                <span className="min-w-0">{nextFixture.away}</span>
               </p>
               <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--dim)]">
                 {!nextFixture.cup && <LeagueBadge league={league} size={15} />}
@@ -591,7 +601,7 @@ function CareerSetup(props: {
         <p className="text-sm text-[var(--dim)]">
           Team packs: take over the club directly in the start season above.
         </p>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="club-pick-grid mt-2">
           {TEAM_PACKS.map((pack) => {
             const found = (Object.entries(clubs) as [LeagueId, string[]][])
               .find(([, list]) => list.includes(pack.careerClub));
@@ -604,9 +614,9 @@ function CareerSetup(props: {
                 onClick={() => found && props.onStart(
                   M.newCareer(name.trim() || "The Gaffer", pack.careerClub, season))}>
                 <LeagueBadge league={pack.id} size={32} />
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-bold leading-tight sm:text-[15px]">{pack.club}</span>
-                  <span className="block text-xs text-[var(--dim)]">
+                <span className="club-tile-copy">
+                  <span className="club-tile-name">{pack.club}</span>
+                  <span className="club-tile-meta">
                     {found ? `${M.LEAGUE_NAMES[found[0]]} · ${M.seasonLabel(season)}` : "Not playable this season"}
                   </span>
                 </span>
@@ -625,14 +635,14 @@ function CareerSetup(props: {
           ))}
         </div>
         <h3 className="headline mt-4 text-2xl">{M.LEAGUE_NAMES[league]} · {M.seasonLabel(season)}</h3>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="club-pick-grid mt-2">
           {clubs[league].map((club) => (
             <button key={club} type="button" className="ticket club-tile flex items-center gap-2.5 px-3 py-2.5 text-left"
               aria-label={`Take over ${club} in ${M.seasonLabel(season)}`}
               onClick={() => props.onStart(M.newCareer(name.trim() || "The Gaffer", club, season))}>
               <ClubBadge club={club} size={32} />
-              <span className="min-w-0">
-                <span className="block text-[13px] font-bold leading-tight sm:text-[15px]">{club}</span>
+              <span className="club-tile-copy">
+                <span className="club-tile-name">{club}</span>
                 <ClubFacts club={club} compact />
               </span>
             </button>
@@ -664,7 +674,7 @@ function PlayerRow(props: {
       <span className={`pos-badge pos-${p.pos}`}>{POS_LABEL[p.pos]}</span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="player-name truncate">{p.name}</span>
+          <span className="player-name">{p.name}</span>
           {props.badge && <span className="tag tag-mustard">{props.badge}</span>}
           {props.fit && <span className={`tag ${props.fit.cls}`}>{props.fit.label}</span>}
           {p.injured > 0 && <span className="tag tag-loss">Out {p.injured}w</span>}
@@ -674,7 +684,7 @@ function PlayerRow(props: {
         <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--dim)]">
           {props.showClub && (noBadgeClub
             ? <span className="font-semibold">{props.showClub}</span>
-            : <ClubTag club={props.showClub} size={15} className="font-semibold" />)}
+            : <ClubTag club={props.showClub} size={15} className="font-semibold" wrap />)}
           <span>Age {M.ageOf(p, props.season)}</span>
           <span>{p.nat}</span>
         </span>
@@ -1088,7 +1098,7 @@ function TableTab(props: { career: Career }) {
                 className={`border-b border-[var(--rule)] ${zone} ${club.name === c.userClub ? "font-bold shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
                 <td className="whitespace-nowrap py-1.5 pr-2">{i + 1}{" "}
                   <MovementArrow delta={movement.get(club.name) ?? null} club={club.name} /></td>
-                <td className="py-1.5 pr-2"><ClubTag club={club.name} size={17} bold={club.name === c.userClub} /></td>
+                <td className="py-1.5 pr-2"><ClubTag club={club.name} size={17} bold={club.name === c.userClub} wrap /></td>
                 <td className="py-1.5 pr-2 text-right">{club.p}</td>
                 <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{club.w}</td>
                 <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{club.d}</td>
@@ -1243,7 +1253,7 @@ function TransfersTab(props: { career: Career; act: (fn: (c: Career) => string |
         <div className="flex flex-wrap gap-1.5 sm:col-span-2" role="group" aria-label="Filters">
           {([["ALL", "All"], ["G", "GK"], ["D", "DEF"], ["M", "MID"], ["F", "FWD"]] as const).map(([id, label]) => (
             <button key={id} type="button" aria-pressed={posFilter === id}
-              className={`chip px-3 py-1.5 text-sm ${posFilter === id ? "seg-on" : ""}`}
+              className={`chip min-w-11 px-3 py-1.5 text-sm ${posFilter === id ? "seg-on" : ""}`}
               onClick={() => setPosFilter(id as "ALL" | Pos)}>
               {label}
             </button>

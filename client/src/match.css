@@ -13,9 +13,10 @@
   animation: ms-flashphoto .7s ease-out;
 }
 @keyframes ms-flashphoto { 0% { filter: brightness(1.25); } 100% { filter: none; } }
-.ms-strip { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: #080d18; color: var(--text); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ms-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 7px 12px; background: #080d18; color: var(--text); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .ms-strip b { color: var(--gold); font-size: 15px; letter-spacing: .02em; font-family: "Barlow Condensed", "Barlow", sans-serif; }
-.ms-vol { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.ms-vol { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.ms-vol-label { flex: none; text-align: right; white-space: nowrap; }
 .ms-vol-bar { flex: 1; height: 10px; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
 .ms-vol-fill { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: left center; transition: transform .6s ease; }
 
@@ -43,11 +44,11 @@
 .ev-goal-home .flag-home .ms-flag-in, .ev-goal-away .flag-away .ms-flag-in, .ev-roar-all .ms-flag-in { animation: ms-flagfrenzy .38s ease-in-out 8 both; }
 .ev-goal-home .ms-flash, .ev-goal-away .ms-flash, .ev-roar-all .ms-flash { animation: ms-twinkle .5s ease-in-out 6 both; animation-delay: var(--d, 0s); }
 
-.ms-ribbon { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); line-height: 1; pointer-events: none; max-width: 92%;
-  padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--elev-sm);
+.ms-ribbon { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); line-height: 1.05; pointer-events: none; max-width: 92%;
+  padding: 5px 14px; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--elev-sm);
   font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
-  font-size: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: ms-pop .45s cubic-bezier(.2,1.4,.4,1) both; }
-.ms-ribbon small { font-size: 13px; letter-spacing: .06em; margin-left: 8px; font-weight: 700; }
+  font-size: 22px; text-align: center; white-space: normal; overflow: visible; animation: ms-pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+.ms-ribbon small { display: block; font-size: 13px; letter-spacing: .06em; margin: 2px 0 0; font-weight: 700; }
 .ms-ribbon.good { background: var(--mustard); color: var(--on-gold); }
 .ms-ribbon.bad { background: var(--accent); color: #fff; }
 .ms-ribbon.neutral { background: rgba(8, 12, 22, 0.82); color: #f4f7fb; border-color: rgba(255,255,255,.22); backdrop-filter: blur(10px); }
@@ -140,7 +141,7 @@
 .ms-bug-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ms-bug-side > svg, .ms-bug-side > span:first-child { flex: none; }
 .ms-bug-side.right { flex-direction: row-reverse; text-align: right; }
-.ms-bug-name { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; font-size: 17px; line-height: 17px; text-transform: uppercase; letter-spacing: .02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; color: #f4f7fb; }
+.ms-bug-name { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; font-size: 16px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; overflow-wrap: normal; word-break: normal; text-wrap: balance; color: #f4f7fb; }
 .ms-bug-you { display: inline-block; margin-top: 1px; padding: 0 6px; border-radius: 4px; background: var(--gold); color: var(--on-gold); font-size: 10px; line-height: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .ms-bug-score { display: flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
 .ms-bug-score .ms-score { font-size: 36px; }
