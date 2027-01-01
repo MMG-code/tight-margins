@@ -29,7 +29,7 @@ function PlayerLine(props: { career: Career; p: MPlayer; right: string }) {
   const { career: c, p } = props;
   return (
     <li className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--border)] py-1.5 text-sm last:border-0">
-      <span className="min-w-0 truncate">
+      <span className="min-w-0">
         <span className="mr-1.5 inline-block border-[1.5px] border-[var(--border)] px-1 text-xs font-black">
           {POS_LABEL[p.pos]}</span>
         <strong>{p.name}</strong>

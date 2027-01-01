@@ -98,7 +98,7 @@ export function StadiumScene(props: {
         <span className="ms-vol" aria-label={`Crowd ${volLabel(props.volume)}`}>
           <span>Crowd</span>
           <span className="ms-vol-bar"><span className="ms-vol-fill" style={{ transform: `scaleX(${props.volume / 100})` }} /></span>
-          <span style={{ minWidth: 78, textAlign: "right" }}>{volLabel(props.volume)}</span>
+          <span className="ms-vol-label">{volLabel(props.volume)}</span>
         </span>
       </div>
     </div>
