@@ -88,7 +88,10 @@
 }
 .hb-continue-main { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
 .hb-kicker { font-family: "Barlow Condensed", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; }
-.hb-continue-title { font-size: 28px; font-weight: 800; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-continue-title {
+  font-size: 28px; font-weight: 800; line-height: 1.05;
+  white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
 .hb-continue-detail { font-size: 13px; font-weight: 600; }
 .hb-continue-go {
   display: grid; place-items: center; width: 78px; flex-shrink: 0; text-align: center;

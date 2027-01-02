@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import {
@@ -501,8 +501,8 @@ function Setup(props: {
         style={{ display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", padding: "10px 14px", marginBottom: 12 }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Daily Duel &middot; {dailyPlan.date}{dailyStreak > 1 ? ` \u00B7 ${dailyStreak}-day streak` : ""}</span><br />
-          <b className="headline" style={{ fontSize: 18 }}>
-            {dailyPlan.mode === "progressive" ? "One a season" : "Classic"} &middot; {dailyPlan.teamSize}-a-side &middot; {dailyPlan.leagues.join(" + ")} &middot; {dailyPlan.tierLabel} budget
+          <b className="headline du-daily-title">
+            {dailyPlan.mode === "progressive" ? "One a season" : "Classic"} &middot; {`${dailyPlan.teamSize}-a-side`.replaceAll("-", "\u2011")} &middot; {dailyPlan.leagues.join(" + ")} &middot; {dailyPlan.tierLabel} budget
           </b><br />
           <span style={{ fontSize: 13 }}>{dailyDone ? `Done today: ${dailyDone.label}. Replay for fun — your first result counts.` : "Same cards, same clues, same Gaffer for everyone today. One result counts."}</span>
         </span>
@@ -977,13 +977,52 @@ function SeasonStrip({ game }: { game: GameState }) {
   );
 }
 
-/** Signing reveal: the sealed ticket flips over to show the name, price stub tears away. */
+/** Keep each surname on one line: shrink the reveal name until the longest word fits. */
+function fitRevealName(el: HTMLElement) {
+  el.style.fontSize = "";
+  el.style.whiteSpace = "";
+  el.style.overflow = "";
+  el.style.textOverflow = "";
+  const max = el.clientWidth;
+  if (!max) return;
+  const cs = getComputedStyle(el);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const words = (el.textContent ?? "").toUpperCase().split(/\s+/).filter(Boolean);
+  let size = parseFloat(cs.fontSize) || 40;
+  const longest = () => {
+    ctx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    ctx.letterSpacing = cs.letterSpacing;
+    return Math.max(0, ...words.map((w) => ctx.measureText(w).width));
+  };
+  while (size > 16 && longest() > max + 0.5) size -= 1;
+  el.style.fontSize = `${size}px`;
+  if (longest() > max + 0.5) {
+    el.style.whiteSpace = "nowrap";
+    el.style.overflow = "hidden";
+    el.style.textOverflow = "ellipsis";
+  }
+}
+
 function RevealTicket({ game, onContinue }: { game: GameState; onContinue: () => void }) {
   const r = game.reveal as NonNullable<GameState["reveal"]>;
   const parts = r.detail.split(" · ");
   const isMgr = r.detail.includes("wages");
   const club = isMgr ? parts[0] : parts[1];
   const lines = isMgr ? parts.slice(1) : parts.filter((_, i) => i !== 1);
+  const nameRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    let live = true;
+    const fit = () => { if (live) fitRevealName(el); };
+    fit();
+    void document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => { live = false; ro.disconnect(); };
+  }, [r.title]);
   return (
     <div className="rv mt-4" role="status">
       <div className="rv-inner">
@@ -996,8 +1035,8 @@ function RevealTicket({ game, onContinue }: { game: GameState; onContinue: () =>
           <div className="rv-who">
             {!isMgr && <PlayerPhoto name={r.title} id={r.pid} pos="M" club={club} variant="portrait" size={72} />}
             {club && <ClubBadge club={club} size={54} />}
-            <div className="min-w-0">
-              <p className="headline rv-name">{r.title}</p>
+            <div className="rv-id">
+              <p ref={nameRef} className="headline rv-name">{r.title}</p>
               {club && <p className="rv-club">{club}</p>}
             </div>
           </div>
