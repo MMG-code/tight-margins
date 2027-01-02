@@ -7,12 +7,12 @@
 .du-label { margin-top: 12px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.2em; color: var(--dim); }
 
 .du-chips {
-  position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px;
   margin: 8px -16px 0; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule);
 }
-.du-chips::-webkit-scrollbar { display: none; }
-.du-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; min-height: 44px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.du-chip { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; min-height: 44px; max-width: 100%; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.du-daily-title { font-size: 18px; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .du-chip b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 11px; }
 .du-chip-on { background: rgba(240, 180, 41, 0.18); border-color: rgba(240, 180, 41, 0.45); color: var(--gold); }
 
@@ -95,11 +95,13 @@
 
 .rv { perspective: 1200px; position: relative; }
 .rv::after {
-  content: ""; position: absolute; inset: -12px; pointer-events: none; border-radius: 20px;
+  /* Stay inside the 16px page gutter. A 1.08 scale on a -12px glow pushed
+     body scrollWidth past the phone viewport (328/386/401 at 320/375/390). */
+  content: ""; position: absolute; inset: -4px; pointer-events: none; border-radius: 20px;
   background: radial-gradient(circle, rgba(240,180,41,.45), rgba(25,195,125,.18) 42%, transparent 70%);
   animation: rv-burst 0.7s ease-out 0.35s both;
 }
-@keyframes rv-burst { from { opacity: 0; transform: scale(.7); } 40% { opacity: 1; } to { opacity: 0; transform: scale(1.08); } }
+@keyframes rv-burst { from { opacity: 0; transform: scale(.7); } 40% { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1); } }
 .rv-inner { position: relative; transform-style: preserve-3d; animation: rv-flip 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes rv-flip { 0% { transform: rotateY(180deg) scale(.94); } 100% { transform: rotateY(0) scale(1); } }
 .rv-front, .rv-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--elev); }
@@ -107,9 +109,13 @@
 .rv-back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #1a3d8a, #12285c); color: #fff; font-family: "Barlow Condensed", sans-serif; font-weight: 800; letter-spacing: 0.3em; }
 .rv-q { font-size: 64px; line-height: 1; letter-spacing: 0; }
 .rv-kicker { font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.24em; }
-.rv-who { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-.rv-name { font-size: 40px; font-weight: 800; line-height: 0.95; overflow-wrap: anywhere; }
+.rv-who { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.rv-id { flex: 1 1 8rem; min-width: 0; }
+.rv-name { font-size: 40px; font-weight: 800; line-height: 0.95; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .rv-club { font-weight: 700; font-size: 14px; }
+@media (max-width: 420px) {
+  .rv-id { flex: 1 1 100%; }
+}
 .rv-lines { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .rv-lines li { background: rgba(26, 18, 4, 0.12); border: 1px solid rgba(26, 18, 4, 0.18); border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 700; }
 .rv-stub { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(26, 18, 4, 0.28); animation: rv-tear 0.5s ease-out 0.9s both; transform-origin: left top; }
